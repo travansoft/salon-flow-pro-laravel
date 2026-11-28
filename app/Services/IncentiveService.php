@@ -221,15 +221,15 @@ class IncentiveService
      *
      * @return Collection<int, array<string, mixed>>
      */
-    public function progressForAll(Carbon $month): Collection
+    public function progressForAll(Carbon $month, CatalogItemType $type = CatalogItemType::Service): Collection
     {
         $from = $month->copy()->startOfMonth();
         $to = $month->copy()->endOfMonth();
 
         $setting = $this->getSettings();
         $slabs = $this->slabRepository->getAllAscending();
-        $targets = $this->targetsForMonth($month);
-        $credits = $this->creditsByStaff($this->billLineItemRepository->getPaidBetween($from, $to, CatalogItemType::Service), $setting);
+        $targets = $this->targetsForMonth($month, $type);
+        $credits = $this->creditsByStaff($this->billLineItemRepository->getPaidBetween($from, $to, $type), $setting);
         $bonuses = $this->staffIncentiveRepository->getBetweenDates($from, $to)
             ->groupBy('staff_profile_id')
             ->map(fn (Collection $group) => $group->reduce(
@@ -237,7 +237,7 @@ class IncentiveService
                 '0.00'
             ));
 
-        return $this->staffProfileRepository->getActive()->mapWithKeys(function (StaffProfile $staff) use ($targets, $credits, $bonuses, $slabs): array {
+        return $this->staffProfileRepository->getActive()->mapWithKeys(function (StaffProfile $staff) use ($targets, $credits, $bonuses, $slabs, $type): array {
             $credit = $credits->get($staff->id, ['servicing' => '0.00', 'referral' => '0.00', 'count' => 0]);
 
             return [$staff->id => $this->buildProgress(
@@ -246,6 +246,7 @@ class IncentiveService
                 $credit,
                 (string) $bonuses->get($staff->id, '0.00'),
                 $slabs,
+                $type,
             )];
         });
     }
@@ -263,10 +264,10 @@ class IncentiveService
      *     percent: string,
      * }>
      */
-    public function creditLinesFor(StaffProfile $staff, Carbon $month): Collection
+    public function creditLinesFor(StaffProfile $staff, Carbon $month, CatalogItemType $type = CatalogItemType::Service): Collection
     {
         $setting = $this->getSettings();
-        $lineItems = $this->billLineItemRepository->getPaidBetween($month->copy()->startOfMonth(), $month->copy()->endOfMonth(), CatalogItemType::Service);
+        $lineItems = $this->billLineItemRepository->getPaidBetween($month->copy()->startOfMonth(), $month->copy()->endOfMonth(), $type);
         $rows = collect();
 
         foreach ($lineItems as $lineItem) {
@@ -344,7 +345,7 @@ class IncentiveService
      * @param  EloquentCollection<int, IncentiveSlab>  $slabs
      * @return array<string, mixed>
      */
-    private function buildProgress(StaffProfile $staff, ?string $target, array $credit, string $bonus, EloquentCollection $slabs): array
+    private function buildProgress(StaffProfile $staff, ?string $target, array $credit, string $bonus, EloquentCollection $slabs, CatalogItemType $type = CatalogItemType::Service): array
     {
         $achieved = bcadd($credit['servicing'], $credit['referral'], 2);
         $hasTarget = $target !== null && bccomp($target, '0', 2) > 0;
@@ -355,7 +356,7 @@ class IncentiveService
         $amountToNextSlab = null;
         $incentive = '0.00';
 
-        if ($hasTarget) {
+        if ($hasTarget && $type === CatalogItemType::Service) {
             $slab = $slabs->last(fn (IncentiveSlab $candidate) => bccomp((string) $candidate->min_achievement_percent, $achievementPercent, 2) <= 0);
             $nextSlab = $slabs->first(fn (IncentiveSlab $candidate) => bccomp((string) $candidate->min_achievement_percent, $achievementPercent, 2) > 0);
 

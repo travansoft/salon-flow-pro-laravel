@@ -18,7 +18,8 @@ class IncentiveProgressController extends Controller
         abort_unless($user->can('incentives.view'), 403);
 
         $month = $request->month();
-        $progress = $this->incentiveService->progressForAll($month);
+        $type = $request->type();
+        $progress = $this->incentiveService->progressForAll($month, $type);
 
         if (! $user->can('incentives.create') && ! $user->can('incentives.edit')) {
             $ownStaffProfile = $user->staffProfile;
@@ -33,6 +34,7 @@ class IncentiveProgressController extends Controller
         return view('admin.incentive.progress.index', [
             'progress' => $progress,
             'month' => $month,
+            'type' => $type,
             'slabs' => $slabs,
             'scalePercent' => max(100, (float) $slabs->max('min_achievement_percent')),
             'settings' => $this->incentiveService->getSettings(),
@@ -53,12 +55,14 @@ class IncentiveProgressController extends Controller
         abort_unless($canSeeEveryone || $user->staffProfile?->id === $staffProfile->id, 403);
 
         $month = $request->month();
+        $type = $request->type();
 
         return view('admin.incentive.progress.show', [
             'staff' => $staffProfile,
             'month' => $month,
-            'creditLines' => $this->incentiveService->creditLinesFor($staffProfile, $month),
-            'progress' => $this->incentiveService->progressForAll($month)->get($staffProfile->id),
+            'type' => $type,
+            'creditLines' => $this->incentiveService->creditLinesFor($staffProfile, $month, $type),
+            'progress' => $this->incentiveService->progressForAll($month, $type)->get($staffProfile->id),
         ]);
     }
 }

@@ -13,7 +13,7 @@
                 @endif
             </p>
         </div>
-        <a href="{{ $tenantUrl->route('incentiveProgress.index') }}?month={{ $month->format('Y-m') }}" class="sfp-btn-outline">Back to progress</a>
+        <a href="{{ $tenantUrl->route('incentiveProgress.index') }}?month={{ $month->format('Y-m') }}&amp;type={{ $type->value }}" class="sfp-btn-outline">Back to progress</a>
     </div>
 
     <div class="sfp-table-wrap">

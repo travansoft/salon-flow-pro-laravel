@@ -5,6 +5,7 @@ namespace Tests\Unit\ProductTargets;
 use App\Enums\CatalogItemType;
 use App\Models\Branch;
 use App\Models\Service;
+use App\Models\ServiceCategory;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Repositories\Contracts\ServiceComboItemRepositoryInterface;
@@ -33,22 +34,21 @@ class ProductCatalogServiceTest extends TestCase
         return new ServiceCatalogService($repository, $tenantContext, $branchContext, Mockery::mock(ServiceComboItemRepositoryInterface::class));
     }
 
-    public function test_create_stores_a_product_without_duration_or_combo(): void
+    public function test_create_stores_a_product_item_without_a_duration(): void
     {
         $tenant = Tenant::factory()->create();
         $owner = User::factory()->for($tenant)->create();
 
         $product = $this->catalogService($tenant)->create([
             'name' => 'Aftercare Shampoo',
-            'type' => 'product',
+            'category_id' => ServiceCategory::factory()->product()->create(['tenant_id' => $tenant->id])->id,
             'price' => 650,
             'tax_rate' => 28,
-            'is_combo' => true,
         ], changedBy: $owner->id);
 
-        $this->assertSame(CatalogItemType::Product, $product->type);
+        $this->assertSame(CatalogItemType::Product, $product->type());
+        $this->assertTrue($product->isProduct());
         $this->assertSame(0, $product->duration_minutes);
-        $this->assertFalse($product->is_combo);
         $this->assertSame('28.00', $product->tax_rate);
     }
 
@@ -63,6 +63,6 @@ class ProductCatalogServiceTest extends TestCase
             'duration_minutes' => 45,
         ], changedBy: $owner->id);
 
-        $this->assertSame(CatalogItemType::Service, $service->type);
+        $this->assertSame(CatalogItemType::Service, $service->type());
     }
 }

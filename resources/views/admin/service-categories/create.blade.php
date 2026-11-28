@@ -22,6 +22,19 @@
                 @enderror
             </div>
 
+            <div class="sfp-field">
+                <label class="sfp-label">Type</label>
+                <select name="type" class="sfp-select">
+                    @foreach (\App\Enums\CatalogItemType::cases() as $itemType)
+                        <option value="{{ $itemType->value }}" @selected(old('type', 'service') === $itemType->value)>{{ $itemType->label() }}</option>
+                    @endforeach
+                </select>
+                <p style="font-size:12.5px;color:#66736F;margin:6px 0 0">Product categories (e.g. aftercare shampoo) are billed like services but count towards the separate product target.</p>
+                @error('type')
+                    <span class="sfp-invalid-feedback">{{ $message }}</span>
+                @enderror
+            </div>
+
             <div class="sfp-form-actions">
                 <button type="submit" class="sfp-btn-primary">Save</button>
                 <a href="{{ $tenantUrl->route('serviceCategories.index') }}" class="sfp-btn-outline">Cancel</a>

@@ -160,7 +160,7 @@ class ServicesController extends Controller
                 'id' => $service->id,
                 'code' => $service->code,
                 'name' => $service->name,
-                'type' => $service->type->value,
+                'type' => $service->type()->value,
                 'price' => (float) $service->price,
                 'tax_rate' => (float) $service->effectiveTaxRate($tenantDefaultGstRate),
                 'price_inclusive' => (float) $service->priceInclusiveOfTax($tenantDefaultGstRate),

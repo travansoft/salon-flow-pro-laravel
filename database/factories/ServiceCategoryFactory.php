@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\CatalogItemType;
 use App\Models\Branch;
 use App\Models\ServiceCategory;
 use App\Models\Tenant;
@@ -32,8 +33,14 @@ class ServiceCategoryFactory extends Factory
                 return Branch::defaultForTenant($attributes['tenant_id'])->id;
             },
             'name' => fake()->unique()->randomElement(['Hair', 'Nails', 'Skin', 'Bridal', 'Spa', 'Makeup']),
+            'type' => CatalogItemType::Service,
             'is_active' => true,
         ];
+    }
+
+    public function product(): static
+    {
+        return $this->state(fn (array $attributes) => ['type' => CatalogItemType::Product]);
     }
 
     public function inactive(): static

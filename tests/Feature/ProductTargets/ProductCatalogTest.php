@@ -3,6 +3,7 @@
 namespace Tests\Feature\ProductTargets;
 
 use App\Models\Service;
+use App\Models\ServiceCategory;
 use App\Models\StaffProfile;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
@@ -27,11 +28,13 @@ class ProductCatalogTest extends TestCase
         $this->owner->assignRole('Owner');
     }
 
-    public function test_owner_can_add_a_product_with_its_own_gst_rate(): void
+    public function test_owner_can_add_a_product_with_its_own_gst_rate_and_no_duration(): void
     {
+        $category = ServiceCategory::factory()->product()->create(['tenant_id' => $this->tenant->id]);
+
         $response = $this->actingAs($this->owner)->postToTenant('/services', [
             'name' => 'Aftercare Shampoo',
-            'type' => 'product',
+            'category_id' => $category->id,
             'price' => 650,
             'tax_rate' => 28,
         ]);
@@ -39,7 +42,8 @@ class ProductCatalogTest extends TestCase
         $response->assertRedirect();
         $this->assertDatabaseHas('services', [
             'name' => 'Aftercare Shampoo',
-            'type' => 'product',
+            'category_id' => $category->id,
+            'duration_minutes' => 0,
             'tax_rate' => 28,
             'tenant_id' => $this->tenant->id,
         ]);
@@ -47,25 +51,24 @@ class ProductCatalogTest extends TestCase
 
     public function test_a_service_still_needs_a_duration(): void
     {
+        $category = ServiceCategory::factory()->create(['tenant_id' => $this->tenant->id]);
+
         $response = $this->actingAs($this->owner)->postToTenant('/services', [
             'name' => 'Haircut',
-            'type' => 'service',
+            'category_id' => $category->id,
             'price' => 499,
         ]);
 
         $response->assertSessionHasErrors('duration_minutes');
     }
 
-    public function test_invalid_type_is_rejected(): void
+    public function test_category_type_can_be_set_and_rejects_invalid_values(): void
     {
-        $response = $this->actingAs($this->owner)->postToTenant('/services', [
-            'name' => 'Mystery',
-            'type' => 'gadget',
-            'price' => 100,
-            'duration_minutes' => 10,
-        ]);
+        $this->actingAs($this->owner)->postToTenant('/services/categories', ['name' => 'Retail', 'type' => 'product']);
+        $invalid = $this->actingAs($this->owner)->postToTenant('/services/categories', ['name' => 'Mystery', 'type' => 'gadget']);
 
-        $response->assertSessionHasErrors('type');
+        $this->assertDatabaseHas('service_categories', ['name' => 'Retail', 'type' => 'product']);
+        $invalid->assertSessionHasErrors('type');
     }
 
     public function test_service_list_can_be_filtered_to_products(): void
@@ -110,7 +113,6 @@ class ProductCatalogTest extends TestCase
 
         $response = $this->actingAs($stylist)->postToTenant('/services', [
             'name' => 'Aftercare Shampoo',
-            'type' => 'product',
             'price' => 650,
         ]);
 

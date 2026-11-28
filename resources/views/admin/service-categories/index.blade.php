@@ -26,7 +26,7 @@
 
         @forelse ($categories as $category)
             <div class="sfp-table-row" style="grid-template-columns:1fr 120px 140px">
-                <span style="font-size:14.5px">{{ $category->name }}</span>
+                <span style="font-size:14.5px">{{ $category->name }} @if($category->type->value === 'product')<span class="sfp-pill sfp-pill-amber">Product</span>@endif</span>
                 <span>
                     @if ($category->is_active)
                         <span class="sfp-pill sfp-pill-green">Active</span>
