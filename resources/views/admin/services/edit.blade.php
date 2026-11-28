@@ -57,6 +57,7 @@
                     @enderror
                 </div>
 
+                @unless ($service->isProduct())
                 <div class="sfp-field">
                     <label class="sfp-label">Duration (minutes)</label>
                     <input type="number" min="1" name="duration_minutes" class="sfp-input" value="{{ old('duration_minutes', $service->duration_minutes) }}">
@@ -64,6 +65,7 @@
                         <span class="sfp-invalid-feedback">{{ $message }}</span>
                     @enderror
                 </div>
+                @endunless
             </div>
 
             <div class="sfp-split-2">
@@ -100,6 +102,7 @@
                 @enderror
             </div>
 
+            @unless ($service->isProduct())
             @include('admin.services.partials.comboFields')
 
             <div id="eligible-staff-panel">
@@ -118,6 +121,7 @@
                 @enderror
             </div>
             </div>
+            @endunless
 
             <div class="sfp-form-actions">
                 <button type="submit" class="sfp-btn-primary">Save</button>

@@ -114,7 +114,7 @@ class AppointmentsController extends Controller
 
         $services = $term === ''
             ? $this->serviceRepository->getActive()->take(10)
-            : $this->serviceRepository->search($term);
+            : $this->serviceRepository->search($term, servicesOnly: true);
 
         return response()->json([
             'services' => $services->map(fn ($service) => [

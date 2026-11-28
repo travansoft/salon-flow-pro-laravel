@@ -20,6 +20,12 @@
 
     <form method="GET" action="{{ $tenantUrl->route('services.index') }}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
         <input type="search" name="search" class="sfp-input" style="max-width:280px" placeholder="Search name or code" value="{{ $search }}">
+        <select name="type" class="sfp-input" style="max-width:160px">
+            <option value="">Services &amp; products</option>
+            @foreach (\App\Enums\CatalogItemType::cases() as $itemType)
+                <option value="{{ $itemType->value }}" @selected($type === $itemType)>{{ $itemType->label() }}s</option>
+            @endforeach
+        </select>
         <select name="category" class="sfp-input" style="max-width:220px">
             <option value="">All categories</option>
             @foreach($categories as $category)
@@ -27,7 +33,7 @@
             @endforeach
         </select>
         <button type="submit" class="sfp-btn-primary">Filter</button>
-        @if($search !== '' || $categoryId)
+        @if($search !== '' || $categoryId || $type)
             <a href="{{ $tenantUrl->route('services.index') }}" class="sfp-btn-outline">Clear</a>
         @endif
     </form>
@@ -46,6 +52,9 @@
                         <div>
                             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">
                                 <span style="font-size:14.5px">{{ $service->name }}</span>
+                                @if ($service->isProduct())
+                                    <span class="sfp-pill sfp-pill-amber">Product</span>
+                                @endif
                                 @if ($service->is_combo)
                                     <span class="sfp-pill sfp-pill-green">Combo</span>
                                 @endif
@@ -57,7 +66,7 @@
                                 @endif
                             </div>
                         </div>
-                        <span class="sfp-mono" style="font-size:13px;color:#66736F;text-align:right">{{ $service->duration_minutes }} min</span>
+                        <span class="sfp-mono" style="font-size:13px;color:#66736F;text-align:right">{{ $service->isProduct() ? '—' : "{$service->duration_minutes} min" }}</span>
                         <span class="sfp-mono" style="font-size:14px;text-align:right">&#8377;{{ number_format($service->priceInclusiveOfTax((float) $tenant->default_gst_rate), 2) }}</span>
                         <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px">
                             <a href="{{ $tenantUrl->route('services.show', $service) }}" style="font-size:12.5px;color:#66736F">View</a>
@@ -77,7 +86,7 @@
             </div>
         @empty
             <div class="sfp-card">
-                <p style="color:#66736F;margin:0">{{ $search !== '' || $categoryId ? 'No services match your filters.' : 'No services yet.' }}</p>
+                <p style="color:#66736F;margin:0">{{ $search !== '' || $categoryId || $type ? 'No services match your filters.' : 'No services yet.' }}</p>
             </div>
         @endforelse
     </div>

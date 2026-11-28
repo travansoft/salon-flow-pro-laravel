@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CatalogItemType;
 use App\Http\Requests\Expenses\ExpenseFilterRequest;
 use App\Http\Requests\Incentive\IncentiveMonthRequest;
 use App\Http\Requests\Reports\GstReportRequest;
@@ -121,12 +122,14 @@ class ReportsController extends Controller
         abort_unless($request->user()->can('dashboard.view'), 403);
 
         $month = $request->month();
-        $tracker = $this->targetTrackerService->forMonth($month);
+        $type = $request->type();
+        $tracker = $this->targetTrackerService->forMonth($month, null, $type);
         $selectedStaff = $tracker['staff']->get((int) $request->query('staff'));
 
         return view('admin.reports.targetTracker', [
             'month' => $month,
-            'monthQuery' => ['month' => $month->format('Y-m')],
+            'type' => $type,
+            'monthQuery' => ['month' => $month->format('Y-m'), 'type' => $type->value],
             'statusStyles' => TargetTrackerService::StatusStyles,
             'salon' => $tracker['salon'],
             'staffRows' => $tracker['staff'],
@@ -140,16 +143,18 @@ class ReportsController extends Controller
         abort_unless($request->user()->can('dashboard.view'), 403);
 
         $month = $request->month();
-        $tracker = $this->targetTrackerService->forMonth($month);
+        $type = $request->type();
+        $tracker = $this->targetTrackerService->forMonth($month, null, $type);
+        $filePrefix = $type === CatalogItemType::Service ? '' : "{$type->value}-";
 
         $path = $xlsxWriter->build(
-            'Target tracker',
+            "{$type->label()} target tracker",
             TargetTrackerService::Headings,
             $this->targetTrackerService->exportRows($tracker['salon'], $tracker['staff']),
         );
 
         return response()
-            ->download($path, "target-tracker-{$month->format('Y-m')}.xlsx")
+            ->download($path, "{$filePrefix}target-tracker-{$month->format('Y-m')}.xlsx")
             ->deleteFileAfterSend();
     }
 

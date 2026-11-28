@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CatalogItemType;
 use App\Models\BillLineItem;
 use App\Models\StaffProfile;
 use App\Repositories\Contracts\BillLineItemRepositoryInterface;
@@ -47,13 +48,13 @@ class TargetTrackerService
      *     staff: Collection<int, array<string, mixed>>,
      * }
      */
-    public function forMonth(Carbon $month, ?Carbon $today = null): array
+    public function forMonth(Carbon $month, ?Carbon $today = null, CatalogItemType $type = CatalogItemType::Service): array
     {
         $month = $month->copy()->startOfMonth();
         $today = ($today ?? Carbon::today())->copy()->startOfDay();
 
-        $targets = $this->incentiveService->targetsForMonth($month);
-        $dailyCredits = $this->dailyCredits($month);
+        $targets = $this->incentiveService->targetsForMonth($month, $type);
+        $dailyCredits = $this->dailyCredits($month, $type);
 
         $salonTarget = $targets->reduce(fn (string $carry, string $amount): string => bcadd($carry, $amount, 2), '0.00');
         $salonDaily = $dailyCredits->reduce(function (array $carry, array $days): array {
@@ -129,10 +130,10 @@ class TargetTrackerService
      *
      * @return Collection<int, array<string, string>>
      */
-    private function dailyCredits(Carbon $month): Collection
+    private function dailyCredits(Carbon $month, CatalogItemType $type): Collection
     {
         $setting = $this->incentiveService->getSettings();
-        $lineItems = $this->billLineItemRepository->getPaidBetween($month->copy()->startOfMonth(), $month->copy()->endOfMonth());
+        $lineItems = $this->billLineItemRepository->getPaidBetween($month->copy()->startOfMonth(), $month->copy()->endOfMonth(), $type);
         $credits = [];
 
         /** @var BillLineItem $lineItem */

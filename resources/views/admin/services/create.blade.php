@@ -14,6 +14,19 @@
         <form action="{{ $tenantUrl->route('services.store') }}" method="POST">
             @csrf
 
+            <div class="sfp-field">
+                <label class="sfp-label">Type</label>
+                <select name="type" id="catalog-type" class="sfp-select">
+                    @foreach (\App\Enums\CatalogItemType::cases() as $itemType)
+                        <option value="{{ $itemType->value }}" @selected(old('type', 'service') === $itemType->value)>{{ $itemType->label() }}</option>
+                    @endforeach
+                </select>
+                <p style="font-size:12.5px;color:#66736F;margin:6px 0 0">Products (e.g. aftercare shampoo) are billed like services, can have their own GST rate, and count towards the separate product target.</p>
+                @error('type')
+                    <span class="sfp-invalid-feedback">{{ $message }}</span>
+                @enderror
+            </div>
+
             <div class="sfp-split-2">
                 <div class="sfp-field">
                     <label class="sfp-label">Name</label>
@@ -56,7 +69,7 @@
                     @enderror
                 </div>
 
-                <div class="sfp-field">
+                <div class="sfp-field" data-service-only>
                     <label class="sfp-label">Duration (minutes)</label>
                     <input type="number" min="1" name="duration_minutes" class="sfp-input" value="{{ old('duration_minutes') }}">
                     @error('duration_minutes')
@@ -91,9 +104,11 @@
                 @enderror
             </div>
 
-            @include('admin.services.partials.comboFields')
+            <div data-service-only>
+                @include('admin.services.partials.comboFields')
+            </div>
 
-            <div id="eligible-staff-panel">
+            <div id="eligible-staff-panel" data-service-only>
             <div class="sfp-card-title" style="margin-top: 24px;">Eligible staff</div>
             <p style="color: #66736F; font-size: 13px; margin-top: -8px;">Select which staff members can perform this service. Only mapped staff can be assigned to it when billing.</p>
 
@@ -123,6 +138,27 @@
 (function () {
     const tenantDefaultGstRate = {{ (float) ($tenant->default_gst_rate ?? 18) }};
     const pricesIncludeGst = @json((bool) $tenant->gst_inclusive);
+
+    const typeSelect = document.getElementById('catalog-type');
+
+    function toggleServiceOnlyFields() {
+        const isProduct = typeSelect.value === 'product';
+
+        document.querySelectorAll('[data-service-only]').forEach(function (element) {
+            element.style.display = isProduct ? 'none' : '';
+        });
+
+        if (isProduct) {
+            const comboToggle = document.getElementById('is-combo');
+
+            if (comboToggle && comboToggle.checked) {
+                comboToggle.click();
+            }
+        }
+    }
+
+    typeSelect.addEventListener('change', toggleServiceOnlyFields);
+    toggleServiceOnlyFields();
 
     const inclusiveInput = document.getElementById('service-price-inclusive');
     const taxRateInput = document.getElementById('service-tax-rate');

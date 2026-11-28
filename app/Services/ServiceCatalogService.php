@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CatalogItemType;
 use App\Models\Service;
 use App\Repositories\Contracts\ServiceComboItemRepositoryInterface;
 use App\Repositories\Contracts\ServiceRepositoryInterface;
@@ -23,21 +24,24 @@ class ServiceCatalogService
         $tenant = $this->tenantContext->get();
         $branch = $this->branchContext->get();
 
-        $isCombo = (bool) ($data['is_combo'] ?? false);
+        $type = CatalogItemType::tryFrom((string) ($data['type'] ?? '')) ?? CatalogItemType::Service;
+        $isProduct = $type === CatalogItemType::Product;
+        $isCombo = ! $isProduct && (bool) ($data['is_combo'] ?? false);
         $comboItems = $isCombo ? $this->validatedComboItems($data) : [];
         $price = $isCombo ? $this->comboPrice($data, $comboItems) : $data['price'];
 
-        return DB::transaction(function () use ($data, $tenant, $branch, $changedBy, $isCombo, $comboItems, $price): Service {
+        return DB::transaction(function () use ($data, $tenant, $branch, $changedBy, $isCombo, $comboItems, $price, $type, $isProduct): Service {
             $service = $this->serviceRepository->create([
                 'tenant_id' => $tenant->id,
                 'branch_id' => $branch->id,
                 'name' => $data['name'],
+                'type' => $type,
                 'code' => $data['code'] ?? null,
                 'category_id' => $data['category_id'] ?? null,
                 'price' => $price,
                 'is_combo' => $isCombo,
                 'requires_rate_confirmation' => $data['requires_rate_confirmation'] ?? false,
-                'duration_minutes' => $data['duration_minutes'],
+                'duration_minutes' => $isProduct ? 0 : $data['duration_minutes'],
                 'is_active' => $data['is_active'] ?? true,
                 'tax_rate' => $data['tax_rate'] ?? null,
                 'hsn_sac_code' => $data['hsn_sac_code'] ?? null,
@@ -51,7 +55,7 @@ class ServiceCatalogService
                 return $service;
             }
 
-            if (! empty($data['staff_ids'])) {
+            if (! $isProduct && ! empty($data['staff_ids'])) {
                 $service->staff()->sync($data['staff_ids']);
             }
 
@@ -62,7 +66,7 @@ class ServiceCatalogService
     /** @param array<string, mixed> $data */
     public function update(Service $service, array $data, int $changedBy): Service
     {
-        $isCombo = (bool) ($data['is_combo'] ?? $service->is_combo);
+        $isCombo = ! $service->isProduct() && (bool) ($data['is_combo'] ?? $service->is_combo);
         $comboItems = $isCombo && array_key_exists('combo_items', $data) ? $this->validatedComboItems($data) : null;
 
         if ($isCombo && $comboItems === null && ! $service->is_combo) {
@@ -97,7 +101,7 @@ class ServiceCatalogService
                 $this->comboItemRepository->syncForCombo($service, $comboItems);
             }
 
-            if (! $isCombo && array_key_exists('staff_ids', $data)) {
+            if (! $isCombo && ! $service->isProduct() && array_key_exists('staff_ids', $data)) {
                 $service->staff()->sync($data['staff_ids']);
             }
 

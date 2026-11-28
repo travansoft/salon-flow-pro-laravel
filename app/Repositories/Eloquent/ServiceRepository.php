@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Eloquent;
 
+use App\Enums\CatalogItemType;
 use App\Models\Service;
 use App\Repositories\Contracts\ServiceRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -18,14 +19,15 @@ class ServiceRepository implements ServiceRepositoryInterface
     /** @return Collection<int, Service> */
     public function getActive(): Collection
     {
-        return $this->model->active()->with('category')->get();
+        return $this->model->active()->ofType(CatalogItemType::Service)->with('category')->get();
     }
 
     /** @return Collection<int, Service> */
-    public function getActiveFiltered(?string $term, ?int $categoryId): Collection
+    public function getActiveFiltered(?string $term, ?int $categoryId, ?CatalogItemType $type = null): Collection
     {
         return $this->model->active()
             ->with('category')
+            ->when($type, fn ($query) => $query->ofType($type))
             ->when($term, fn ($query) => $query->search($term))
             ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
             ->get();
@@ -34,13 +36,16 @@ class ServiceRepository implements ServiceRepositoryInterface
     /** @return Collection<int, Service> */
     public function getActiveNonCombo(): Collection
     {
-        return $this->model->active()->with('category')->where('is_combo', false)->orderBy('name')->get();
+        return $this->model->active()->with('category')->ofType(CatalogItemType::Service)->where('is_combo', false)->orderBy('name')->get();
     }
 
     /** @return Collection<int, Service> */
-    public function search(string $term): Collection
+    public function search(string $term, bool $servicesOnly = false): Collection
     {
-        return $this->model->active()->with('comboItems.component')->search($term)->orderBy('name')->limit(10)->get();
+        return $this->model->active()
+            ->when($servicesOnly, fn ($query) => $query->ofType(CatalogItemType::Service))
+            ->with('comboItems.component')
+            ->search($term)->orderBy('name')->limit(10)->get();
     }
 
     /** @param array<string, mixed> $data */

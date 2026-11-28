@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests\Incentive;
 
+use App\Enums\CatalogItemType;
 use App\Models\StaffProfile;
 use App\Services\TenantContext;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class SetStaffTargetsRequest extends IncentiveMonthRequest
@@ -14,6 +16,7 @@ class SetStaffTargetsRequest extends IncentiveMonthRequest
     {
         return [
             'month' => ['required', 'date_format:Y-m'],
+            'type' => ['nullable', Rule::enum(CatalogItemType::class)],
             'targets' => ['required', 'array'],
             'targets.*' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
         ];
