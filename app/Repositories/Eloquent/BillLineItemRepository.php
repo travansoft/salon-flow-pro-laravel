@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Eloquent;
 
+use App\Enums\CatalogItemType;
 use App\Models\Bill;
 use App\Models\BillLineItem;
 use App\Repositories\Contracts\BillLineItemRepositoryInterface;
@@ -14,9 +15,11 @@ class BillLineItemRepository implements BillLineItemRepositoryInterface
     public function __construct(private BillLineItem $model) {}
 
     /** @return Collection<int, BillLineItem> */
-    public function getPaidBetween(Carbon $from, Carbon $to): Collection
+    public function getPaidBetween(Carbon $from, Carbon $to, ?CatalogItemType $type = null): Collection
     {
         return $this->model
+            ->when($type === CatalogItemType::Product, fn (Builder $query) => $query->whereHas('service', fn (Builder $service) => $service->withTrashed()->ofType(CatalogItemType::Product)))
+            ->when($type === CatalogItemType::Service, fn (Builder $query) => $query->whereDoesntHave('service', fn (Builder $service) => $service->withTrashed()->ofType(CatalogItemType::Product)))
             ->whereHas('bill', function (Builder $query) use ($from, $to): void {
                 $query->where('status', Bill::StatusPaid)
                     ->whereBetween('created_at', [$from->copy()->startOfDay(), $to->copy()->endOfDay()]);

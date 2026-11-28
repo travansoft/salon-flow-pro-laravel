@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\CatalogItemType;
 use App\Models\Branch;
 use App\Models\Service;
 use App\Models\Tenant;
@@ -32,6 +33,7 @@ class ServiceFactory extends Factory
                 return Branch::defaultForTenant($attributes['tenant_id'])->id;
             },
             'name' => fake()->randomElement(['Haircut', 'Hair Spa', 'Manicure', 'Pedicure', 'Facial', 'Hair Color']),
+            'type' => CatalogItemType::Service,
             'code' => fake()->unique()->numerify('###'),
             'category_id' => null,
             'price' => fake()->randomElement([299, 499, 799, 1299, 1999]),
@@ -39,6 +41,14 @@ class ServiceFactory extends Factory
             'is_active' => true,
             'requires_rate_confirmation' => false,
         ];
+    }
+
+    public function product(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'type' => CatalogItemType::Product,
+            'duration_minutes' => 0,
+        ]);
     }
 
     public function inactive(): static

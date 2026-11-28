@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CatalogItemType;
 use App\Models\Scopes\TenantScope;
 use Database\Factories\StaffTargetFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['tenant_id', 'staff_profile_id', 'month', 'target_amount'])]
+#[Fillable(['tenant_id', 'staff_profile_id', 'type', 'month', 'target_amount'])]
 #[ScopedBy([TenantScope::class])]
 class StaffTarget extends Model
 {
@@ -21,6 +22,7 @@ class StaffTarget extends Model
     protected function casts(): array
     {
         return [
+            'type' => CatalogItemType::class,
             'month' => 'date:Y-m-d',
             'target_amount' => 'decimal:2',
         ];

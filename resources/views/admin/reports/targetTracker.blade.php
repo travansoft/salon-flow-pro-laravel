@@ -7,14 +7,15 @@
 
     <div class="sfp-page-header">
         <div>
-            <h1 class="sfp-page-title">Target tracker</h1>
+            <h1 class="sfp-page-title">{{ $type->label() }} target tracker</h1>
             <p class="sfp-page-subtitle">
                 Expected versus actual progress for {{ $month->format('F Y') }}. Expected is the monthly target spread evenly over the days.
-                Actual comes from paid bills, including GST, net of discount and refunds.
+                Actual comes from paid bills for {{ strtolower($type->label()) }} items, including GST, net of discount and refunds.
             </p>
         </div>
         <form method="GET" action="{{ $tenantUrl->route('reports.targetTracker') }}" style="display:flex;gap:8px;align-items:center">
             <input type="month" name="month" class="sfp-input" value="{{ $month->format('Y-m') }}">
+            <input type="hidden" name="type" value="{{ $type->value }}">
             @if($selectedStaff)
                 <input type="hidden" name="staff" value="{{ $selectedStaff['staff']->id }}">
             @endif
@@ -23,6 +24,12 @@
                 <a href="{{ $tenantUrl->route('reports.targetTrackerExport') }}?{{ http_build_query($monthQuery) }}" class="sfp-btn-outline"><i class="bi bi-file-earmark-excel"></i> Export to Excel</a>
             @endcan
         </form>
+    </div>
+
+    <div class="sfp-row" style="margin-bottom:14px">
+        @foreach (\App\Enums\CatalogItemType::cases() as $itemType)
+            <a href="{{ $tenantUrl->route('reports.targetTracker') }}?{{ http_build_query(['month' => $month->format('Y-m'), 'type' => $itemType->value]) }}" class="{{ $type === $itemType ? 'sfp-btn-pill-dark' : 'sfp-btn-outline' }}">{{ $itemType->label() }} targets</a>
+        @endforeach
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px">

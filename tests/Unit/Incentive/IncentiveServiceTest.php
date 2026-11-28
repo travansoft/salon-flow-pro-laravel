@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Incentive;
 
+use App\Enums\CatalogItemType;
 use App\Models\Bill;
 use App\Models\BillLineItem;
 use App\Models\IncentiveSetting;
@@ -257,14 +258,14 @@ class IncentiveServiceTest extends TestCase
         $from = Carbon::parse('2026-05-01');
         $to = Carbon::parse('2026-06-01');
 
-        $this->targetRepository->shouldReceive('getForMonth')->with(Mockery::on(fn (Carbon $month) => $month->isSameMonth($to)))
+        $this->targetRepository->shouldReceive('getForMonth')->with(Mockery::on(fn (Carbon $month) => $month->isSameMonth($to)), CatalogItemType::Service)
             ->andReturn(new Collection([new StaffTarget(['staff_profile_id' => 1, 'target_amount' => 999])]));
-        $this->targetRepository->shouldReceive('getForMonth')->with(Mockery::on(fn (Carbon $month) => $month->isSameMonth($from)))
+        $this->targetRepository->shouldReceive('getForMonth')->with(Mockery::on(fn (Carbon $month) => $month->isSameMonth($from)), CatalogItemType::Service)
             ->andReturn(new Collection([
                 new StaffTarget(['staff_profile_id' => 1, 'target_amount' => 100]),
                 new StaffTarget(['staff_profile_id' => 2, 'target_amount' => 200]),
             ]));
-        $this->targetRepository->shouldReceive('upsert')->once()->with(7, 2, $to, '200.00');
+        $this->targetRepository->shouldReceive('upsert')->once()->with(7, 2, $to, CatalogItemType::Service, '200.00');
 
         $copied = $this->service()->copyTargets($from, $to);
 

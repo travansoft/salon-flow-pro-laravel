@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CatalogItemType;
 use App\Http\Requests\Services\StoreServiceRequest;
 use App\Http\Requests\Services\UpdateServiceRequest;
 use App\Models\Service;
@@ -36,13 +37,16 @@ class ServicesController extends Controller
         $term = trim((string) $request->query('search'));
         $categoryId = $request->integer('category') ?: null;
 
-        $services = $this->serviceRepository->getActiveFiltered($term !== '' ? $term : null, $categoryId);
+        $type = CatalogItemType::tryFrom((string) $request->query('type'));
+
+        $services = $this->serviceRepository->getActiveFiltered($term !== '' ? $term : null, $categoryId, $type);
 
         return view('admin.services.index', [
             'services' => $services,
             'categories' => $this->categoryRepository->getActive(),
             'search' => $term,
             'categoryId' => $categoryId,
+            'type' => $type,
             'tenant' => $this->tenantContext->get(),
         ]);
     }
@@ -126,7 +130,9 @@ class ServicesController extends Controller
     {
         abort_unless($request->user()->canAny(['billing.create', 'appointments.create']), 403);
 
-        $staff = $this->staffProfileRepository->getByService($service->id);
+        $staff = $service->isProduct()
+            ? $this->staffProfileRepository->getActive()
+            : $this->staffProfileRepository->getByService($service->id);
 
         return response()->json([
             'staff' => $staff->map(fn ($staffMember) => [
@@ -154,6 +160,7 @@ class ServicesController extends Controller
                 'id' => $service->id,
                 'code' => $service->code,
                 'name' => $service->name,
+                'type' => $service->type->value,
                 'price' => (float) $service->price,
                 'tax_rate' => (float) $service->effectiveTaxRate($tenantDefaultGstRate),
                 'price_inclusive' => (float) $service->priceInclusiveOfTax($tenantDefaultGstRate),

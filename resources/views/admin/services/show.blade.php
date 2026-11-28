@@ -25,10 +25,17 @@
                 <div class="sfp-mono" style="font-size:20px">&#8377;{{ number_format($service->priceInclusiveOfTax((float) $tenant->default_gst_rate), 2) }}</div>
                 <div style="font-size:11.5px;color:#94A19D;margin-top:2px">&#8377;{{ number_format($service->exclusivePriceForDisplay((float) $tenant->default_gst_rate), 2) }} + {{ $service->effectiveTaxRate((float) $tenant->default_gst_rate) }}% GST</div>
             </div>
-            <div>
-                <div class="sfp-label" style="margin-bottom:6px">Duration</div>
-                <div class="sfp-mono" style="font-size:20px">{{ $service->duration_minutes }} min</div>
-            </div>
+            @if ($service->isProduct())
+                <div>
+                    <div class="sfp-label" style="margin-bottom:6px">Type</div>
+                    <span class="sfp-pill sfp-pill-amber">Product</span>
+                </div>
+            @else
+                <div>
+                    <div class="sfp-label" style="margin-bottom:6px">Duration</div>
+                    <div class="sfp-mono" style="font-size:20px">{{ $service->duration_minutes }} min</div>
+                </div>
+            @endif
             <div>
                 <div class="sfp-label" style="margin-bottom:6px">Status</div>
                 @if ($service->is_active)

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CatalogItemType;
 use App\Models\Bill;
 use App\Models\BillLineItem;
 use App\Models\IncentiveSetting;
@@ -91,43 +92,43 @@ class IncentiveService
     }
 
     /** @return Collection<int, string> */
-    public function targetsForMonth(Carbon $month): Collection
+    public function targetsForMonth(Carbon $month, CatalogItemType $type = CatalogItemType::Service): Collection
     {
-        return $this->targetRepository->getForMonth($month)
+        return $this->targetRepository->getForMonth($month, $type)
             ->mapWithKeys(fn ($target) => [$target->staff_profile_id => (string) $target->target_amount]);
     }
 
     /** @param array<int, ?string> $targets target amount, or null to clear, keyed by staff profile id */
-    public function setTargets(Carbon $month, array $targets): void
+    public function setTargets(Carbon $month, array $targets, CatalogItemType $type = CatalogItemType::Service): void
     {
         $tenantId = $this->tenantContext->get()->id;
 
-        DB::transaction(function () use ($month, $targets, $tenantId): void {
+        DB::transaction(function () use ($month, $targets, $tenantId, $type): void {
             foreach ($targets as $staffProfileId => $amount) {
                 if ($amount === null || $amount === '') {
-                    $this->targetRepository->deleteFor($staffProfileId, $month);
+                    $this->targetRepository->deleteFor($staffProfileId, $month, $type);
 
                     continue;
                 }
 
-                $this->targetRepository->upsert($tenantId, $staffProfileId, $month, (string) $amount);
+                $this->targetRepository->upsert($tenantId, $staffProfileId, $month, $type, (string) $amount);
             }
         });
     }
 
     /** Copies targets into the destination month, never overwriting a target already set there. */
-    public function copyTargets(Carbon $fromMonth, Carbon $toMonth): int
+    public function copyTargets(Carbon $fromMonth, Carbon $toMonth, CatalogItemType $type = CatalogItemType::Service): int
     {
-        $existing = $this->targetsForMonth($toMonth);
+        $existing = $this->targetsForMonth($toMonth, $type);
         $tenantId = $this->tenantContext->get()->id;
         $copied = 0;
 
-        foreach ($this->targetsForMonth($fromMonth) as $staffProfileId => $amount) {
+        foreach ($this->targetsForMonth($fromMonth, $type) as $staffProfileId => $amount) {
             if ($existing->has($staffProfileId)) {
                 continue;
             }
 
-            $this->targetRepository->upsert($tenantId, $staffProfileId, $toMonth, $amount);
+            $this->targetRepository->upsert($tenantId, $staffProfileId, $toMonth, $type, $amount);
             $copied++;
         }
 
@@ -228,7 +229,7 @@ class IncentiveService
         $setting = $this->getSettings();
         $slabs = $this->slabRepository->getAllAscending();
         $targets = $this->targetsForMonth($month);
-        $credits = $this->creditsByStaff($this->billLineItemRepository->getPaidBetween($from, $to), $setting);
+        $credits = $this->creditsByStaff($this->billLineItemRepository->getPaidBetween($from, $to, CatalogItemType::Service), $setting);
         $bonuses = $this->staffIncentiveRepository->getBetweenDates($from, $to)
             ->groupBy('staff_profile_id')
             ->map(fn (Collection $group) => $group->reduce(
@@ -265,7 +266,7 @@ class IncentiveService
     public function creditLinesFor(StaffProfile $staff, Carbon $month): Collection
     {
         $setting = $this->getSettings();
-        $lineItems = $this->billLineItemRepository->getPaidBetween($month->copy()->startOfMonth(), $month->copy()->endOfMonth());
+        $lineItems = $this->billLineItemRepository->getPaidBetween($month->copy()->startOfMonth(), $month->copy()->endOfMonth(), CatalogItemType::Service);
         $rows = collect();
 
         foreach ($lineItems as $lineItem) {
