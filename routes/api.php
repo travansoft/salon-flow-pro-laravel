@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\OrganizationController;
 use Illuminate\Support\Facades\Route;
 
 $mainDomain = config('tenancy.main_domain');
@@ -13,6 +14,10 @@ $mainDomain = config('tenancy.main_domain');
  */
 $registerApiRoutes = function (string $nameSuffix = ''): void {
     Route::prefix('api/v1')->group(function () use ($nameSuffix): void {
+        Route::get('/organization', [OrganizationController::class, 'show'])
+            ->middleware('throttle:30,1')
+            ->name("api.organization.show{$nameSuffix}");
+
         Route::post('/auth/login', [AuthController::class, 'login'])
             ->middleware('throttle:10,1')
             ->name("api.auth.login{$nameSuffix}");
