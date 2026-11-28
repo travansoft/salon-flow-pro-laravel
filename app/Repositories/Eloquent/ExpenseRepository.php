@@ -49,13 +49,13 @@ class ExpenseRepository implements ExpenseRepositoryInterface
         }
 
         if (! empty($filters['search'])) {
-            $term = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filters['search']);
+            $term = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['search']);
 
             $pattern = '%'.mb_strtolower($term).'%';
 
             $query->where(function ($query) use ($pattern): void {
-                $query->whereRaw("LOWER(description) LIKE ? ESCAPE '\\'", [$pattern])
-                    ->orWhereRaw("LOWER(party_name) LIKE ? ESCAPE '\\'", [$pattern]);
+                $query->whereRaw("LOWER(description) LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("LOWER(party_name) LIKE ? ESCAPE '!'", [$pattern]);
             });
         }
 
