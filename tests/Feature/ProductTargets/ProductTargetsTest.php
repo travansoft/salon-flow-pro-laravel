@@ -88,4 +88,19 @@ class ProductTargetsTest extends TestCase
 
         $response->assertForbidden();
     }
+
+    public function test_incentive_progress_page_has_a_product_view_without_slab_columns(): void
+    {
+        $staff = StaffProfile::factory()->create(['tenant_id' => $this->tenant->id, 'name' => 'Haina Begum']);
+        StaffTarget::factory()->product()->create(['tenant_id' => $this->tenant->id, 'staff_profile_id' => $staff->id, 'month' => '2026-06-01', 'target_amount' => 5000]);
+
+        $product = $this->actingAs($this->owner)->getFromTenant('/incentive-progress?month=2026-06&type=product');
+        $service = $this->actingAs($this->owner)->getFromTenant('/incentive-progress?month=2026-06');
+
+        $product->assertOk();
+        $product->assertSee('Product target progress');
+        $product->assertSee('5,000.00');
+        $product->assertDontSee('To next slab');
+        $service->assertSee('To next slab');
+    }
 }

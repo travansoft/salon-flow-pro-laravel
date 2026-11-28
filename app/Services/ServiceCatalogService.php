@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\CatalogItemType;
 use App\Models\Service;
 use App\Repositories\Contracts\ServiceComboItemRepositoryInterface;
 use App\Repositories\Contracts\ServiceRepositoryInterface;
@@ -24,24 +23,21 @@ class ServiceCatalogService
         $tenant = $this->tenantContext->get();
         $branch = $this->branchContext->get();
 
-        $type = CatalogItemType::tryFrom((string) ($data['type'] ?? '')) ?? CatalogItemType::Service;
-        $isProduct = $type === CatalogItemType::Product;
-        $isCombo = ! $isProduct && (bool) ($data['is_combo'] ?? false);
+        $isCombo = (bool) ($data['is_combo'] ?? false);
         $comboItems = $isCombo ? $this->validatedComboItems($data) : [];
         $price = $isCombo ? $this->comboPrice($data, $comboItems) : $data['price'];
 
-        return DB::transaction(function () use ($data, $tenant, $branch, $changedBy, $isCombo, $comboItems, $price, $type, $isProduct): Service {
+        return DB::transaction(function () use ($data, $tenant, $branch, $changedBy, $isCombo, $comboItems, $price): Service {
             $service = $this->serviceRepository->create([
                 'tenant_id' => $tenant->id,
                 'branch_id' => $branch->id,
                 'name' => $data['name'],
-                'type' => $type,
                 'code' => $data['code'] ?? null,
                 'category_id' => $data['category_id'] ?? null,
                 'price' => $price,
                 'is_combo' => $isCombo,
                 'requires_rate_confirmation' => $data['requires_rate_confirmation'] ?? false,
-                'duration_minutes' => $isProduct ? 0 : $data['duration_minutes'],
+                'duration_minutes' => $data['duration_minutes'] ?? 0,
                 'is_active' => $data['is_active'] ?? true,
                 'tax_rate' => $data['tax_rate'] ?? null,
                 'hsn_sac_code' => $data['hsn_sac_code'] ?? null,
@@ -55,7 +51,7 @@ class ServiceCatalogService
                 return $service;
             }
 
-            if (! $isProduct && ! empty($data['staff_ids'])) {
+            if (! empty($data['staff_ids'])) {
                 $service->staff()->sync($data['staff_ids']);
             }
 

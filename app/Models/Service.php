@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['tenant_id', 'branch_id', 'name', 'type', 'code', 'category_id', 'price', 'requires_rate_confirmation', 'duration_minutes', 'is_active', 'is_combo', 'tax_rate', 'hsn_sac_code'])]
+#[Fillable(['tenant_id', 'branch_id', 'name', 'code', 'category_id', 'price', 'requires_rate_confirmation', 'duration_minutes', 'is_active', 'is_combo', 'tax_rate', 'hsn_sac_code'])]
 #[ScopedBy([TenantScope::class, BranchScope::class])]
 class Service extends Model
 {
@@ -27,7 +27,6 @@ class Service extends Model
     protected function casts(): array
     {
         return [
-            'type' => CatalogItemType::class,
             'price' => 'decimal:2',
             'is_active' => 'boolean',
             'is_combo' => 'boolean',
@@ -93,12 +92,21 @@ class Service extends Model
     /** @param Builder<Service> $query */
     public function scopeOfType(Builder $query, CatalogItemType $type): Builder
     {
-        return $query->where('type', $type->value);
+        if ($type === CatalogItemType::Product) {
+            return $query->whereHas('category', fn (Builder $category) => $category->withTrashed()->where('type', CatalogItemType::Product->value));
+        }
+
+        return $query->whereDoesntHave('category', fn (Builder $category) => $category->withTrashed()->where('type', CatalogItemType::Product->value));
+    }
+
+    public function type(): CatalogItemType
+    {
+        return $this->category?->type ?? CatalogItemType::Service;
     }
 
     public function isProduct(): bool
     {
-        return $this->type === CatalogItemType::Product;
+        return $this->type() === CatalogItemType::Product;
     }
 
     /** @param Builder<Service> $query */

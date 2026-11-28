@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\ServiceCategories;
 
+use App\Enums\CatalogItemType;
 use App\Services\TenantContext;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,6 +32,7 @@ class StoreServiceCategoryRequest extends FormRequest
                 'required', 'string', 'max:255',
                 Rule::unique('service_categories', 'name')->where('tenant_id', $tenantId)->whereNull('deleted_at'),
             ],
+            'type' => ['sometimes', Rule::enum(CatalogItemType::class)],
         ];
     }
 }

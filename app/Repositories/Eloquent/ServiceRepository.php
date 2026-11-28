@@ -44,7 +44,7 @@ class ServiceRepository implements ServiceRepositoryInterface
     {
         return $this->model->active()
             ->when($servicesOnly, fn ($query) => $query->ofType(CatalogItemType::Service))
-            ->with('comboItems.component')
+            ->with(['comboItems.component', 'category'])
             ->search($term)->orderBy('name')->limit(10)->get();
     }
 

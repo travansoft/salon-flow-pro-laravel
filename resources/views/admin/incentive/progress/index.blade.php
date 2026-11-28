@@ -3,15 +3,19 @@
 @section('title', 'Incentive Progress')
 
 @section('content')
+    @php($isService = $type === \App\Enums\CatalogItemType::Service)
+    @php($columns = $isService ? '1.1fr 110px 130px 1.4fr 110px 130px 110px 100px 120px' : '1.1fr 130px 150px 1.6fr')
+
     <div class="sfp-page-header">
         <div>
-            <h1 class="sfp-page-title">Incentive progress</h1>
+            <h1 class="sfp-page-title">{{ $isService ? 'Incentive progress' : 'Product target progress' }}</h1>
             <p class="sfp-page-subtitle">
                 {{ $month->format('F Y') }}. Credit comes from paid bills, including GST, net of discount.
                 Referred services are shared {{ number_format($settings->servicing_share_percent, 0) }}% servicing / {{ number_format($settings->referring_share_percent, 0) }}% referring.
             </p>
         </div>
         <form method="GET" class="sfp-row">
+            <input type="hidden" name="type" value="{{ $type->value }}">
             <input type="month" name="month" class="sfp-input" value="{{ $month->format('Y-m') }}">
             <button type="submit" class="sfp-btn-primary">Show</button>
         </form>
@@ -19,6 +23,13 @@
 
     @include('admin.incentive._nav')
 
+    <div class="sfp-row" style="margin-bottom:14px">
+        @foreach (\App\Enums\CatalogItemType::cases() as $itemType)
+            <a href="{{ $tenantUrl->route('incentiveProgress.index') }}?{{ http_build_query(['month' => $month->format('Y-m'), 'type' => $itemType->value]) }}" class="{{ $type === $itemType ? 'sfp-btn-pill-dark' : 'sfp-btn-outline' }}">{{ $itemType->label() }}</a>
+        @endforeach
+    </div>
+
+    @if ($isService)
     <div class="sfp-card" style="margin-bottom:14px">
         <div class="sfp-row" style="flex-wrap:wrap;gap:28px;font-size:13px;color:#66736F">
             <span>Incentive accrued till now <strong class="sfp-mono" style="color:#1F2A27">&#8377;{{ number_format((float) $totalIncentive, 2) }}</strong></span>
@@ -38,22 +49,26 @@
         </div>
     </div>
 
+    @endif
+
     <div class="sfp-table-wrap">
-        <div class="sfp-table-head-row" style="grid-template-columns:1.1fr 110px 130px 1.4fr 110px 130px 110px 100px 120px">
+        <div class="sfp-table-head-row" style="grid-template-columns:{{ $columns }}">
             <span>Staff</span>
             <span>Target</span>
             <span>Achieved</span>
             <span>Progress</span>
+            @if ($isService)
             <span>Slab</span>
             <span>To next slab</span>
             <span>Incentive accrued</span>
             <span>Bonus</span>
             <span>Total accrued</span>
+            @endif
         </div>
 
         @forelse ($progress as $row)
-            <div class="sfp-table-row" style="grid-template-columns:1.1fr 110px 130px 1.4fr 110px 130px 110px 100px 120px">
-                <a href="{{ $tenantUrl->route('incentiveProgress.show', $row['staff']) }}?month={{ $month->format('Y-m') }}" style="color:#1B4B8F">{{ $row['staff']->name }}</a>
+            <div class="sfp-table-row" style="grid-template-columns:{{ $columns }}">
+                <a href="{{ $tenantUrl->route('incentiveProgress.show', $row['staff']) }}?month={{ $month->format('Y-m') }}&amp;type={{ $type->value }}" style="color:#1B4B8F">{{ $row['staff']->name }}</a>
                 <span class="sfp-mono">
                     @if ($row['target'] !== null)
                         &#8377;{{ number_format((float) $row['target'], 2) }}
@@ -81,6 +96,7 @@
                         <span style="color:#94A19D">&mdash;</span>
                     @endif
                 </div>
+                @if ($isService)
                 <span class="sfp-mono">
                     @if ($row['slab'])
                         {{ number_format($row['slab']->incentive_percent, 2) }}%
@@ -103,6 +119,7 @@
                     <span class="sfp-mono">&#8377;{{ number_format((float) $row['bonus'], 2) }}</span>
                 @endif
                 <span class="sfp-mono" style="font-weight:600">&#8377;{{ number_format((float) $row['totalEarned'], 2) }}</span>
+                @endif
             </div>
         @empty
             <div class="sfp-table-row">

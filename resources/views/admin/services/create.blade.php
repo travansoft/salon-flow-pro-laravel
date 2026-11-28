@@ -14,19 +14,6 @@
         <form action="{{ $tenantUrl->route('services.store') }}" method="POST">
             @csrf
 
-            <div class="sfp-field">
-                <label class="sfp-label">Type</label>
-                <select name="type" id="catalog-type" class="sfp-select">
-                    @foreach (\App\Enums\CatalogItemType::cases() as $itemType)
-                        <option value="{{ $itemType->value }}" @selected(old('type', 'service') === $itemType->value)>{{ $itemType->label() }}</option>
-                    @endforeach
-                </select>
-                <p style="font-size:12.5px;color:#66736F;margin:6px 0 0">Products (e.g. aftercare shampoo) are billed like services, can have their own GST rate, and count towards the separate product target.</p>
-                @error('type')
-                    <span class="sfp-invalid-feedback">{{ $message }}</span>
-                @enderror
-            </div>
-
             <div class="sfp-split-2">
                 <div class="sfp-field">
                     <label class="sfp-label">Name</label>
@@ -50,13 +37,14 @@
                 <select name="category_id" class="sfp-select">
                     <option value="">No category</option>
                     @foreach ($categories as $category)
-                        <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>{{ $category->name }}</option>
+                        <option value="{{ $category->id }}" data-type="{{ $category->type->value }}" @selected(old('category_id') == $category->id)>{{ $category->name }}@if($category->type->value === 'product') (Product)@endif</option>
                     @endforeach
                 </select>
                 @error('category_id')
                     <span class="sfp-invalid-feedback">{{ $message }}</span>
                 @enderror
                 <a href="{{ $tenantUrl->route('serviceCategories.create') }}" class="sfp-action-link" style="font-size:12px">+ Add a new category</a>
+                <p style="font-size:12.5px;color:#66736F;margin:6px 0 0">Items in a Product category are billed like services but count towards the product target.</p>
             </div>
 
             <div class="sfp-split-2">
@@ -139,10 +127,11 @@
     const tenantDefaultGstRate = {{ (float) ($tenant->default_gst_rate ?? 18) }};
     const pricesIncludeGst = @json((bool) $tenant->gst_inclusive);
 
-    const typeSelect = document.getElementById('catalog-type');
+    const categorySelect = document.querySelector('select[name="category_id"]');
 
     function toggleServiceOnlyFields() {
-        const isProduct = typeSelect.value === 'product';
+        const selected = categorySelect.options[categorySelect.selectedIndex];
+        const isProduct = selected && selected.dataset.type === 'product';
 
         document.querySelectorAll('[data-service-only]').forEach(function (element) {
             element.style.display = isProduct ? 'none' : '';
@@ -157,7 +146,7 @@
         }
     }
 
-    typeSelect.addEventListener('change', toggleServiceOnlyFields);
+    categorySelect.addEventListener('change', toggleServiceOnlyFields);
     toggleServiceOnlyFields();
 
     const inclusiveInput = document.getElementById('service-price-inclusive');

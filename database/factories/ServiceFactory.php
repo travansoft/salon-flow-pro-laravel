@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Enums\CatalogItemType;
 use App\Models\Branch;
 use App\Models\Service;
+use App\Models\ServiceCategory;
 use App\Models\Tenant;
 use App\Services\BranchContext;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -33,7 +33,6 @@ class ServiceFactory extends Factory
                 return Branch::defaultForTenant($attributes['tenant_id'])->id;
             },
             'name' => fake()->randomElement(['Haircut', 'Hair Spa', 'Manicure', 'Pedicure', 'Facial', 'Hair Color']),
-            'type' => CatalogItemType::Service,
             'code' => fake()->unique()->numerify('###'),
             'category_id' => null,
             'price' => fake()->randomElement([299, 499, 799, 1299, 1999]),
@@ -46,7 +45,11 @@ class ServiceFactory extends Factory
     public function product(): static
     {
         return $this->state(fn (array $attributes) => [
-            'type' => CatalogItemType::Product,
+            'category_id' => fn (array $resolved) => ServiceCategory::factory()->product()->create([
+                'tenant_id' => $resolved['tenant_id'],
+                'branch_id' => $resolved['branch_id'],
+                'name' => fake()->unique()->word().' products',
+            ])->id,
             'duration_minutes' => 0,
         ]);
     }

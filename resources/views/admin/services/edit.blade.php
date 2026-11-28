@@ -38,7 +38,7 @@
                 <select name="category_id" class="sfp-select">
                     <option value="">No category</option>
                     @foreach ($categories as $category)
-                        <option value="{{ $category->id }}" @selected(old('category_id', $service->category_id) == $category->id)>{{ $category->name }}</option>
+                        <option value="{{ $category->id }}" data-type="{{ $category->type->value }}" @selected(old('category_id', $service->category_id) == $category->id)>{{ $category->name }}@if($category->type->value === 'product') (Product)@endif</option>
                     @endforeach
                 </select>
                 @error('category_id')
@@ -57,15 +57,13 @@
                     @enderror
                 </div>
 
-                @unless ($service->isProduct())
-                <div class="sfp-field">
+                <div class="sfp-field" data-service-only>
                     <label class="sfp-label">Duration (minutes)</label>
                     <input type="number" min="1" name="duration_minutes" class="sfp-input" value="{{ old('duration_minutes', $service->duration_minutes) }}">
                     @error('duration_minutes')
                         <span class="sfp-invalid-feedback">{{ $message }}</span>
                     @enderror
                 </div>
-                @endunless
             </div>
 
             <div class="sfp-split-2">
@@ -102,10 +100,11 @@
                 @enderror
             </div>
 
-            @unless ($service->isProduct())
-            @include('admin.services.partials.comboFields')
+            <div data-service-only>
+                @include('admin.services.partials.comboFields')
+            </div>
 
-            <div id="eligible-staff-panel">
+            <div id="eligible-staff-panel" data-service-only>
             <div class="sfp-card-title" style="margin-top: 24px;">Eligible staff</div>
             <p style="color: #66736F; font-size: 13px; margin-top: -8px;">Select which staff members can perform this service. Only mapped staff can be assigned to it when billing.</p>
 
@@ -121,7 +120,6 @@
                 @enderror
             </div>
             </div>
-            @endunless
 
             <div class="sfp-form-actions">
                 <button type="submit" class="sfp-btn-primary">Save</button>
@@ -136,6 +134,28 @@
 (function () {
     const tenantDefaultGstRate = {{ (float) ($tenant->default_gst_rate ?? 18) }};
     const pricesIncludeGst = @json((bool) $tenant->gst_inclusive);
+
+    const categorySelect = document.querySelector('select[name="category_id"]');
+
+    function toggleServiceOnlyFields() {
+        const selected = categorySelect.options[categorySelect.selectedIndex];
+        const isProduct = selected && selected.dataset.type === 'product';
+
+        document.querySelectorAll('[data-service-only]').forEach(function (element) {
+            element.style.display = isProduct ? 'none' : '';
+        });
+
+        if (isProduct) {
+            const comboToggle = document.getElementById('is-combo');
+
+            if (comboToggle && comboToggle.checked) {
+                comboToggle.click();
+            }
+        }
+    }
+
+    categorySelect.addEventListener('change', toggleServiceOnlyFields);
+    toggleServiceOnlyFields();
 
     const inclusiveInput = document.getElementById('service-price-inclusive');
     const taxRateInput = document.getElementById('service-tax-rate');

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CatalogItemType;
 use App\Models\Scopes\BranchScope;
 use App\Models\Scopes\TenantScope;
 use Database\Factories\ServiceCategoryFactory;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['tenant_id', 'branch_id', 'name', 'is_active'])]
+#[Fillable(['tenant_id', 'branch_id', 'name', 'type', 'is_active'])]
 #[ScopedBy([TenantScope::class, BranchScope::class])]
 class ServiceCategory extends Model
 {
@@ -25,6 +26,7 @@ class ServiceCategory extends Model
     protected function casts(): array
     {
         return [
+            'type' => CatalogItemType::class,
             'is_active' => 'boolean',
         ];
     }

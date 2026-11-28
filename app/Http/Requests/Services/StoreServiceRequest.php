@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Services;
 
 use App\Enums\CatalogItemType;
+use App\Models\ServiceCategory;
 use App\Services\TenantContext;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -29,7 +30,6 @@ class StoreServiceRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255'],
-            'type' => ['sometimes', Rule::enum(CatalogItemType::class)],
             'code' => [
                 'nullable', 'string', 'max:20',
                 Rule::unique('services', 'code')->where('tenant_id', $tenantId)->whereNull('deleted_at'),
@@ -40,10 +40,10 @@ class StoreServiceRequest extends FormRequest
             ],
             'price' => ['required_unless:is_combo,1', 'nullable', 'numeric', 'min:0'],
             'requires_rate_confirmation' => ['sometimes', 'boolean'],
-            'duration_minutes' => ['required_unless:type,product', 'nullable', 'integer', 'min:1'],
+            'duration_minutes' => [Rule::requiredIf(! $this->categoryIsProduct()), 'nullable', 'integer', 'min:1'],
             'is_active' => ['sometimes', 'boolean'],
             'is_combo' => ['sometimes', 'boolean'],
-            'combo_items' => ['exclude_if:type,product', 'required_if:is_combo,1', 'array', 'min:2'],
+            'combo_items' => ['required_if:is_combo,1', 'array', 'min:2'],
             'combo_items.*.service_id' => [
                 'required', 'integer', 'distinct',
                 Rule::exists('services', 'id')->where('tenant_id', $tenantId)->where('is_combo', 0)->where('is_active', 1)->whereNull('deleted_at'),
@@ -58,5 +58,19 @@ class StoreServiceRequest extends FormRequest
                 Rule::exists('staff_profiles', 'id')->where('tenant_id', $tenantId)->whereNull('deleted_at'),
             ],
         ];
+    }
+
+    private function categoryIsProduct(): bool
+    {
+        $categoryId = $this->input('category_id');
+
+        if (! is_numeric($categoryId)) {
+            return false;
+        }
+
+        return ServiceCategory::query()
+            ->whereKey((int) $categoryId)
+            ->where('type', CatalogItemType::Product->value)
+            ->exists();
     }
 }
