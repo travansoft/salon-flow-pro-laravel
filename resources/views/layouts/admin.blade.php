@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'SalonFlow Pro')</title>
+    <title>@yield('title', 'Trava Salon')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/trava-salon-badge.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -20,10 +21,10 @@
                     @if ($tenant->ui_logo ?? null)
                         <img src="{{ $tenant->ui_logo }}" alt="{{ $tenant->name }}" class="sfp-brand-logo">
                     @else
-                        <div class="sfp-brand-mark">{{ strtoupper(substr($tenant->name ?? 'S', 0, 1)) }}</div>
+                        <img src="{{ asset('images/trava-salon-badge.png') }}" alt="Trava Salon" class="sfp-brand-badge">
                     @endif
                     <div class="sfp-brand-text">
-                        <div class="sfp-brand-name">{{ $tenant->name ?? 'SalonFlow Pro' }}</div>
+                        <div class="sfp-brand-name">{{ $tenant->name ?? 'Trava Salon' }}</div>
                     </div>
                 </div>
                 <div class="sfp-topbar-actions">

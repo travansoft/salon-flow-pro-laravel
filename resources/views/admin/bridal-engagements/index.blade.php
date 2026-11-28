@@ -39,8 +39,8 @@
                 </div>
 
                 <div style="display:grid;gap:8px;margin-bottom:16px">
-                    <div style="display:flex;gap:12px;padding:13px 15px;border-radius:13px;background:#F3F6F5;border:1px solid #F0E7E1">
-                        <span class="sfp-mono" style="font-size:10px;color:#2E5F4C;width:42px;flex:none;padding-top:3px">READY</span>
+                    <div style="display:flex;gap:12px;padding:13px 15px;border-radius:13px;background:#FBF7F9;border:1px solid #F0E7E1">
+                        <span class="sfp-mono" style="font-size:10px;color:#9F005D;width:42px;flex:none;padding-top:3px">READY</span>
                         <div style="font-size:13px;line-height:1.5">
                             {{ $engagement->readyTimeLabel() ?? 'Not set' }}
                             @if ($engagement->has_studio_trial && $engagement->trial_date)
@@ -48,8 +48,8 @@
                             @endif
                         </div>
                     </div>
-                    <div style="display:flex;gap:12px;padding:13px 15px;border-radius:13px;background:#E2EDE7;border:1px solid #D8E8E0">
-                        <span class="sfp-mono" style="font-size:10px;color:#2E5F4C;width:42px;flex:none;padding-top:3px">AMOUNT</span>
+                    <div style="display:flex;gap:12px;padding:13px 15px;border-radius:13px;background:#F6E7EF;border:1px solid #EBCFDF">
+                        <span class="sfp-mono" style="font-size:10px;color:#9F005D;width:42px;flex:none;padding-top:3px">AMOUNT</span>
                         <div style="font-size:13px;line-height:1.5">
                             Total {{ number_format((float) $engagement->total_amount, 2) }}
                             &middot; Advance {{ number_format((float) $engagement->advance_amount, 2) }}
@@ -66,9 +66,9 @@
                     <div style="display:flex;align-items:center;gap:12px">
                         <span class="sfp-pill {{ $pillClass }}">{{ ucfirst(str_replace('_', ' ', $engagement->status)) }}</span>
                         @can('appointments.edit')
-                            <a href="{{ $tenantUrl->route('bridalEngagements.edit', $engagement) }}" style="font-size:12.5px;color:#1B4B8F">Edit</a>
+                            <a href="{{ $tenantUrl->route('bridalEngagements.edit', $engagement) }}" style="font-size:12.5px;color:#9F005D">Edit</a>
                         @endcan
-                        <a href="{{ $tenantUrl->route('bridalEngagements.show', $engagement) }}" style="font-size:12.5px;color:#1B4B8F">View</a>
+                        <a href="{{ $tenantUrl->route('bridalEngagements.show', $engagement) }}" style="font-size:12.5px;color:#9F005D">View</a>
                     </div>
                 </div>
             </div>

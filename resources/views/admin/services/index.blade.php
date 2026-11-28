@@ -71,7 +71,7 @@
                         <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px">
                             <a href="{{ $tenantUrl->route('services.show', $service) }}" style="font-size:12.5px;color:#66736F">View</a>
                             @can('services.edit')
-                                <a href="{{ $tenantUrl->route('services.edit', $service) }}" style="font-size:12.5px;color:#1B4B8F">Edit</a>
+                                <a href="{{ $tenantUrl->route('services.edit', $service) }}" style="font-size:12.5px;color:#9F005D">Edit</a>
                             @endcan
                             @can('services.delete')
                                 <form action="{{ $tenantUrl->route('services.destroy', $service) }}" method="POST" style="display:inline">

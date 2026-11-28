@@ -27,7 +27,7 @@
             'cancelled' => 'sfp-pill-neutral',
         ];
         $statusLegend = [
-            'booked' => ['label' => 'Booked', 'color' => '#1B4B8F'],
+            'booked' => ['label' => 'Booked', 'color' => '#9F005D'],
             'in_progress' => ['label' => 'In progress', 'color' => '#8A5A1B'],
             'completed' => ['label' => 'Completed', 'color' => '#2F6849'],
             'no_show' => ['label' => 'No-show', 'color' => '#A8506B'],

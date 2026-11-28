@@ -142,8 +142,8 @@
     }
 
     .sfp-autosuggest .sfp-input:focus {
-        border-color: #1B4B8F;
-        box-shadow: 0 0 0 3px rgba(27,75,143,.12);
+        border-color: #9F005D;
+        box-shadow: 0 0 0 3px rgba(159, 0, 93,.12);
         outline: none;
     }
 

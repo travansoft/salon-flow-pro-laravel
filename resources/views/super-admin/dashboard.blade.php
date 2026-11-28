@@ -6,7 +6,7 @@
     <div class="sfp-page-header">
         <div>
             <h1 class="sfp-page-title">Platform overview</h1>
-            <p class="sfp-page-subtitle">Tenants and administrators across SalonFlow Pro.</p>
+            <p class="sfp-page-subtitle">Tenants and administrators across Trava Salon.</p>
         </div>
     </div>
 

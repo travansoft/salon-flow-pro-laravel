@@ -59,10 +59,10 @@
                 </div>
                 <div style="display:flex;align-items:center;gap:14px">
                     @can('inventory.edit')
-                        <a href="#" style="font-size:12.5px;color:#1B4B8F" data-bs-toggle="modal" data-bs-target="#stockCountModal{{ $product->id }}" onclick="event.preventDefault()">Adjust count</a>
+                        <a href="#" style="font-size:12.5px;color:#9F005D" data-bs-toggle="modal" data-bs-target="#stockCountModal{{ $product->id }}" onclick="event.preventDefault()">Adjust count</a>
                     @endcan
                     @can('inventory.create')
-                        <a href="{{ $tenantUrl->route('stockPurchases.create') }}?product={{ $product->id }}" style="font-size:12.5px;color:#1B4B8F">Record purchase</a>
+                        <a href="{{ $tenantUrl->route('stockPurchases.create') }}?product={{ $product->id }}" style="font-size:12.5px;color:#9F005D">Record purchase</a>
                     @endcan
                 </div>
             </div>

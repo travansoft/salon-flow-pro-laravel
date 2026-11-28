@@ -1,4 +1,4 @@
-@props(['points', 'color' => '#1B4B8F'])
+@props(['points', 'color' => '#9F005D'])
 
 @php $peak = max(1, ...array_map(fn ($point) => (float) $point['value'], $points)); @endphp
 

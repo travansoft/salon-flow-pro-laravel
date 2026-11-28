@@ -78,11 +78,11 @@
                 <span class="sfp-mono" style="font-size:13.5px;color:#66736F">&#8377;{{ number_format($bill->amount_paid, 2) }}</span>
                 <span class="sfp-pill {{ $statusPillClass }}">{{ ucfirst($bill->status) }}</span>
                 <span style="display:flex;gap:10px">
-                    <a href="{{ $tenantUrl->route('bills.show', $bill) }}" style="font-size:12.5px;color:#1B4B8F">View</a>
-                    <a href="{{ $tenantUrl->route('bills.print', $bill) }}" target="_blank" style="font-size:12.5px;color:#1B4B8F">Reprint</a>
+                    <a href="{{ $tenantUrl->route('bills.show', $bill) }}" style="font-size:12.5px;color:#9F005D">View</a>
+                    <a href="{{ $tenantUrl->route('bills.print', $bill) }}" target="_blank" style="font-size:12.5px;color:#9F005D">Reprint</a>
                     @can('billing.editBill')
                         @if ($bill->status !== \App\Models\Bill::StatusVoid)
-                            <a href="{{ $tenantUrl->route('bills.edit', $bill) }}" style="font-size:12.5px;color:#1B4B8F">Edit</a>
+                            <a href="{{ $tenantUrl->route('bills.edit', $bill) }}" style="font-size:12.5px;color:#9F005D">Edit</a>
                         @endif
                     @endcan
                 </span>

@@ -33,7 +33,7 @@
                 <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px">
                     <a href="{{ $tenantUrl->route('branches.show', $branch) }}" style="font-size:12.5px;color:#66736F">View</a>
                     @can('branches.edit')
-                        <a href="{{ $tenantUrl->route('branches.edit', $branch) }}" style="font-size:12.5px;color:#1B4B8F">Edit</a>
+                        <a href="{{ $tenantUrl->route('branches.edit', $branch) }}" style="font-size:12.5px;color:#9F005D">Edit</a>
                     @endcan
                 </div>
             </div>

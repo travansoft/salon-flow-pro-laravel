@@ -72,7 +72,7 @@
                 <span class="sfp-mono" style="font-size:13.5px">&#8377;{{ number_format($expense->gst_amount, 2) }}</span>
                 <span class="sfp-mono" style="font-size:13.5px">&#8377;{{ number_format($expense->amount, 2) }}</span>
                 <span style="font-size:13.5px;color:#66736F">{{ $expense->expense_date->format('d M Y') }}</span>
-                <a href="{{ $tenantUrl->route('expenses.show', $expense) }}" style="font-size:12.5px;color:#1B4B8F">View</a>
+                <a href="{{ $tenantUrl->route('expenses.show', $expense) }}" style="font-size:12.5px;color:#9F005D">View</a>
             </div>
         @empty
             <div class="sfp-table-row" style="grid-template-columns:1fr">

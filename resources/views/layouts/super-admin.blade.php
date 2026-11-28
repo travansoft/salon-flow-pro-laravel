@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Super Admin')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/trava-salon-badge.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -17,9 +18,9 @@
 
             <div class="sfp-topbar">
                 <div class="sfp-brand">
-                    <div class="sfp-brand-mark">S</div>
+                    <img src="{{ asset('images/trava-salon-badge.png') }}" alt="Trava Salon" class="sfp-brand-badge">
                     <div class="sfp-brand-text">
-                        <div class="sfp-brand-name">SalonFlow Pro — Platform</div>
+                        <div class="sfp-brand-name">Trava Salon — Platform</div>
                     </div>
                 </div>
                 <div class="sfp-topbar-actions">

@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ __('Sign in') }} — SalonFlow Pro Platform</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/trava-salon-badge.png') }}">
+    <title>{{ __('Sign in') }} — Trava Salon Platform</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
@@ -70,10 +71,7 @@
 </head>
 <body>
     <div class="panel">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:32px">
-            <div class="brand-font" style="width:30px;height:30px;border-radius:10px;background:#16201D;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px;color:#fff">S</div>
-            <span class="brand-font" style="font-weight:600;font-size:18px">SalonFlow <span>Pro</span> Platform</span>
-        </div>
+        <img src="{{ asset('images/trava-salon-logo.png') }}" alt="Trava Salon Platform" style="height:40px;width:auto;display:block;margin-bottom:32px">
 
         <h1 class="brand-font" style="font-weight:600;font-size:28px;letter-spacing:-.02em;margin:0 0 8px">{{ __('Super admin sign in') }}</h1>
         <p style="font-size:14px;color:#66736F;margin:0 0 28px">{{ __('Manage tenants and platform accounts.') }}</p>

@@ -42,7 +42,7 @@
                 @endphp
                 @foreach ($revenueTrend as $point)
                     <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end">
-                        <div style="width:100%;background:#1B4B8F;border-radius:6px 6px 0 0;height:{{ max(4, ((float) $point['amount'] / $peak) * 100) }}%"></div>
+                        <div style="width:100%;background:#9F005D;border-radius:6px 6px 0 0;height:{{ max(4, ((float) $point['amount'] / $peak) * 100) }}%"></div>
                         <span class="sfp-mono" style="font-size:10.5px;color:#AEBAB7">{{ $point['label'] }}</span>
                     </div>
                 @endforeach
@@ -62,8 +62,8 @@
                                 <span>{{ $service['name'] }}</span>
                                 <span class="sfp-mono" style="color:#66736F">&#8377;{{ number_format((float) $service['amount'], 2) }}</span>
                             </div>
-                            <div style="height:7px;background:#ECF0EF;border-radius:999px;overflow:hidden">
-                                <div style="height:100%;background:#1B4B8F;width:{{ ((float) $service['amount'] / $topPeak) * 100 }}%"></div>
+                            <div style="height:7px;background:#F5EFF3;border-radius:999px;overflow:hidden">
+                                <div style="height:100%;background:#9F005D;width:{{ ((float) $service['amount'] / $topPeak) * 100 }}%"></div>
                             </div>
                         </div>
                     @endforeach
@@ -81,8 +81,8 @@
                                 <span style="text-transform:capitalize">{{ $mix['method'] }}</span>
                                 <span class="sfp-mono" style="color:#66736F">&#8377;{{ number_format((float) $mix['amount'], 2) }}</span>
                             </div>
-                            <div style="height:7px;background:#ECF0EF;border-radius:999px;overflow:hidden">
-                                <div style="height:100%;background:#2E5F4C;width:{{ ((float) $mix['amount'] / $mixPeak) * 100 }}%"></div>
+                            <div style="height:7px;background:#F5EFF3;border-radius:999px;overflow:hidden">
+                                <div style="height:100%;background:#9F005D;width:{{ ((float) $mix['amount'] / $mixPeak) * 100 }}%"></div>
                             </div>
                         </div>
                     @endforeach

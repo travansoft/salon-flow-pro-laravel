@@ -96,7 +96,7 @@
                             <span class="sfp-invalid-feedback" id="event-bill-lookup-error" style="display:none"></span>
                         </div>
 
-                        <div id="event-bill-info" style="display:none;padding:14px;border-radius:13px;background:#F3F6F5;border:1px solid #F0E7E1;font-size:13.5px;line-height:1.7"></div>
+                        <div id="event-bill-info" style="display:none;padding:14px;border-radius:13px;background:#FBF7F9;border:1px solid #F0E7E1;font-size:13.5px;line-height:1.7"></div>
                     </div>
 
                     <div class="modal-footer">

@@ -14,7 +14,7 @@
         <div class="sfp-card-title">Pending leave requests</div>
 
         @foreach ($leaveRequests as $leaveRequest)
-            <div style="padding: 15px; border-radius: 14px; background: #F3F6F5; border: 1px solid #F0E7E1; margin-bottom: 12px;">
+            <div style="padding: 15px; border-radius: 14px; background: #FBF7F9; border: 1px solid #F0E7E1; margin-bottom: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
                     <div style="font-weight: 500;">{{ $leaveRequest->staffProfile->name }}</div>
                     <span class="sfp-pill sfp-pill-amber">Pending</span>

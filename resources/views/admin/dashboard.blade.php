@@ -75,7 +75,7 @@
                 <div class="sfp-heading" style="font-size:34px;line-height:1;color:#A8506B">{{ $lowStockCount }}</div>
                 <div style="font-size:12.5px;color:#94A19D;margin-top:8px">{{ Str::plural('item', $lowStockCount) }} at or below reorder level</div>
                 @can('inventory.view')
-                    <a href="{{ $tenantUrl->route('lowStockReport.index') }}" style="display:inline-block;margin-top:10px;font-size:12.5px;color:#1B4B8F">View low stock report</a>
+                    <a href="{{ $tenantUrl->route('lowStockReport.index') }}" style="display:inline-block;margin-top:10px;font-size:12.5px;color:#9F005D">View low stock report</a>
                 @endcan
             @else
                 <div class="sfp-heading" style="font-size:22px;line-height:1.2;color:#2F6849">All stocked</div>
@@ -110,7 +110,7 @@
                 <div style="margin-bottom:22px;font-size:15px;font-weight:500">
                     Footfall trend <span style="color:#94A19D;font-weight:400;font-size:12px">(clients per day)</span>
                 </div>
-                <x-bar-chart :points="$footfallPoints" color="#2E5F4C" />
+                <x-bar-chart :points="$footfallPoints" color="#9F005D" />
             </div>
         </div>
     @endif
@@ -128,8 +128,8 @@
                             <span style="text-transform:capitalize">{{ $mix['method'] }}</span>
                             <span class="sfp-mono" style="color:#66736F">&#8377;{{ number_format((float) $mix['amount'], 2) }}</span>
                         </div>
-                        <div style="height:7px;background:#ECF0EF;border-radius:999px;overflow:hidden">
-                            <div style="height:100%;background:#2E5F4C;width:{{ ((float) $mix['amount'] / $mixPeak) * 100 }}%"></div>
+                        <div style="height:7px;background:#F5EFF3;border-radius:999px;overflow:hidden">
+                            <div style="height:100%;background:#9F005D;width:{{ ((float) $mix['amount'] / $mixPeak) * 100 }}%"></div>
                         </div>
                     </div>
                 @endforeach
