@@ -4,19 +4,21 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>{{ config('app.name', 'SalonFlow Pro') }}</title>
+        <title>Trava Salon</title>
+        <meta name="description" content="Trava Salon by Travansoft: billing, appointments, stock and staff for your salon.">
+        <link rel="icon" type="image/png" href="{{ asset('images/trava-salon-badge.png') }}">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,500..700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 
         <style>
             :root {
-                --brand-blue: #1B4B8F;
-                --brand-blue-dark: #153B70;
-                --brand-ink: #16201D;
-                --brand-bg: #F3F6F5;
-                --brand-muted: #5C6866;
+                --brand-magenta: #9F005D;
+                --brand-amber: #F9B122;
+                --brand-ink: #2B2B2B;
+                --brand-bg: #FBF7F9;
+                --brand-muted: #666666;
             }
 
             * {
@@ -29,7 +31,7 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                background: radial-gradient(circle at 20% 20%, #E9F0EE 0%, var(--brand-bg) 55%);
+                background: radial-gradient(circle at 20% 20%, #F6E7EF 0%, var(--brand-bg) 55%);
                 color: var(--brand-ink);
                 font-family: 'Outfit', system-ui, sans-serif;
                 -webkit-font-smoothing: antialiased;
@@ -43,50 +45,43 @@
                 padding: 2rem;
             }
 
-            .brand-mark {
-                width: 64px;
-                height: 64px;
-                border-radius: 18px;
-                background: var(--brand-blue);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-family: 'Bricolage Grotesque', sans-serif;
-                font-weight: 700;
-                font-size: 32px;
-                color: #fff;
-                box-shadow: 0 12px 28px rgba(27, 75, 143, .28);
-                margin-bottom: 28px;
-            }
-
-            .brand-name {
-                font-family: 'Bricolage Grotesque', sans-serif;
-                font-weight: 600;
-                font-size: clamp(2.5rem, 6vw, 3.75rem);
-                letter-spacing: -.03em;
-                line-height: 1.05;
-                margin: 0;
-            }
-
-            .brand-name span {
-                color: var(--brand-blue);
+            .brand-logo {
+                width: min(420px, 80vw);
+                height: auto;
+                margin-bottom: 32px;
             }
 
             .brand-caption {
-                margin: 18px 0 0;
-                font-size: clamp(1rem, 2vw, 1.2rem);
+                margin: 0;
+                font-size: clamp(1.05rem, 2vw, 1.3rem);
                 color: var(--brand-muted);
-                max-width: 30rem;
+                max-width: 32rem;
                 line-height: 1.55;
+            }
+
+            .brand-rule {
+                width: 56px;
+                height: 4px;
+                border-radius: 4px;
+                background: var(--brand-amber);
+                margin: 22px 0;
+            }
+
+            .brand-footer {
+                margin-top: 36px;
+                font-size: .85rem;
+                color: var(--brand-magenta);
+                letter-spacing: .06em;
+                text-transform: uppercase;
             }
         </style>
     </head>
     <body>
         <div class="brand">
-            <div class="brand-mark">S</div>
-            <h1 class="brand-name">SalonFlow <span>Pro</span></h1>
-            <p class="brand-caption">Run the floor, not the paperwork.</p>
+            <img class="brand-logo" src="{{ asset('images/trava-salon-logo.png') }}" alt="Trava Salon">
+            <div class="brand-rule"></div>
+            <p class="brand-caption">Run the floor, not the paperwork. Billing, bookings, stock and staff for your salon, in one place.</p>
+            <div class="brand-footer">by Travansoft</div>
         </div>
     </body>
 </html>
-</content>
