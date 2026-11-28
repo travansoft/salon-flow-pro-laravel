@@ -4,6 +4,7 @@ namespace App\Repositories\Eloquent;
 
 use App\Models\BridalEngagement;
 use App\Repositories\Contracts\BridalEngagementRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 class BridalEngagementRepository implements BridalEngagementRepositoryInterface
@@ -22,6 +23,20 @@ class BridalEngagementRepository implements BridalEngagementRepositoryInterface
             ->with(['client', 'bills'])
             ->orderBy('event_date')
             ->get();
+    }
+
+    /** @return LengthAwarePaginator<int, BridalEngagement> */
+    public function paginateByScope(string $scope, int $perPage): LengthAwarePaginator
+    {
+        $today = now()->toDateString();
+
+        $query = $this->model->with(['client', 'bills']);
+
+        return match ($scope) {
+            'past' => $query->where('event_date', '<', $today)->orderByDesc('event_date')->paginate($perPage),
+            'all' => $query->orderByDesc('event_date')->paginate($perPage),
+            default => $query->where('event_date', '>=', $today)->orderBy('event_date')->paginate($perPage),
+        };
     }
 
     /** @param array<string, mixed> $data */

@@ -5,6 +5,7 @@ namespace App\Repositories\Contracts;
 use App\Models\Bill;
 use App\Models\BillPayment;
 use App\Models\BillRefund;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\LazyCollection;
@@ -17,6 +18,12 @@ interface BillRepositoryInterface
 
     /** @return Collection<int, Bill> */
     public function search(string $fromDate, string $toDate, ?string $clientName, ?string $clientPhone): Collection;
+
+    /** @return LengthAwarePaginator<int, Bill> */
+    public function paginateFiltered(string $fromDate, string $toDate, ?string $search, ?string $status, int $perPage): LengthAwarePaginator;
+
+    /** @return array{count: int, total: float, paid: float, due: float} */
+    public function summaryFiltered(string $fromDate, string $toDate, ?string $search, ?string $status): array;
 
     /**
      * Non-void bills created within the given range, for reporting.

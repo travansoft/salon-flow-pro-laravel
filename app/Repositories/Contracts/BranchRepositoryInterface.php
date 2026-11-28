@@ -13,6 +13,9 @@ interface BranchRepositoryInterface
     /** @return Collection<int, Branch> */
     public function getActive(): Collection;
 
+    /** @return Collection<int, Branch> */
+    public function getAll(): Collection;
+
     public function countActiveInTenant(Tenant $tenant): int;
 
     /** @param array<string, mixed> $data */

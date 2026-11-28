@@ -22,6 +22,12 @@ class BranchRepository implements BranchRepositoryInterface
         return $this->model->active()->orderBy('name')->get();
     }
 
+    /** @return Collection<int, Branch> */
+    public function getAll(): Collection
+    {
+        return $this->model->orderByDesc('is_active')->orderBy('name')->get();
+    }
+
     public function countActiveInTenant(Tenant $tenant): int
     {
         return $this->model->where('tenant_id', $tenant->id)->active()->count();

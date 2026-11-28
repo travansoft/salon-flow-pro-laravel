@@ -6,6 +6,7 @@ use App\Models\Bill;
 use App\Models\BillPayment;
 use App\Models\BillRefund;
 use App\Repositories\Contracts\BillRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -55,6 +56,55 @@ class BillRepository implements BillRepositoryInterface
             ->with(['client', 'payments', 'createdBy'])
             ->orderBy('bill_number')
             ->get();
+    }
+
+    public function paginateFiltered(string $fromDate, string $toDate, ?string $search, ?string $status, int $perPage): LengthAwarePaginator
+    {
+        return $this->filtered($fromDate, $toDate, $search, $status)
+            ->with(['client', 'payments', 'createdBy'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage);
+    }
+
+    /** @return array{count: int, total: float, paid: float, due: float} */
+    public function summaryFiltered(string $fromDate, string $toDate, ?string $search, ?string $status): array
+    {
+        $row = $this->filtered($fromDate, $toDate, $search, $status)
+            ->where('status', '!=', Bill::StatusVoid)
+            ->selectRaw('COUNT(*) as bill_count, COALESCE(SUM(total), 0) as total_sum, COALESCE(SUM(amount_paid), 0) as paid_sum')
+            ->toBase()
+            ->first();
+
+        $total = (float) $row->total_sum;
+        $paid = (float) $row->paid_sum;
+
+        return [
+            'count' => (int) $row->bill_count,
+            'total' => $total,
+            'paid' => $paid,
+            'due' => round(max($total - $paid, 0), 2),
+        ];
+    }
+
+    /** @return Builder<Bill> */
+    private function filtered(string $fromDate, string $toDate, ?string $search, ?string $status): Builder
+    {
+        return $this->model->newQuery()
+            ->whereDate('created_at', '>=', $fromDate)
+            ->whereDate('created_at', '<=', $toDate)
+            ->when($status, fn (Builder $query, string $status) => $query->where('status', $status))
+            ->when($search, fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
+                $needle = '%'.strtolower($search).'%';
+
+                $query->whereHas('client', fn (Builder $client) => $client
+                    ->whereRaw('LOWER(name) LIKE ?', [$needle])
+                    ->orWhere('phone', 'LIKE', "%{$search}%"));
+
+                if (ctype_digit($search)) {
+                    $query->orWhere('bill_number', (int) $search);
+                }
+            }));
     }
 
     /** @return Collection<int, Bill> */

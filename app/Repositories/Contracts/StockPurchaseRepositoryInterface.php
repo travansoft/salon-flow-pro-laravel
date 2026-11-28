@@ -4,6 +4,7 @@ namespace App\Repositories\Contracts;
 
 use App\Models\StockPurchase;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 interface StockPurchaseRepositoryInterface
 {
@@ -12,4 +13,7 @@ interface StockPurchaseRepositoryInterface
 
     /** @return Collection<int, StockPurchase> */
     public function getRecent(int $limit = 100): Collection;
+
+    /** @return LengthAwarePaginator<int, StockPurchase> */
+    public function paginateRecent(int $perPage): LengthAwarePaginator;
 }

@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Middleware\EnsureApiUserBelongsToTenant;
 use App\Http\Middleware\EnsureBranchRequest;
 use App\Http\Middleware\EnsureSuperAdminRequest;
 use App\Http\Middleware\EnsureTenantRequest;
 use App\Http\Middleware\EnsureUserBelongsToTenant;
+use App\Http\Middleware\ResolveApiBranch;
 use App\Http\Middleware\ResolveBranch;
 use App\Http\Middleware\ResolveTenant;
 use Illuminate\Foundation\Application;
@@ -17,6 +19,8 @@ use Spatie\Permission\Middleware\RoleMiddleware;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        apiPrefix: '',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -24,6 +28,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->web(prepend: [
+            ResolveTenant::class,
+        ]);
+
+        $middleware->api(prepend: [
             ResolveTenant::class,
         ]);
 
@@ -45,10 +53,21 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: ResolveBranch::class,
         );
 
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: EnsureApiUserBelongsToTenant::class,
+        );
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: ResolveApiBranch::class,
+        );
+
         $middleware->alias([
             'super_admin.only' => EnsureSuperAdminRequest::class,
             'tenant.only' => EnsureTenantRequest::class,
             'branch.only' => EnsureBranchRequest::class,
+            'api.tenant' => EnsureApiUserBelongsToTenant::class,
+            'api.branch' => ResolveApiBranch::class,
             'permission' => PermissionMiddleware::class,
             'role' => RoleMiddleware::class,
         ]);
@@ -75,6 +94,6 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->is('api/*', '*/api/v1/*') || $request->expectsJson(),
         );
     })->create();

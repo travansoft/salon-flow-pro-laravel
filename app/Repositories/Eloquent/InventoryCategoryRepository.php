@@ -22,6 +22,12 @@ class InventoryCategoryRepository implements InventoryCategoryRepositoryInterfac
     }
 
     /** @return Collection<int, InventoryCategory> */
+    public function getAllWithProductCounts(): Collection
+    {
+        return $this->model->withCount('products')->orderBy('name')->get();
+    }
+
+    /** @return Collection<int, InventoryCategory> */
     public function getActive(): Collection
     {
         return $this->model->active()->orderBy('name')->get();

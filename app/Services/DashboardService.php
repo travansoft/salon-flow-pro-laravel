@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\CatalogItemType;
 use App\Models\Bill;
+use App\Models\BillLineItem;
 use Illuminate\Support\Carbon;
 
 class DashboardService
@@ -37,8 +39,12 @@ class DashboardService
         $pendingPayments = Bill::unpaidOrPartial()->get()
             ->reduce(fn (string $carry, Bill $bill) => bcadd($carry, $bill->balanceDue(), 2), '0.00');
 
+        $revenueSplit = $this->revenueSplitFor($periodBills->pluck('id')->all());
+
         return [
             'revenue' => $revenue,
+            'serviceRevenue' => $revenueSplit[CatalogItemType::Service->value],
+            'productRevenue' => $revenueSplit[CatalogItemType::Product->value],
             'customerCount' => $customerCount,
             'averageBill' => $averageBill,
             'topEmployee' => $this->topEmployeeFor($from, $to),
@@ -46,6 +52,34 @@ class DashboardService
             'pendingPayments' => $pendingPayments,
             'monthRevenueChangePercent' => $this->percentChange($previousMonthToDateRevenue, $monthToDateRevenue),
         ];
+    }
+
+    /**
+     * Revenue by catalogue type, from each line's value after discount including GST.
+     * Lines without a catalogue item count as services.
+     *
+     * @param  array<int, int>  $billIds
+     * @return array<string, string>
+     */
+    private function revenueSplitFor(array $billIds): array
+    {
+        $split = [
+            CatalogItemType::Service->value => '0.00',
+            CatalogItemType::Product->value => '0.00',
+        ];
+
+        if ($billIds === []) {
+            return $split;
+        }
+
+        $lineItems = BillLineItem::whereIn('bill_id', $billIds)->with('service.category')->get();
+
+        foreach ($lineItems as $lineItem) {
+            $type = $lineItem->service?->type() ?? CatalogItemType::Service;
+            $split[$type->value] = bcadd($split[$type->value], $lineItem->totalWithTax(), 2);
+        }
+
+        return $split;
     }
 
     /** @return array{name: string, revenue: string}|null */

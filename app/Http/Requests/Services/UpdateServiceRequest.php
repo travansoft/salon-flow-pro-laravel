@@ -17,6 +17,13 @@ class UpdateServiceRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (is_bool($this->input('is_combo'))) {
+            $this->merge(['is_combo' => (int) $this->boolean('is_combo')]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *

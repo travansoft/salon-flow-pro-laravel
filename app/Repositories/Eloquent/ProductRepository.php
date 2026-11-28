@@ -5,6 +5,7 @@ namespace App\Repositories\Eloquent;
 use App\Models\Product;
 use App\Repositories\Contracts\ProductRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProductRepository implements ProductRepositoryInterface
 {
@@ -36,6 +37,41 @@ class ProductRepository implements ProductRepositoryInterface
     public function getLowStock(): Collection
     {
         return $this->model->active()->lowStock()->with('category')->orderBy('name')->get();
+    }
+
+    /**
+     * @param  array{search?: ?string, category_id?: ?int, status?: ?string, low_stock?: bool}  $filters
+     * @return LengthAwarePaginator<int, Product>
+     */
+    public function paginateFiltered(array $filters, int $perPage): LengthAwarePaginator
+    {
+        $query = $this->model->with('category')->orderBy('name');
+
+        if (! empty($filters['search'])) {
+            $term = '%'.strtolower($filters['search']).'%';
+
+            $query->where(function ($builder) use ($term): void {
+                $builder->whereRaw('LOWER(name) LIKE ?', [$term])->orWhereRaw('LOWER(sku) LIKE ?', [$term]);
+            });
+        }
+
+        if (! empty($filters['category_id'])) {
+            $query->where('category_id', $filters['category_id']);
+        }
+
+        if (($filters['status'] ?? null) === 'active') {
+            $query->active();
+        }
+
+        if (($filters['status'] ?? null) === 'inactive') {
+            $query->where('is_active', false);
+        }
+
+        if (! empty($filters['low_stock'])) {
+            $query->lowStock();
+        }
+
+        return $query->paginate($perPage);
     }
 
     /** @param array<string, mixed> $data */

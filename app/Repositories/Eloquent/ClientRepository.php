@@ -4,6 +4,7 @@ namespace App\Repositories\Eloquent;
 
 use App\Models\Client;
 use App\Repositories\Contracts\ClientRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 class ClientRepository implements ClientRepositoryInterface
@@ -30,6 +31,15 @@ class ClientRepository implements ClientRepositoryInterface
     public function search(string $term): Collection
     {
         return $this->model->search($term)->orderBy('name')->get();
+    }
+
+    /** @return LengthAwarePaginator<int, Client> */
+    public function paginate(?string $term, int $perPage): LengthAwarePaginator
+    {
+        return $this->model
+            ->when($term, fn ($query) => $query->search($term))
+            ->orderBy('name')
+            ->paginate($perPage);
     }
 
     /** @param array<string, mixed> $data */
