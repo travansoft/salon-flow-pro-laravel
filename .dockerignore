@@ -11,3 +11,5 @@ docs
 .env
 .env.*
 !.env.example
+
+bootstrap/cache/*.php
