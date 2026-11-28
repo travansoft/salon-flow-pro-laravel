@@ -28,6 +28,10 @@
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">{{ $periodTitle }} Revenue</div>
             <div class="sfp-heading" style="font-size:34px;line-height:1">&#8377;{{ number_format((float) $revenue, 2) }}</div>
+            <div style="display:flex;gap:18px;margin-top:10px;font-size:12.5px;color:#66736F">
+                <span>Services <strong class="sfp-mono" style="color:#1F2A27">&#8377;{{ number_format((float) $serviceRevenue, 2) }}</strong></span>
+                <span>Products <strong class="sfp-mono" style="color:#1F2A27">&#8377;{{ number_format((float) $productRevenue, 2) }}</strong></span>
+            </div>
             @if($revenueChange)
                 <div style="margin-top:8px;font-size:12.5px;color:{{ $revenueChange['direction'] === 'up' ? '#2F6849' : '#A8506B' }}">
                     {{ $revenueChange['direction'] === 'up' ? '▲' : '▼' }} {{ $revenueChange['percent'] }}% vs previous period

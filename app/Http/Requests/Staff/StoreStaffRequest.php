@@ -17,6 +17,13 @@ class StoreStaffRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (is_bool($this->input('create_login'))) {
+            $this->merge(['create_login' => (int) $this->boolean('create_login')]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *

@@ -123,6 +123,29 @@ class InventoryService
         });
     }
 
+    /**
+     * @param  array<int, array{product_id: int, counted_quantity: float|int|string}>  $counts
+     * @return array<int, Product>
+     */
+    public function recordCounts(array $counts, int $userId): array
+    {
+        return DB::transaction(function () use ($counts, $userId): array {
+            $products = [];
+
+            foreach ($counts as $count) {
+                $product = $this->productRepository->findById((int) $count['product_id']);
+
+                if (! $product) {
+                    throw new InvalidArgumentException('Product not found for stock count.');
+                }
+
+                $products[] = $this->recordCount($product, (float) $count['counted_quantity'], $userId);
+            }
+
+            return $products;
+        });
+    }
+
     /** @param array<string, mixed> $data */
     public function createCategory(array $data): InventoryCategory
     {

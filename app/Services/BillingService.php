@@ -340,6 +340,24 @@ class BillingService
         });
     }
 
+    /**
+     * @param  array<int, array{method: string, amount: float}>  $payments
+     */
+    public function recordPaymentsWithinBalance(Bill $bill, array $payments, int $receivedBy): Bill
+    {
+        if ($bill->status === Bill::StatusVoid) {
+            throw new InvalidArgumentException('A cancelled bill cannot take payments.');
+        }
+
+        $incoming = number_format(round(array_sum(array_column($payments, 'amount')), 2), 2, '.', '');
+
+        if (bccomp($incoming, $bill->balanceDue(), 2) > 0) {
+            throw new InvalidArgumentException('Payment cannot exceed the balance due.');
+        }
+
+        return $this->recordPayments($bill, $payments, $receivedBy);
+    }
+
     public function refund(Bill $bill, float $amount, string $reason, int $refundedBy, string $method = BillPayment::MethodCash): Bill
     {
         $maxRefundable = bcsub((string) $bill->amount_paid, (string) $bill->amount_refunded, 2);

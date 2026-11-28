@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\WalkIn;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class WalkInService
@@ -12,6 +13,17 @@ class WalkInService
         private TenantContext $tenantContext,
         private BranchContext $branchContext,
     ) {}
+
+    /** @return Collection<int, WalkIn> */
+    public function queue(): Collection
+    {
+        return WalkIn::waiting()->with(['service', 'assignedStaffProfile'])->get();
+    }
+
+    public function findInQueue(int $walkInId): ?WalkIn
+    {
+        return WalkIn::find($walkInId);
+    }
 
     /** @param array<string, mixed> $data */
     public function join(array $data): WalkIn

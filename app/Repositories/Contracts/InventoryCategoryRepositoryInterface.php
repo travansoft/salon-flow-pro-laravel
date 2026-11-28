@@ -13,6 +13,9 @@ interface InventoryCategoryRepositoryInterface
     public function getAll(): Collection;
 
     /** @return Collection<int, InventoryCategory> */
+    public function getAllWithProductCounts(): Collection;
+
+    /** @return Collection<int, InventoryCategory> */
     public function getActive(): Collection;
 
     /** @param array<string, mixed> $data */

@@ -45,4 +45,26 @@ class StockPurchaseService
             return $purchase;
         });
     }
+
+    /**
+     * @param  array<int, array{product: Product, quantity: float|int|string, unit_cost?: float|int|string|null}>  $items
+     * @param  array{supplier_name?: ?string, invoice_no?: ?string, purchased_at: string}  $shared
+     * @return array<int, StockPurchase>
+     */
+    public function recordPurchases(array $items, array $shared, int $userId): array
+    {
+        return DB::transaction(function () use ($items, $shared, $userId): array {
+            $purchases = [];
+
+            foreach ($items as $item) {
+                $purchases[] = $this->recordPurchase($item['product'], [
+                    ...$shared,
+                    'quantity' => $item['quantity'],
+                    'unit_cost' => $item['unit_cost'] ?? null,
+                ], $userId);
+            }
+
+            return $purchases;
+        });
+    }
 }

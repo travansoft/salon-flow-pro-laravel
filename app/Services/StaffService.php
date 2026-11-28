@@ -102,6 +102,8 @@ class StaffService
 
             DB::table('sessions')->where('user_id', $staffProfile->user_id)->delete();
 
+            $staffProfile->user->tokens()->delete();
+
             return $staffProfile->refresh();
         });
     }

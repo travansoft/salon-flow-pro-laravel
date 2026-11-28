@@ -1,0 +1,17 @@
+<?php
+
+// Each routes/api/<module>.php must `return function (string $nameSuffix): void { ... };`
+// It is registered inside prefix('api/v1') + auth:sanctum + api.tenant + api.branch.
+// (Rename to <module>.php; files starting with _ or not ending in .php are ignored by the loader.)
+
+use App\Http\Controllers\Api\V1\ClientsController;
+use Illuminate\Support\Facades\Route;
+
+return function (string $nameSuffix): void {
+    Route::middleware('permission:clients.view')->group(function () use ($nameSuffix): void {
+        Route::get('/clients', [ClientsController::class, 'index'])->name("api.clients.index{$nameSuffix}");
+    });
+    Route::middleware('permission:clients.create')->group(function () use ($nameSuffix): void {
+        Route::post('/clients', [ClientsController::class, 'store'])->name("api.clients.store{$nameSuffix}");
+    });
+};

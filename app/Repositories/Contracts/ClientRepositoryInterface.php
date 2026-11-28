@@ -3,6 +3,7 @@
 namespace App\Repositories\Contracts;
 
 use App\Models\Client;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 interface ClientRepositoryInterface
@@ -16,6 +17,9 @@ interface ClientRepositoryInterface
 
     /** @return Collection<int, Client> */
     public function search(string $term): Collection;
+
+    /** @return LengthAwarePaginator<int, Client> */
+    public function paginate(?string $term, int $perPage): LengthAwarePaginator;
 
     /** @param array<string, mixed> $data */
     public function create(array $data): Client;

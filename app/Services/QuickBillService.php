@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Bill;
 use App\Models\Client;
 use App\Models\Service;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class QuickBillService
@@ -81,6 +82,40 @@ class QuickBillService
      */
     public function createAndSettle(array $items, array $clientDetails, string $paymentMethod, int $staffUserId, float $discountPercent = 0, ?float $discountAmount = null, ?string $notes = null): Bill
     {
+        $bill = $this->create($items, $clientDetails, $staffUserId, $discountPercent, $discountAmount, $notes);
+
+        return $this->billingService->recordPayments($bill, [
+            ['method' => $paymentMethod, 'amount' => (float) $bill->total],
+        ], $staffUserId);
+    }
+
+    /**
+     * Creates an unpaid bill from resolved line items, then records any given
+     * payments (which may split across methods or leave a balance due).
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @param  array{client_id?: int|null, name?: string|null, phone?: string|null, gst_number?: string|null}  $clientDetails
+     * @param  array<int, array{method: string, amount: float}>  $payments
+     */
+    public function createWithPayments(array $items, array $clientDetails, array $payments, int $staffUserId, float $discountPercent = 0, ?float $discountAmount = null, ?string $notes = null): Bill
+    {
+        return DB::transaction(function () use ($items, $clientDetails, $payments, $staffUserId, $discountPercent, $discountAmount, $notes): Bill {
+            $bill = $this->create($items, $clientDetails, $staffUserId, $discountPercent, $discountAmount, $notes);
+
+            if ($payments === []) {
+                return $bill;
+            }
+
+            return $this->billingService->recordPaymentsWithinBalance($bill, $payments, $staffUserId);
+        });
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     * @param  array{client_id?: int|null, name?: string|null, phone?: string|null, gst_number?: string|null}  $clientDetails
+     */
+    public function create(array $items, array $clientDetails, int $staffUserId, float $discountPercent = 0, ?float $discountAmount = null, ?string $notes = null): Bill
+    {
         if ($items === []) {
             throw new InvalidArgumentException('At least one line item is required.');
         }
@@ -140,10 +175,6 @@ class QuickBillService
 
         $client = $this->resolveClient($clientDetails);
 
-        $bill = $this->billingService->createManualBill($client->id, $staffUserId, $lineItems, $discountPercent, discountAmount: $discountAmount, notes: $notes);
-
-        return $this->billingService->recordPayments($bill, [
-            ['method' => $paymentMethod, 'amount' => (float) $bill->total],
-        ], $staffUserId);
+        return $this->billingService->createManualBill($client->id, $staffUserId, $lineItems, $discountPercent, discountAmount: $discountAmount, notes: $notes);
     }
 }

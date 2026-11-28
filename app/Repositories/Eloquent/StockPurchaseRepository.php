@@ -5,6 +5,7 @@ namespace App\Repositories\Eloquent;
 use App\Models\StockPurchase;
 use App\Repositories\Contracts\StockPurchaseRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class StockPurchaseRepository implements StockPurchaseRepositoryInterface
 {
@@ -25,5 +26,15 @@ class StockPurchaseRepository implements StockPurchaseRepositoryInterface
             ->orderByDesc('id')
             ->limit($limit)
             ->get();
+    }
+
+    /** @return LengthAwarePaginator<int, StockPurchase> */
+    public function paginateRecent(int $perPage): LengthAwarePaginator
+    {
+        return $this->model
+            ->with(['product', 'createdBy'])
+            ->orderByDesc('purchased_at')
+            ->orderByDesc('id')
+            ->paginate($perPage);
     }
 }
