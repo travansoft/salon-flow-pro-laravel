@@ -9,7 +9,7 @@
 
     <div class="sfp-page-header">
         <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap">
-            <div style="width:68px;height:68px;border-radius:20px;background:#E2EDE7;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',Outfit,sans-serif;font-weight:600;font-size:28px;color:#2E5F4C;flex:none">
+            <div style="width:68px;height:68px;border-radius:20px;background:#F6E7EF;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',Outfit,sans-serif;font-weight:600;font-size:28px;color:#9F005D;flex:none">
                 {{ strtoupper(substr($client->name, 0, 1)) }}
             </div>
             <div>

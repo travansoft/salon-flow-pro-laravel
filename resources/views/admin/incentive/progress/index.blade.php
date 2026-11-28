@@ -68,7 +68,7 @@
 
         @forelse ($progress as $row)
             <div class="sfp-table-row" style="grid-template-columns:{{ $columns }}">
-                <a href="{{ $tenantUrl->route('incentiveProgress.show', $row['staff']) }}?month={{ $month->format('Y-m') }}&amp;type={{ $type->value }}" style="color:#1B4B8F">{{ $row['staff']->name }}</a>
+                <a href="{{ $tenantUrl->route('incentiveProgress.show', $row['staff']) }}?month={{ $month->format('Y-m') }}&amp;type={{ $type->value }}" style="color:#9F005D">{{ $row['staff']->name }}</a>
                 <span class="sfp-mono">
                     @if ($row['target'] !== null)
                         &#8377;{{ number_format((float) $row['target'], 2) }}
@@ -114,7 +114,7 @@
                 </span>
                 <span class="sfp-mono">&#8377;{{ number_format((float) $row['incentive'], 2) }}</span>
                 @if (bccomp((string) $row['bonus'], '0', 2) !== 0)
-                    <a href="{{ $tenantUrl->route('staffBonuses.index') }}?month={{ $month->format('Y-m') }}&amp;staff_profile_id={{ $row['staff']->id }}" class="sfp-mono" style="color:#1B4B8F">&#8377;{{ number_format((float) $row['bonus'], 2) }}</a>
+                    <a href="{{ $tenantUrl->route('staffBonuses.index') }}?month={{ $month->format('Y-m') }}&amp;staff_profile_id={{ $row['staff']->id }}" class="sfp-mono" style="color:#9F005D">&#8377;{{ number_format((float) $row['bonus'], 2) }}</a>
                 @else
                     <span class="sfp-mono">&#8377;{{ number_format((float) $row['bonus'], 2) }}</span>
                 @endif

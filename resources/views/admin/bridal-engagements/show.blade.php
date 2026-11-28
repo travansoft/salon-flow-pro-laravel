@@ -81,9 +81,9 @@
 
         <div style="display:grid;gap:8px;margin-bottom:18px">
             @forelse ($engagement->bills as $bill)
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-radius:13px;background:#F3F6F5;border:1px solid #F0E7E1;font-size:13.5px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-radius:13px;background:#FBF7F9;border:1px solid #F0E7E1;font-size:13.5px">
                     <div>
-                        <a href="{{ $tenantUrl->route('bills.show', $bill) }}" style="color:#1B4B8F">{{ $bill->invoiceNumber() }}</a>
+                        <a href="{{ $tenantUrl->route('bills.show', $bill) }}" style="color:#9F005D">{{ $bill->invoiceNumber() }}</a>
                         <span style="color:#66736F">&middot; Total {{ number_format((float) $bill->total, 2) }} &middot; Paid {{ number_format((float) $bill->amount_paid, 2) }}</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:10px">

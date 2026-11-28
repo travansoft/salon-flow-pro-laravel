@@ -60,7 +60,7 @@ class AuthController extends Controller
                 'role' => $user->getRoleNames()->first(),
             ],
             'permissions' => $user->getAllPermissions()->pluck('name')->values(),
-            'branches' => $user->branches()->where('branches.is_active', true)->get(['branches.id', 'branches.name'])->map(fn ($branch): array => [
+            'branches' => $user->branches()->where('branches.is_active', true)->orderBy('branches.id')->get(['branches.id', 'branches.name'])->map(fn ($branch): array => [
                 'id' => $branch->id,
                 'name' => $branch->name,
             ])->values(),

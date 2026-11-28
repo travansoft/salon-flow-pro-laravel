@@ -77,7 +77,7 @@
                 @foreach ($dailyRevenue as $point)
                     <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end">
                         <span class="sfp-mono" style="font-size:10px;color:#16201D">{{ $point['short'] }}</span>
-                        <div title="&#8377;{{ number_format((float) $point['amount'], 2) }}" style="width:100%;background:#1B4B8F;border-radius:6px 6px 0 0;height:{{ max(2, ((float) $point['amount'] / $peak) * 78) }}%"></div>
+                        <div title="&#8377;{{ number_format((float) $point['amount'], 2) }}" style="width:100%;background:#9F005D;border-radius:6px 6px 0 0;height:{{ max(2, ((float) $point['amount'] / $peak) * 78) }}%"></div>
                         <span class="sfp-mono" style="font-size:9.5px;color:#AEBAB7;white-space:nowrap">{{ count($dailyRevenue) > 15 ? substr($point['label'], 0, 2) : $point['label'] }}</span>
                     </div>
                 @endforeach
@@ -93,7 +93,7 @@
                 @foreach ($dailyRevenue as $point)
                     <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end">
                         <span class="sfp-mono" style="font-size:10px;color:#16201D">{{ $point['footfall'] }}</span>
-                        <div style="width:100%;background:#2E5F4C;border-radius:6px 6px 0 0;height:{{ max(2, ($point['footfall'] / $footfallPeak) * 78) }}%"></div>
+                        <div style="width:100%;background:#9F005D;border-radius:6px 6px 0 0;height:{{ max(2, ($point['footfall'] / $footfallPeak) * 78) }}%"></div>
                         <span class="sfp-mono" style="font-size:9.5px;color:#AEBAB7;white-space:nowrap">{{ count($dailyRevenue) > 15 ? substr($point['label'], 0, 2) : $point['label'] }}</span>
                     </div>
                 @endforeach
@@ -115,8 +115,8 @@
                                 <span>{{ $service['name'] }}</span>
                                 <span class="sfp-mono" style="color:#66736F">&#8377;{{ number_format((float) $service['amount'], 2) }}</span>
                             </div>
-                            <div style="height:7px;background:#ECF0EF;border-radius:999px;overflow:hidden">
-                                <div style="height:100%;background:#1B4B8F;width:{{ ((float) $service['amount'] / $topPeak) * 100 }}%"></div>
+                            <div style="height:7px;background:#F5EFF3;border-radius:999px;overflow:hidden">
+                                <div style="height:100%;background:#9F005D;width:{{ ((float) $service['amount'] / $topPeak) * 100 }}%"></div>
                             </div>
                         </div>
                     @endforeach
@@ -134,8 +134,8 @@
                                 <span style="text-transform:capitalize">{{ $mix['method'] }}</span>
                                 <span class="sfp-mono" style="color:#66736F">&#8377;{{ number_format((float) $mix['amount'], 2) }}</span>
                             </div>
-                            <div style="height:7px;background:#ECF0EF;border-radius:999px;overflow:hidden">
-                                <div style="height:100%;background:#2E5F4C;width:{{ ((float) $mix['amount'] / $mixPeak) * 100 }}%"></div>
+                            <div style="height:7px;background:#F5EFF3;border-radius:999px;overflow:hidden">
+                                <div style="height:100%;background:#9F005D;width:{{ ((float) $mix['amount'] / $mixPeak) * 100 }}%"></div>
                             </div>
                         </div>
                     @endforeach
@@ -156,7 +156,7 @@
                                 <span>{{ $category['name'] }}</span>
                                 <span class="sfp-mono" style="color:#66736F">&#8377;{{ number_format((float) $category['amount'], 2) }}</span>
                             </div>
-                            <div style="height:7px;background:#ECF0EF;border-radius:999px;overflow:hidden">
+                            <div style="height:7px;background:#F5EFF3;border-radius:999px;overflow:hidden">
                                 <div style="height:100%;background:#A8506B;width:{{ ((float) $category['amount'] / $expPeak) * 100 }}%"></div>
                             </div>
                         </div>

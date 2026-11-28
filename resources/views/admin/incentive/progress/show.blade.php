@@ -30,7 +30,7 @@
         @forelse ($creditLines as $row)
             <div class="sfp-table-row" style="grid-template-columns:110px 100px 1.4fr 100px 1fr 120px 130px">
                 @can('billing.view')
-                    <a href="{{ $tenantUrl->route('bills.show', $row['bill']) }}" style="color:#1B4B8F">{{ $row['bill']->invoiceNumber() }}</a>
+                    <a href="{{ $tenantUrl->route('bills.show', $row['bill']) }}" style="color:#9F005D">{{ $row['bill']->invoiceNumber() }}</a>
                 @else
                     <span>{{ $row['bill']->invoiceNumber() }}</span>
                 @endcan

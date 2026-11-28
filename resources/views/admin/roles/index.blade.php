@@ -35,7 +35,7 @@
                         <a href="{{ $tenantUrl->route('roles.show', $role) }}" style="font-size:12.5px;color:#66736F">View</a>
                         @if ($role->tenant_id)
                             @can('roles.edit')
-                                <a href="{{ $tenantUrl->route('roles.edit', $role) }}" style="font-size:12.5px;color:#1B4B8F">Edit</a>
+                                <a href="{{ $tenantUrl->route('roles.edit', $role) }}" style="font-size:12.5px;color:#9F005D">Edit</a>
                             @endcan
                         @endif
                     </div>

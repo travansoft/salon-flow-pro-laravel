@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SalonFlow Pro — Admin design system
+   Trava Salon — Admin design system
    Ported from the canonical mockup at C:\Works\htmldesign\saloonflow
    ========================================================================== */
 
@@ -9,19 +9,19 @@
 
 body.sfp-body {
     margin: 0;
-    background: #ECF0EF;
+    background: #F5EFF3;
     color: #16201D;
     font-family: Outfit, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
 }
 
 .sfp-body a {
-    color: #1B4B8F;
+    color: #9F005D;
     text-decoration: none;
 }
 
 .sfp-body a:hover {
-    color: #153B70;
+    color: #7A0047;
 }
 
 .sfp-body input,
@@ -80,7 +80,7 @@ body.sfp-body {
 
 .sfp-frame {
     margin: 0 auto;
-    background: #F3F6F5;
+    background: #FBF7F9;
     border-radius: 26px;
     overflow: hidden;
     border: 1px solid #E3EAE8;
@@ -110,7 +110,7 @@ body.sfp-body {
     width: 32px;
     height: 32px;
     border-radius: 11px;
-    background: #1B4B8F;
+    background: #9F005D;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -126,6 +126,13 @@ body.sfp-body {
     height: 32px;
     border-radius: 11px;
     object-fit: contain;
+    flex: none;
+}
+
+.sfp-brand-badge {
+    height: 30px;
+    width: auto;
+    border-radius: 6px;
     flex: none;
 }
 
@@ -168,7 +175,7 @@ button.sfp-btn-dark:hover {
     height: 36px;
     border-radius: 999px;
     border: 1px solid #E3EAE8;
-    background: #E2EDE7;
+    background: #F6E7EF;
     font-family: 'Bricolage Grotesque', Outfit, sans-serif;
     font-weight: 600;
     font-size: 15px;
@@ -218,12 +225,12 @@ a.sfp-nav-item {
 }
 
 a.sfp-nav-item:hover {
-    background: #F3F6F5;
+    background: #FBF7F9;
     color: #16201D;
 }
 
 a.sfp-nav-item.active {
-    background: #ECF0EF;
+    background: #F5EFF3;
     color: #16201D;
     font-weight: 500;
 }
@@ -238,7 +245,7 @@ a.sfp-nav-item.active {
 }
 
 .sfp-nav-item.active .sfp-nav-bar {
-    background: #1B4B8F;
+    background: #9F005D;
 }
 
 /* ---- Sidebar: multilevel groups ---- */
@@ -262,7 +269,7 @@ summary.sfp-nav-item {
 }
 
 summary.sfp-nav-item:hover {
-    background: #F3F6F5;
+    background: #FBF7F9;
     color: #16201D;
 }
 
@@ -303,7 +310,7 @@ a.sfp-nav-item.sfp-nav-child {
     margin-top: auto;
     padding: 14px 12px;
     border-radius: 14px;
-    background: #ECF0EF;
+    background: #F5EFF3;
     font-size: 12px;
     color: #66736F;
     line-height: 1.5;
@@ -369,7 +376,7 @@ a.sfp-nav-item.sfp-nav-child {
 a.sfp-btn-primary,
 button.sfp-btn-primary {
     border: none;
-    background: #1B4B8F;
+    background: #9F005D;
     color: #fff;
     border-radius: 13px;
     padding: 13px 20px;
@@ -380,7 +387,7 @@ button.sfp-btn-primary {
 
 a.sfp-btn-primary:hover,
 button.sfp-btn-primary:hover {
-    background: #153B70;
+    background: #7A0047;
     color: #fff;
 }
 
@@ -398,8 +405,8 @@ button.sfp-btn-outline {
 
 a.sfp-btn-outline:hover,
 button.sfp-btn-outline:hover {
-    border-color: #1B4B8F;
-    color: #1B4B8F;
+    border-color: #9F005D;
+    color: #9F005D;
 }
 
 a.sfp-btn-pill-dark,
@@ -421,9 +428,9 @@ button.sfp-btn-pill-dark:hover {
 }
 
 button.sfp-btn-outline.qb-method.active {
-    border-color: #1B4B8F;
-    background: #EEF2F9;
-    color: #1B4B8F;
+    border-color: #9F005D;
+    background: #FBEAF3;
+    color: #9F005D;
 }
 
 a.sfp-btn-link-danger,
@@ -440,7 +447,7 @@ a.sfp-btn-link,
 button.sfp-btn-link {
     border: none;
     background: transparent;
-    color: #1B4B8F;
+    color: #9F005D;
     font-size: 12.5px;
     cursor: pointer;
     padding: 0;
@@ -463,7 +470,7 @@ button.sfp-btn-link {
 }
 
 .sfp-card-sage {
-    background: #E2EDE7;
+    background: #F6E7EF;
     border-radius: 18px;
     padding: 20px 22px;
 }
@@ -574,8 +581,8 @@ button.sfp-btn-link {
 }
 
 .sfp-table-control:focus {
-    border-color: #1B4B8F;
-    box-shadow: 0 0 0 3px rgba(27,75,143,.12);
+    border-color: #9F005D;
+    box-shadow: 0 0 0 3px rgba(159, 0, 93,.12);
 }
 
 .sfp-table-control--qty {
@@ -603,14 +610,14 @@ button.sfp-btn-link {
     width: 32px;
     height: 32px;
     border-radius: 11px;
-    background: #E2EDE7;
+    background: #F6E7EF;
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: 'Bricolage Grotesque', Outfit, sans-serif;
     font-weight: 600;
     font-size: 15px;
-    color: #2E5F4C;
+    color: #9F005D;
     flex: none;
 }
 
@@ -641,7 +648,7 @@ button.sfp-btn-link {
 .sfp-input:focus,
 .sfp-select:focus,
 .sfp-textarea:focus {
-    border-color: #1B4B8F;
+    border-color: #9F005D;
 }
 
 .sfp-field {
@@ -672,13 +679,13 @@ button.sfp-btn-link {
 }
 
 .sfp-pill-sage {
-    background: #E2EDE7;
-    color: #2E5F4C;
+    background: #F6E7EF;
+    color: #9F005D;
 }
 
 .sfp-pill-blue {
-    background: #EEF2F9;
-    color: #1B4B8F;
+    background: #FBEAF3;
+    color: #9F005D;
 }
 
 .sfp-pill-amber {
@@ -750,11 +757,11 @@ button.sfp-btn-link {
 }
 
 .sfp-list-item-btn:hover {
-    background: #F3F6F5;
+    background: #FBF7F9;
 }
 
 .sfp-list-item-btn.active {
-    background: #EEF2F9;
+    background: #FBEAF3;
 }
 
 /* ---- Layout utilities (used inline for small one-off flex rows) ---- */
@@ -778,7 +785,7 @@ button.sfp-btn-link {
 }
 
 .sfp-action-link:hover {
-    color: #1B4B8F;
+    color: #9F005D;
 }
 
 /* ---- Appointments: client autosuggest ---- */

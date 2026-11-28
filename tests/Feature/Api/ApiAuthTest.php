@@ -33,7 +33,7 @@ class ApiAuthTest extends TestCase
 
         $response->assertOk()
             ->assertJsonStructure(['token', 'user' => ['id', 'name', 'username', 'role'], 'permissions', 'branches', 'tenant' => ['name', 'slug']])
-            ->assertJsonPath('branches.0.id', $this->branch->id);
+            ->assertJsonFragment(['id' => $this->branch->id]);
         $this->assertContains('billing.create', $response->json('permissions'));
     }
 

@@ -24,7 +24,7 @@
                 @endif
                 @if ($bill->bridal_engagement_id)
                     @can('appointments.view')
-                        &middot; <a href="{{ $tenantUrl->route('bridalEngagements.show', ['bridalEngagement' => $bill->bridal_engagement_id]) }}" style="color:#1B4B8F">Bridal event</a>
+                        &middot; <a href="{{ $tenantUrl->route('bridalEngagements.show', ['bridalEngagement' => $bill->bridal_engagement_id]) }}" style="color:#9F005D">Bridal event</a>
                     @endcan
                 @endif
             </p>

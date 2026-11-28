@@ -3,14 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ __('Sign in') }} — SalonFlow Pro</title>
+    <title>{{ __('Sign in') }} — Trava Salon</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/trava-salon-badge.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         body {
             margin: 0;
-            background: #F3F6F5;
+            background: #FBF7F9;
             color: #16201D;
             font-family: Outfit, system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -41,7 +42,7 @@
         }
 
         .login-panel {
-            background: #E2EDE7;
+            background: #F6E7EF;
             padding: 56px;
             display: flex;
             flex-direction: column;
@@ -62,24 +63,24 @@
         }
 
         .login-form-input:focus {
-            border-color: #1B4B8F;
+            border-color: #9F005D;
         }
 
         .login-submit {
             width: 100%;
             border: none;
-            background: #1B4B8F;
+            background: #9F005D;
             color: #fff;
             padding: 16px;
             border-radius: 14px;
             font-size: 15.5px;
             font-family: inherit;
             cursor: pointer;
-            box-shadow: 0 10px 26px -10px rgba(27, 75, 143, .55);
+            box-shadow: 0 10px 26px -10px rgba(159, 0, 93, .55);
         }
 
         .login-submit:hover {
-            background: #153B70;
+            background: #7A0047;
         }
 
         .login-error {
@@ -96,15 +97,12 @@
 <body>
     <div class="login-grid">
         <div class="login-panel">
-            <div style="display:flex;align-items:center;gap:10px">
-                <div class="brand-font" style="width:30px;height:30px;border-radius:10px;background:#1B4B8F;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px;color:#fff">S</div>
-                <span class="brand-font" style="font-weight:600;font-size:22px">SalonFlow <span style="color:#1B4B8F">Pro</span></span>
-            </div>
+            <img src="{{ asset('images/trava-salon-logo.png') }}" alt="Trava Salon" style="height:44px;width:auto;align-self:flex-start">
             <div>
                 <div class="brand-font" style="font-weight:600;font-size:42px;line-height:1.1;letter-spacing:-.02em;max-width:460px">&ldquo;The diary, the calculator and the sticky notes all went in the bin the same week.&rdquo;</div>
-                <div style="font-size:13.5px;color:#2E5F4C;margin-top:22px">Front desk &middot; 6-chair studio, Chennai</div>
+                <div style="font-size:13.5px;color:#9F005D;margin-top:22px">Front desk &middot; 6-chair studio, Chennai</div>
             </div>
-            <div class="mono-font" style="font-size:11px;color:#7BA795">GST-ready &middot; UPI reconciliation &middot; WhatsApp reminders</div>
+            <div class="mono-font" style="font-size:11px;color:#C48AAE">GST-ready &middot; UPI reconciliation &middot; WhatsApp reminders</div>
         </div>
 
         <div style="display:flex;align-items:center;justify-content:center;padding:48px">
@@ -126,7 +124,7 @@
                     <input type="password" name="password" class="login-form-input" style="margin-bottom:14px">
 
                     <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:26px;font-size:13.5px">
-                        <a href="#" style="color:#1B4B8F;text-decoration:none">{{ __('Forgot password?') }}</a>
+                        <a href="#" style="color:#9F005D;text-decoration:none">{{ __('Forgot password?') }}</a>
                     </div>
 
                     <button type="submit" class="login-submit">{{ __('Sign in') }}</button>
