@@ -44,6 +44,11 @@
         margin-top: 24px;
     }
 
+    .plan {
+        display: flex;
+        flex-direction: column;
+    }
+
     .plan h3 {
         margin: 0;
         font-size: 1.25rem;
@@ -89,7 +94,8 @@
 
 @section('nav')
     <a href="#pricing">Pricing</a>
-    <a href="#signup">Start free trial</a>
+    <a href="{{ route('about') }}">About</a>
+    <a href="#signup">@if($trial_days > 0)Start free trial @else Sign up @endif</a>
 @endsection
 
 @section('content')
@@ -101,7 +107,9 @@
 
     <section id="pricing">
         <h2 class="section-title">Simple pricing</h2>
-        <p style="text-align:center;color:var(--brand-muted);margin:0">Every plan starts with a {{ $trial_days }}-day free trial.</p>
+        @if($trial_days > 0)
+            <p style="text-align:center;color:var(--brand-muted);margin:0">Every plan starts with a {{ $trial_days }}-day free trial, or buy now to start right away.</p>
+        @endif
 
         <div class="plans">
             @foreach ($plans as $plan)
@@ -125,6 +133,12 @@
                             <li>{{ $label }}</li>
                         @endforeach
                     </ul>
+                    <div class="plan-actions">
+                        @if($trial_days > 0)
+                            <a class="btn" href="{{ route('landing', ['plan' => $plan['slug'], 'mode' => 'trial']) }}#signup">Start {{ $trial_days }}-day free trial</a>
+                        @endif
+                        <a class="btn {{ $trial_days > 0 ? 'btn-outline' : '' }}" href="{{ route('landing', ['plan' => $plan['slug'], 'mode' => 'pay']) }}#signup">Buy now</a>
+                    </div>
                 </div>
             @endforeach
         </div>
@@ -133,11 +147,11 @@
     </section>
 
     <section id="signup">
-        <h2 class="section-title">Start your {{ $trial_days }}-day free trial</h2>
-        <p style="text-align:center;color:var(--brand-muted);margin:0">No payment needed to start.</p>
+        <h2 class="section-title">@if($trial_days > 0)Start your {{ $trial_days }}-day free trial @else Create your salon account @endif</h2>
+        <p style="text-align:center;color:var(--brand-muted);margin:0">Pick a plan and tell us about your salon.</p>
 
         <div class="card signup-wrap">
-            @include('public.partials.signup-form', ['trialDays' => $trial_days])
+            @include('public.partials.signup-form')
         </div>
     </section>
 @endsection

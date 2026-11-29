@@ -25,7 +25,7 @@ class SuperAdminSearchTest extends TestCase
 
     public function test_tenants_index_can_be_filtered_by_search_term(): void
     {
-        Tenant::factory()->create(['name' => 'Glow Studio', 'slug' => 'glow-studio', 'subdomain' => 'glow-studio']);
+        Tenant::factory()->create(['name' => 'Glow Studio', 'slug' => 'glowstudio', 'subdomain' => 'glowstudio']);
         Tenant::factory()->create(['name' => 'Shine Salon', 'slug' => 'shine-salon', 'subdomain' => 'shine-salon']);
 
         $response = $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/tenants?search=glow');

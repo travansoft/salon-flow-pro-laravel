@@ -22,30 +22,30 @@ class TenantProvisioningServiceTest extends TestCase
         $this->setUpRegistration();
     }
 
-    public function test_identifier_is_lowercase_alpha_dash_from_salon_name(): void
+    public function test_identifier_is_lowercase_alphanumeric_from_salon_name(): void
     {
         $identifier = app(TenantProvisioningService::class)->uniqueIdentifier("Glow & Shine Studio's!");
 
-        $this->assertSame('glow-shine-studios', $identifier);
+        $this->assertSame('glowshinestudios', $identifier);
     }
 
     public function test_identifier_gets_numeric_suffix_on_collision(): void
     {
-        Tenant::factory()->create(['slug' => 'glow-studio', 'subdomain' => 'glow-studio']);
-        Tenant::factory()->create(['slug' => 'glow-studio-2', 'subdomain' => 'glow-studio-2']);
+        Tenant::factory()->create(['slug' => 'glowstudio', 'subdomain' => 'glowstudio']);
+        Tenant::factory()->create(['slug' => 'glowstudio2', 'subdomain' => 'glowstudio2']);
 
         $identifier = app(TenantProvisioningService::class)->uniqueIdentifier('Glow Studio');
 
-        $this->assertSame('glow-studio-3', $identifier);
+        $this->assertSame('glowstudio3', $identifier);
     }
 
     public function test_identifier_avoids_a_subdomain_already_taken_by_another_slug(): void
     {
-        Tenant::factory()->create(['slug' => 'other', 'subdomain' => 'glow-studio']);
+        Tenant::factory()->create(['slug' => 'other', 'subdomain' => 'glowstudio']);
 
         $identifier = app(TenantProvisioningService::class)->uniqueIdentifier('Glow Studio');
 
-        $this->assertSame('glow-studio-2', $identifier);
+        $this->assertSame('glowstudio2', $identifier);
     }
 
     public function test_identifier_never_uses_a_reserved_name(): void
@@ -55,7 +55,7 @@ class TenantProvisioningServiceTest extends TestCase
         foreach (['Admin', 'API', 'Login', 'Register', 'WWW', 'Mail'] as $name) {
             $identifier = $service->uniqueIdentifier($name);
 
-            $this->assertSame(strtolower($name).'-2', $identifier);
+            $this->assertSame(strtolower($name).'2', $identifier);
         }
     }
 
@@ -63,14 +63,46 @@ class TenantProvisioningServiceTest extends TestCase
     {
         $identifier = app(TenantProvisioningService::class)->uniqueIdentifier('!!!');
 
-        $this->assertSame('salon', $identifier);
+        $this->assertMatchesRegularExpression('/^salon\d+$/', $identifier);
+    }
+
+    public function test_identifier_strips_hyphens_spaces_and_punctuation(): void
+    {
+        $identifier = app(TenantProvisioningService::class)->uniqueIdentifier('Mejora Make-Over!');
+
+        $this->assertSame('mejoramakeover', $identifier);
+    }
+
+    public function test_identifier_for_a_very_short_name_gets_salon_prefix_and_digits(): void
+    {
+        $identifier = app(TenantProvisioningService::class)->uniqueIdentifier('A-b');
+
+        $this->assertMatchesRegularExpression('/^salon\d+$/', $identifier);
+    }
+
+    public function test_collision_suffix_has_no_hyphen_and_respects_max_length(): void
+    {
+        $long = str_repeat('a', 30);
+        Tenant::factory()->create(['slug' => $long, 'subdomain' => $long]);
+
+        $identifier = app(TenantProvisioningService::class)->uniqueIdentifier(str_repeat('a', 50));
+
+        $this->assertSame(str_repeat('a', 29).'2', $identifier);
+    }
+
+    public function test_provision_uses_a_custom_salon_id_when_given(): void
+    {
+        $result = app(TenantProvisioningService::class)->provision([...$this->provisionData(), 'salon_id' => 'myowncode']);
+
+        $this->assertSame('myowncode', $result['tenant']->slug);
+        $this->assertSame('myowncode', $result['tenant']->subdomain);
     }
 
     public function test_identifier_is_truncated_to_a_safe_length(): void
     {
         $identifier = app(TenantProvisioningService::class)->uniqueIdentifier(str_repeat('a', 120));
 
-        $this->assertSame(40, strlen($identifier));
+        $this->assertSame(30, strlen($identifier));
     }
 
     public function test_provision_creates_inactive_pending_tenant_on_trial_plan(): void

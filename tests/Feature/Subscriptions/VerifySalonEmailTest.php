@@ -28,7 +28,7 @@ class VerifySalonEmailTest extends TestCase
     {
         $this->post($this->mainUrl('/register'), $this->registrationPayload());
 
-        return Tenant::query()->where('slug', 'glow-studio')->firstOrFail();
+        return Tenant::query()->where('slug', 'glowstudio')->firstOrFail();
     }
 
     private function verificationUrl(Tenant $tenant, ?Carbon $expiresAt = null): string
@@ -42,7 +42,7 @@ class VerifySalonEmailTest extends TestCase
 
         $response = $this->get($this->verificationUrl($tenant));
 
-        $response->assertOk()->assertSee('glow-studio')->assertSee('/glow-studio/login');
+        $response->assertOk()->assertSee('glowstudio')->assertSee('/glowstudio/login');
         $tenant->refresh();
         $this->assertTrue($tenant->is_active);
         $this->assertSame(SubscriptionStatus::Trialing, $tenant->subscription_status);
@@ -110,11 +110,11 @@ class VerifySalonEmailTest extends TestCase
     public function test_verified_tenant_can_be_resolved_by_slug_afterwards(): void
     {
         $tenant = $this->registerTenant();
-        $this->get($this->mainUrl('/glow-studio/login'))->assertNotFound();
+        $this->get($this->mainUrl('/glowstudio/login'))->assertNotFound();
 
         $this->get($this->verificationUrl($tenant));
 
-        $this->get($this->mainUrl('/glow-studio/login'))->assertOk();
+        $this->get($this->mainUrl('/glowstudio/login'))->assertOk();
     }
 
     public function test_resend_queues_a_new_mail_for_pending_registration(): void

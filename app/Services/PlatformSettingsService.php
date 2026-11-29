@@ -34,11 +34,33 @@ class PlatformSettingsService
 
     public const PaymentNote = 'payment_note';
 
+    public const MailMailer = 'mail_mailer';
+
+    public const MailHost = 'mail_host';
+
+    public const MailPort = 'mail_port';
+
+    public const MailEncryption = 'mail_encryption';
+
+    public const MailUsername = 'mail_username';
+
+    public const MailPassword = 'mail_password';
+
+    public const MailFromAddress = 'mail_from_address';
+
+    public const MailFromName = 'mail_from_name';
+
     public function __construct(private PlatformSettingRepositoryInterface $settings) {}
 
     public function get(string $key, ?string $default = null): ?string
     {
         return $this->settings->get($key) ?? $default;
+    }
+
+    /** @return array<string, ?string> */
+    public function all(): array
+    {
+        return $this->settings->all();
     }
 
     /** @param array<string, mixed> $values */

@@ -126,8 +126,8 @@
             </header>
 
             @yield('content')
-
-            <footer class="site-footer">by Travansoft</footer>
         </div>
+
+        @include('public.partials.site-footer')
     </body>
 </html>

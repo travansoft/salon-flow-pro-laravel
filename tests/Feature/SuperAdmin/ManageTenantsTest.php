@@ -36,15 +36,15 @@ class ManageTenantsTest extends TestCase
     {
         $response = $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin('/tenants', [
             'name' => 'New Salon',
-            'slug' => 'new-salon',
-            'subdomain' => 'new-salon',
+            'slug' => 'newsalon',
+            'subdomain' => 'newsalon',
         ]);
 
         $response->assertRedirect();
         $this->assertDatabaseHas('tenants', [
             'name' => 'New Salon',
-            'slug' => 'new-salon',
-            'subdomain' => 'new-salon',
+            'slug' => 'newsalon',
+            'subdomain' => 'newsalon',
         ]);
     }
 
@@ -54,7 +54,7 @@ class ManageTenantsTest extends TestCase
 
         $response = $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin('/tenants', [
             'name' => 'New Salon',
-            'slug' => 'new-salon',
+            'slug' => 'newsalon',
             'subdomain' => 'taken',
         ]);
 
@@ -65,12 +65,12 @@ class ManageTenantsTest extends TestCase
     {
         $response = $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin('/tenants', [
             'name' => 'New Salon',
-            'slug' => 'new-salon',
+            'slug' => 'newsalon',
             'subdomain' => 'admin',
         ]);
 
         $response->assertSessionHasErrors('subdomain');
-        $this->assertDatabaseMissing('tenants', ['slug' => 'new-salon']);
+        $this->assertDatabaseMissing('tenants', ['slug' => 'newsalon']);
     }
 
     public function test_super_admin_can_update_a_tenant_name_and_logos(): void
@@ -108,61 +108,61 @@ class ManageTenantsTest extends TestCase
         $this->assertNull($tenant->refresh()->print_logo);
     }
 
-    public function test_super_admin_can_update_a_tenants_slug_and_subdomain(): void
+    public function test_update_ignores_attempts_to_change_slug_and_subdomain(): void
     {
-        $tenant = Tenant::factory()->create(['slug' => 'old-slug', 'subdomain' => 'old-sub']);
+        $tenant = Tenant::factory()->create(['slug' => 'oldslug', 'subdomain' => 'oldsub']);
 
         $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin("/tenants/{$tenant->id}", [
-            'name' => $tenant->name,
-            'slug' => 'new-slug',
-            'subdomain' => 'new-sub',
+            'name' => 'Renamed',
+            'slug' => 'newslug',
+            'subdomain' => 'newsub',
         ]);
 
         $response->assertRedirect();
         $tenant->refresh();
-        $this->assertSame('new-slug', $tenant->slug);
-        $this->assertSame('new-sub', $tenant->subdomain);
+        $this->assertSame('Renamed', $tenant->name);
+        $this->assertSame('oldslug', $tenant->slug);
+        $this->assertSame('oldsub', $tenant->subdomain);
     }
 
-    public function test_updating_slug_requires_it_to_stay_unique(): void
+    public function test_update_to_a_taken_or_reserved_slug_changes_nothing(): void
     {
-        Tenant::factory()->create(['slug' => 'taken-slug']);
-        $tenant = Tenant::factory()->create(['slug' => 'mine']);
+        Tenant::factory()->create(['slug' => 'takenslug']);
+        $tenant = Tenant::factory()->create(['slug' => 'mine', 'subdomain' => 'mine']);
 
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin("/tenants/{$tenant->id}", [
-            'name' => $tenant->name,
-            'slug' => 'taken-slug',
-            'subdomain' => $tenant->subdomain,
-        ]);
+        foreach (['takenslug', 'login', 'admin'] as $attempt) {
+            $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin("/tenants/{$tenant->id}", [
+                'name' => $tenant->name,
+                'slug' => $attempt,
+                'subdomain' => $attempt,
+            ]);
+        }
 
-        $response->assertSessionHasErrors('slug');
-        $this->assertSame('mine', $tenant->refresh()->slug);
+        $tenant->refresh();
+        $this->assertSame('mine', $tenant->slug);
+        $this->assertSame('mine', $tenant->subdomain);
     }
 
-    public function test_updating_subdomain_to_a_reserved_word_is_rejected(): void
+    public function test_creating_a_tenant_rejects_hyphens_and_uppercase_in_slug(): void
     {
-        $tenant = Tenant::factory()->create();
+        foreach (['new-salon', 'NewSalon', 'ab'] as $slug) {
+            $response = $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin('/tenants', [
+                'name' => 'New Salon',
+                'slug' => $slug,
+                'subdomain' => 'newsalon',
+            ]);
 
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin("/tenants/{$tenant->id}", [
-            'name' => $tenant->name,
-            'slug' => $tenant->slug,
-            'subdomain' => 'admin',
-        ]);
-
-        $response->assertSessionHasErrors('subdomain');
+            $response->assertSessionHasErrors('slug');
+        }
     }
 
-    public function test_updating_slug_to_a_reserved_word_is_rejected(): void
+    public function test_edit_form_shows_salon_id_as_read_only(): void
     {
-        $tenant = Tenant::factory()->create();
+        $tenant = Tenant::factory()->create(['slug' => 'fixedid']);
 
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin("/tenants/{$tenant->id}", [
-            'name' => $tenant->name,
-            'slug' => 'login',
-            'subdomain' => $tenant->subdomain,
-        ]);
+        $response = $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin("/tenants/{$tenant->id}/edit");
 
-        $response->assertSessionHasErrors('slug');
+        $response->assertOk()->assertSee('Salon ID cannot be changed')->assertDontSee('name="slug"', false);
     }
 
     public function test_super_admin_can_toggle_tenant_active_status(): void

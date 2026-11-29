@@ -75,6 +75,19 @@ class SubscriptionService
         return $updated;
     }
 
+    public function activateAwaitingPayment(Tenant $tenant): Tenant
+    {
+        $updated = $this->tenants->update($tenant, [
+            'is_active' => true,
+            'subscription_status' => SubscriptionStatus::Locked,
+            'trial_ends_at' => null,
+        ]);
+
+        $this->event($updated, 'verified', reason: 'Awaiting first payment');
+
+        return $updated;
+    }
+
     public function extendByDays(Tenant $tenant, int $days, string $reason, ?PlatformAdmin $admin = null): Tenant
     {
         $oldEndsAt = $this->validUntil($tenant);

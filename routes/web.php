@@ -37,6 +37,7 @@ use App\Http\Controllers\StockCountsController;
 use App\Http\Controllers\StockPurchasesController;
 use App\Http\Controllers\StopImpersonationController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\SuperAdmin\EmailSettingsController;
 use App\Http\Controllers\SuperAdmin\PaymentRequestsController;
 use App\Http\Controllers\SuperAdmin\PlansController;
 use App\Http\Controllers\SuperAdmin\PlatformAdminsController;
@@ -510,6 +511,10 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
         Route::get('/subscription-settings', [SubscriptionSettingsController::class, 'edit'])->name("superAdmin.subscriptionSettings.edit{$nameSuffix}");
         Route::put('/subscription-settings', [SubscriptionSettingsController::class, 'update'])->name("superAdmin.subscriptionSettings.update{$nameSuffix}");
 
+        Route::get('/email-settings', [EmailSettingsController::class, 'edit'])->name("superAdmin.emailSettings.edit{$nameSuffix}");
+        Route::put('/email-settings', [EmailSettingsController::class, 'update'])->name("superAdmin.emailSettings.update{$nameSuffix}");
+        Route::post('/email-settings/test', [EmailSettingsController::class, 'test'])->middleware('throttle:10,1')->name("superAdmin.emailSettings.test{$nameSuffix}");
+
         Route::get('/payment-requests', [PaymentRequestsController::class, 'index'])->name("superAdmin.paymentRequests.index{$nameSuffix}");
         Route::get('/payment-requests/{paymentRequest}', [PaymentRequestsController::class, 'show'])->name("superAdmin.paymentRequests.show{$nameSuffix}");
         Route::get('/payment-requests/{paymentRequest}/receipt', [PaymentRequestsController::class, 'receipt'])->name("superAdmin.paymentRequests.receipt{$nameSuffix}");
@@ -559,6 +564,7 @@ Route::domain($mainDomain)->group(function () use ($registerTenantRoutes, $regis
     });
 
     Route::get('/', [LandingController::class, 'show'])->name('landing');
+    Route::view('/about', 'public.about')->name('about');
 
     Route::get('/register', [RegistrationController::class, 'create'])->name('registration.create');
     Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:5,1')->name('registration.store');

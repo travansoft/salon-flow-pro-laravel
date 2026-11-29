@@ -33,6 +33,7 @@ class StorePaymentRequestRequest extends FormRequest
                 Rule::unique('payment_requests', 'utr')->where('tenant_id', $tenantId)->where('status', 'pending'),
             ],
             'months' => ['required', 'integer', 'min:1', 'max:12'],
+            'plan_id' => ['nullable', 'integer', Rule::exists('plans', 'id')->where('is_active', true)],
             'receipt' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
         ];
     }

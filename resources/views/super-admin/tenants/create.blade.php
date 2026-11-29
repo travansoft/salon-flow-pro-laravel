@@ -25,7 +25,7 @@
             <div class="sfp-split-2">
                 <div class="sfp-field">
                     <label class="sfp-label">Slug *</label>
-                    <input type="text" name="slug" class="sfp-input" value="{{ old('slug') }}" placeholder="e.g. mejora">
+                    <input type="text" name="slug" class="sfp-input" value="{{ old('slug') }}" placeholder="e.g. mejora (3-30 lowercase letters and numbers)">
                     @error('slug')
                         <span class="sfp-invalid-feedback">{{ $message }}</span>
                     @enderror
@@ -33,7 +33,7 @@
 
                 <div class="sfp-field">
                     <label class="sfp-label">Subdomain *</label>
-                    <input type="text" name="subdomain" class="sfp-input" value="{{ old('subdomain') }}" placeholder="e.g. mejora">
+                    <input type="text" name="subdomain" class="sfp-input" value="{{ old('subdomain') }}" placeholder="e.g. mejora (3-30 lowercase letters and numbers)">
                     @error('subdomain')
                         <span class="sfp-invalid-feedback">{{ $message }}</span>
                     @enderror

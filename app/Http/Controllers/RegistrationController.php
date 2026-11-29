@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Registration\RegisterSalonRequest;
 use App\Http\Requests\Registration\ResendVerificationRequest;
+use App\Services\PlanCatalogService;
 use App\Services\SalonRegistrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,20 +14,24 @@ class RegistrationController extends Controller
 {
     public function __construct(private SalonRegistrationService $registration) {}
 
-    public function create(): View
+    public function create(Request $request, PlanCatalogService $catalog): View
     {
-        return view('public.register', ['trialDays' => $this->registration->trialDays()]);
+        return view('public.register', $catalog->signupContext($request->string('plan')->value() ?: null, $request->string('mode')->value() ?: null));
     }
 
     public function store(RegisterSalonRequest $request): RedirectResponse
     {
         $email = $request->input('email');
 
-        if (! $request->isBot()) {
-            $this->registration->register($request->salonData());
-        }
+        $data = $request->salonData();
 
-        return redirect()->route('registration.sent')->with('registered_email', $email);
+        $salonId = $request->isBot()
+            ? $this->registration->previewSalonId($data)
+            : $this->registration->register($data)->slug;
+
+        return redirect()->route('registration.sent')
+            ->with('registered_email', $email)
+            ->with('registered_salon_id', $salonId);
     }
 
     public function sent(Request $request): View|RedirectResponse
@@ -37,9 +42,9 @@ class RegistrationController extends Controller
             return redirect()->route('registration.create');
         }
 
-        $request->session()->keep('registered_email');
+        $request->session()->keep(['registered_email', 'registered_salon_id']);
 
-        return view('public.register-sent', ['email' => $email]);
+        return view('public.register-sent', ['email' => $email, 'salonId' => $request->session()->get('registered_salon_id')]);
     }
 
     public function verify(Request $request, string $tenantId): View
@@ -55,6 +60,7 @@ class RegistrationController extends Controller
         return view('public.verify-success', [
             'tenant' => $tenant,
             'urls' => $this->registration->loginUrls($tenant),
+            'due' => $tenant->signup_mode === 'pay_now' ? $this->registration->paymentDue($tenant) : null,
         ]);
     }
 

@@ -17,7 +17,9 @@ class TenantProvisioningService
 {
     private const ReservedSlugs = ['login', 'register', 'admin', 'api'];
 
-    private const MaxSlugLength = 40;
+    private const MaxSlugLength = 30;
+
+    private const MinSlugLength = 3;
 
     public function __construct(
         private TenantRepositoryInterface $tenants,
@@ -33,13 +35,13 @@ class TenantProvisioningService
      * tenant stays inactive and pending verification until the owner confirms
      * their email.
      *
-     * @param  array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string}  $data
+     * @param  array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string}  $data
      * @return array{tenant: Tenant, owner: User}
      */
     public function provision(array $data): array
     {
         return DB::transaction(function () use ($data): array {
-            $identifier = $this->uniqueIdentifier($data['salon_name']);
+            $identifier = filled($data['salon_id'] ?? null) ? $data['salon_id'] : $this->uniqueIdentifier($data['salon_name']);
 
             $tenant = $this->tenants->create([
                 'name' => $data['salon_name'],
@@ -49,7 +51,8 @@ class TenantProvisioningService
                 'owner_email' => $data['email'],
                 'is_active' => false,
                 'subscription_status' => SubscriptionStatus::PendingVerification,
-                'plan_id' => $this->plans->findBySlug($this->settings->trialPlanSlug())?->id,
+                'plan_id' => $this->plans->findBySlug($data['plan_slug'] ?? $this->settings->trialPlanSlug())?->id,
+                'signup_mode' => ($data['pay_now'] ?? false) ? 'pay_now' : 'trial',
             ]);
 
             $branch = $this->branches->create([
@@ -83,14 +86,21 @@ class TenantProvisioningService
 
     public function uniqueIdentifier(string $salonName): string
     {
-        $base = Str::limit(Str::slug($salonName), self::MaxSlugLength, '');
-        $base = trim($base, '-') ?: 'salon';
+        $base = substr(preg_replace('/[^a-z0-9]/', '', strtolower(Str::ascii($salonName))), 0, self::MaxSlugLength);
+
+        if (strlen($base) < self::MinSlugLength) {
+            do {
+                $candidate = 'salon'.random_int(100, 99999);
+            } while ($this->isUnavailable($candidate));
+
+            return $candidate;
+        }
 
         $candidate = $base;
         $suffix = 2;
 
         while ($this->isUnavailable($candidate)) {
-            $candidate = "{$base}-{$suffix}";
+            $candidate = substr($base, 0, self::MaxSlugLength - strlen((string) $suffix)).$suffix;
             $suffix++;
         }
 

@@ -12,8 +12,8 @@
 
 @section('content')
     <section class="card signup-card" style="max-width:720px;margin:0 auto">
-        <h1 style="margin-top:0">Start your {{ $trialDays }}-day free trial</h1>
-        <p style="color:var(--brand-muted)">Create your salon account. No payment needed to start.</p>
+        <h1 style="margin-top:0">@if($trial_days > 0)Start your {{ $trial_days }}-day free trial @else Create your salon account @endif</h1>
+        <p style="color:var(--brand-muted)">Create your salon account.</p>
 
         @include('public.partials.signup-form')
     </section>

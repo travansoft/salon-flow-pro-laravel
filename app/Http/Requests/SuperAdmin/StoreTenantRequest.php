@@ -18,8 +18,8 @@ class StoreTenantRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'alpha_dash', 'unique:tenants,slug', new NotReservedSubdomain],
-            'subdomain' => ['required', 'string', 'max:255', 'alpha_dash', 'unique:tenants,subdomain', new NotReservedSubdomain],
+            'slug' => ['required', 'string', 'regex:/^[a-z0-9]{3,30}$/', 'unique:tenants,slug', new NotReservedSubdomain],
+            'subdomain' => ['required', 'string', 'regex:/^[a-z0-9]{3,30}$/', 'unique:tenants,subdomain', new NotReservedSubdomain],
             'custom_domain' => ['nullable', 'string', 'max:255', 'unique:tenants,custom_domain'],
             'is_active' => ['sometimes', 'boolean'],
             'plan_id' => ['nullable', 'integer', 'exists:plans,id'],

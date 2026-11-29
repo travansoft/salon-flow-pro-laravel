@@ -4,9 +4,11 @@ namespace App\Services;
 
 use App\Enums\SubscriptionStatus;
 use App\Models\PaymentRequest;
+use App\Models\Plan;
 use App\Models\SubscriptionPayment;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Repositories\Contracts\PlanRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
@@ -25,6 +27,7 @@ class SalonSubscriptionService
         private SubscriptionService $subscriptions,
         private SubscriptionRepositoryInterface $subscriptionRepository,
         private PlatformSettingsService $settings,
+        private PlanRepositoryInterface $plans,
     ) {}
 
     /**
@@ -74,9 +77,9 @@ class SalonSubscriptionService
         return route('subscription.show.bySlug', ['slug' => $tenant->slug]);
     }
 
-    public function monthlyPrice(Tenant $tenant): ?float
+    public function monthlyPrice(Tenant $tenant, ?Plan $plan = null): ?float
     {
-        $price = $tenant->custom_price ?? $tenant->plan?->price_monthly;
+        $price = $tenant->custom_price ?? ($plan ?? $tenant->plan)?->price_monthly;
 
         return $price === null ? null : (float) $price;
     }
@@ -88,6 +91,9 @@ class SalonSubscriptionService
      *     valid_until: ?Carbon,
      *     monthly_price: ?float,
      *     renewal_options: array<int, array{months: int, amount: float}>,
+     *     plans: Collection<int, Plan>,
+     *     selected_plan: ?Plan,
+     *     plan_prices: array<int, float>,
      *     gst_percent: int,
      *     instructions: array<string, mixed>,
      *     qr_url: ?string,
@@ -95,9 +101,11 @@ class SalonSubscriptionService
      *     requests: Collection<int, PaymentRequest>,
      * }
      */
-    public function pageData(Tenant $tenant): array
+    public function pageData(Tenant $tenant, ?string $selectedSlug = null): array
     {
-        $monthly = $this->monthlyPrice($tenant);
+        $plans = $this->plans->getActive();
+        $selected = $selectedSlug === null ? null : $plans->firstWhere('slug', $selectedSlug);
+        $monthly = $this->monthlyPrice($tenant, $selected);
 
         $options = [];
 
@@ -113,6 +121,9 @@ class SalonSubscriptionService
             'valid_until' => $this->subscriptions->validUntil($tenant),
             'monthly_price' => $monthly,
             'renewal_options' => $options,
+            'plans' => $plans,
+            'selected_plan' => $selected,
+            'plan_prices' => $plans->mapWithKeys(fn (Plan $plan): array => [$plan->id => $this->monthlyPrice($tenant, $plan)])->all(),
             'gst_percent' => self::GstRatePercent,
             'instructions' => $this->settings->paymentInstructions(),
             'qr_url' => $this->qrUrl(),
@@ -121,14 +132,14 @@ class SalonSubscriptionService
         ];
     }
 
-    /** @param array{amount: float|int|string, paid_on: string, mode: string, utr: string, months: int|string} $data */
+    /** @param array{amount: float|int|string, paid_on: string, mode: string, utr: string, months: int|string, plan_id?: int|string|null} $data */
     public function submitPaymentRequest(Tenant $tenant, User $user, array $data, ?UploadedFile $receipt): PaymentRequest
     {
         $receiptPath = $receipt?->store("payment-receipts/{$tenant->id}", self::ReceiptDisk);
 
         return $this->subscriptionRepository->createPaymentRequest([
             'tenant_id' => $tenant->id,
-            'plan_id' => $tenant->plan_id,
+            'plan_id' => $data['plan_id'] ?? $tenant->plan_id,
             'submitted_by' => $user->id,
             'amount' => $data['amount'],
             'mode' => $data['mode'],
@@ -151,7 +162,7 @@ class SalonSubscriptionService
         return $request;
     }
 
-    private function qrUrl(): ?string
+    public function qrUrl(): ?string
     {
         $path = $this->settings->paymentInstructions()['upi']['qr_path'];
 

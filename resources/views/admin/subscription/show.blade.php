@@ -56,8 +56,41 @@
         @endif
     </div>
 
+    <div class="sfp-card" style="margin-top:20px" id="choose-plan">
+        <h2 class="sfp-card-title">Choose plan</h2>
+
+        <div class="row g-3">
+            @foreach($plans as $plan)
+                <div class="col-md-4">
+                    <div class="border rounded p-3 h-100 {{ $selected_plan?->id === $plan->id ? 'border-primary' : '' }}">
+                        <div class="fw-semibold">{{ $plan->name }}</div>
+                        <div class="fs-5">&#8377;{{ number_format($plan_prices[$plan->id] ?? $plan->price_monthly) }} <small class="text-muted">/ month + {{ $gst_percent }}% GST</small></div>
+                        @can('subscription.manage')
+                            <a href="{{ $tenantUrl->route('subscription.show') }}?plan={{ $plan->slug }}#pay" class="btn btn-sm {{ $selected_plan?->id === $plan->id ? 'btn-primary' : 'btn-outline-primary' }} mt-2">{{ $selected_plan?->id === $plan->id ? 'Selected' : 'Select' }}</a>
+                        @endcan
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        @if($selected_plan && $monthly_price !== null)
+            <div class="mt-3">
+                <strong>Amount due for {{ $selected_plan->name }}:</strong>
+                @foreach($renewal_options as $option)
+                    <div>{{ $option['months'] }} {{ $option['months'] === 1 ? 'month' : 'months' }}: <strong>&#8377;{{ number_format($option['amount'], 2) }}</strong> <span class="text-muted">+ {{ $gst_percent }}% GST</span></div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
     <div class="sfp-card" style="margin-top:20px">
         <h2 class="sfp-card-title">How to pay</h2>
+
+        <ol style="padding-left:20px">
+            <li>Pay by UPI or NEFT to the details below.</li>
+            <li>Enter the UTR and upload your receipt in the form further down.</li>
+            <li>We verify the payment and activate your account.</li>
+        </ol>
 
         @if (! $instructions['upi']['enabled'] && ! $instructions['bank']['enabled'])
             <p style="color:#94A19D">Payment details are not available yet. Please contact support.</p>
@@ -102,15 +135,20 @@
     </div>
 
     @can('subscription.manage')
-        <div class="sfp-card" style="margin-top:20px">
+        <div class="sfp-card" style="margin-top:20px" id="pay">
             <h2 class="sfp-card-title">I have paid</h2>
 
             <form action="{{ $tenantUrl->route('subscription.paymentRequests.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
+                @if($selected_plan)
+                    <input type="hidden" name="plan_id" value="{{ old('plan_id', $selected_plan->id) }}">
+                    <p>Plan: <strong>{{ $selected_plan->name }}</strong></p>
+                @endif
+
                 <div class="sfp-field">
                     <label class="sfp-label">Amount paid (&#8377;) *</label>
-                    <input type="number" step="0.01" min="1" name="amount" value="{{ old('amount', $renewal_options[0]['amount'] ?? '') }}" class="sfp-input">
+                    <input type="number" step="0.01" min="1" id="amount-paid" data-monthly="{{ $monthly_price }}" name="amount" value="{{ old('amount', $renewal_options[0]['amount'] ?? '') }}" class="sfp-input">
                     @error('amount')
                         <span class="sfp-invalid-feedback">{{ $message }}</span>
                     @enderror
@@ -146,7 +184,7 @@
 
                 <div class="sfp-field">
                     <label class="sfp-label">Months paid for *</label>
-                    <input type="number" min="1" max="12" name="months" value="{{ old('months', 1) }}" class="sfp-input">
+                    <input type="number" min="1" max="12" id="months-paid" name="months" value="{{ old('months', 1) }}" class="sfp-input">
                     @error('months')
                         <span class="sfp-invalid-feedback">{{ $message }}</span>
                     @enderror
@@ -231,4 +269,25 @@
             </div>
         @endforelse
     </div>
+@endsection
+
+@section('scripts')
+    <script>
+        (function () {
+            var months = document.getElementById('months-paid');
+            var amount = document.getElementById('amount-paid');
+
+            if (!months || !amount || !amount.dataset.monthly) {
+                return;
+            }
+
+            months.addEventListener('input', function () {
+                var count = parseInt(months.value, 10);
+
+                if (count >= 1 && count <= 12) {
+                    amount.value = (parseFloat(amount.dataset.monthly) * count).toFixed(2);
+                }
+            });
+        })();
+    </script>
 @endsection

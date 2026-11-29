@@ -27,7 +27,7 @@ class RegisterSalonApiTest extends TestCase
 
         $response->assertCreated()
             ->assertJsonStructure(['message', 'slug', 'email'])
-            ->assertJsonFragment(['slug' => 'glow-studio', 'email' => 'asha@example.com']);
+            ->assertJsonFragment(['slug' => 'glowstudio', 'email' => 'asha@example.com']);
         Mail::assertQueued(VerifySalonMail::class);
     }
 
@@ -70,7 +70,7 @@ class RegisterSalonApiTest extends TestCase
     {
         $this->postJson($this->mainUrl('/api/v1/register'), $this->registrationPayload())->assertCreated();
 
-        $this->postJson($this->mainUrl('/glow-studio/api/v1/register'), $this->registrationPayload())->assertNotFound();
+        $this->postJson($this->mainUrl('/glowstudio/api/v1/register'), $this->registrationPayload())->assertNotFound();
     }
 
     public function test_plans_endpoint_lists_active_plans_and_trial_days(): void

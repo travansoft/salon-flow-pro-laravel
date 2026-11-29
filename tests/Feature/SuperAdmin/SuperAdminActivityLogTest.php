@@ -26,8 +26,8 @@ class SuperAdminActivityLogTest extends TestCase
     {
         $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin('/tenants', [
             'name' => 'Logged Salon',
-            'slug' => 'logged-salon',
-            'subdomain' => 'logged-salon',
+            'slug' => 'loggedsalon',
+            'subdomain' => 'loggedsalon',
         ]);
 
         $this->assertDatabaseHas('super_admin_activity_logs', [

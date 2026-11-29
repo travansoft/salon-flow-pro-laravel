@@ -48,7 +48,7 @@ class SalonProvisioningTest extends TestCase
         $result = app(TenantProvisioningService::class)->provision($this->data());
 
         $tenant = $result['tenant'];
-        $this->assertDatabaseHas('tenants', ['id' => $tenant->id, 'slug' => 'glow-studio', 'subdomain' => 'glow-studio', 'phone' => '9876543210']);
+        $this->assertDatabaseHas('tenants', ['id' => $tenant->id, 'slug' => 'glowstudio', 'subdomain' => 'glowstudio', 'phone' => '9876543210']);
         $this->assertDatabaseHas('branches', [
             'tenant_id' => $tenant->id,
             'name' => 'Main Branch',
@@ -117,7 +117,7 @@ class SalonProvisioningTest extends TestCase
         Mail::assertQueued(VerifySalonMail::class, function (VerifySalonMail $mail): bool {
             $html = $mail->render();
 
-            $this->assertStringContainsString('glow-studio', $html);
+            $this->assertStringContainsString('glowstudio', $html);
             $this->assertStringContainsString('14-day free trial', $html);
             $this->assertStringContainsString('signature=', $html);
 

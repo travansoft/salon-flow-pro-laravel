@@ -64,7 +64,7 @@ class FailedSignupLeavesNoOrphanFixTest extends TestCase
 
         $this->post($this->mainUrl('/register'), $this->registrationPayload());
 
-        $this->assertDatabaseHas('tenants', ['slug' => 'glow-studio']);
-        $this->assertDatabaseMissing('tenants', ['slug' => 'glow-studio-2']);
+        $this->assertDatabaseHas('tenants', ['slug' => 'glowstudio']);
+        $this->assertDatabaseMissing('tenants', ['slug' => 'glowstudio2']);
     }
 }

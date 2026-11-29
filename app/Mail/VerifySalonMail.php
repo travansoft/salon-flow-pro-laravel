@@ -19,6 +19,7 @@ class VerifySalonMail extends Mailable implements ShouldQueue
         public Tenant $tenant,
         public string $verificationUrl,
         public int $trialDays,
+        public bool $payNow = false,
     ) {}
 
     public function envelope(): Envelope

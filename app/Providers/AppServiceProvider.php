@@ -73,10 +73,12 @@ use App\Repositories\Eloquent\TimeSlotRepository;
 use App\Services\BranchContext;
 use App\Services\Contracts\ReminderChannelInterface;
 use App\Services\LogReminderChannel;
+use App\Services\MailSettingsService;
 use App\Services\SalonSubscriptionService;
 use App\Services\SuperAdminUrl;
 use App\Services\TenantContext;
 use App\Services\TenantUrl;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -138,6 +140,12 @@ class AppServiceProvider extends ServiceProvider
         if (str_starts_with(config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
+
+        $this->app->make(MailSettingsService::class)->apply();
+
+        Queue::before(function (): void {
+            $this->app->make(MailSettingsService::class)->apply();
+        });
 
         View::composer('layouts.admin', function ($view): void {
             $tenant = $this->app->make(TenantContext::class)->get();

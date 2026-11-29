@@ -38,6 +38,7 @@ class Tenant extends Model
         'trial_ends_at',
         'subscription_ends_at',
         'owner_email',
+        'signup_mode',
     ];
 
     /** @var array<string, mixed> */

@@ -221,9 +221,9 @@ class TenantSubscriptionTest extends TestCase
     {
         $plan = Plan::factory()->create();
 
-        $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin('/tenants', ['name' => 'Plan Salon', 'slug' => 'plan-salon', 'subdomain' => 'plan-salon', 'plan_id' => $plan->id]);
+        $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin('/tenants', ['name' => 'Plan Salon', 'slug' => 'plansalon', 'subdomain' => 'plansalon', 'plan_id' => $plan->id]);
 
-        $this->assertDatabaseHas('tenants', ['slug' => 'plan-salon', 'plan_id' => $plan->id, 'subscription_status' => 'active']);
+        $this->assertDatabaseHas('tenants', ['slug' => 'plansalon', 'plan_id' => $plan->id, 'subscription_status' => 'active']);
     }
 
     public function test_guest_is_redirected_to_login_for_every_subscription_action(): void

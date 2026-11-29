@@ -37,6 +37,29 @@ class PlanCatalogService
     /**
      * @return array{
      *     trial_days: int,
+     *     plans: array<int, array<string, mixed>>,
+     *     selected_slug: ?string,
+     *     pay_now: bool,
+     * }
+     */
+    public function signupContext(?string $planSlug, ?string $mode): array
+    {
+        $listing = $this->landingListing();
+        $slugs = array_column($listing['plans'], 'slug');
+
+        $selected = in_array($planSlug, $slugs, true) ? $planSlug : null;
+        $selected ??= in_array($this->settings->trialPlanSlug(), $slugs, true) ? $this->settings->trialPlanSlug() : ($slugs[0] ?? null);
+
+        return [
+            ...$listing,
+            'selected_slug' => $selected,
+            'pay_now' => $mode === 'pay' || $listing['trial_days'] === 0,
+        ];
+    }
+
+    /**
+     * @return array{
+     *     trial_days: int,
      *     plans: array<int, array{
      *         slug: string,
      *         name: string,

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\SubscriptionStatus;
 use App\Mail\VerifySalonMail;
 use App\Models\Tenant;
+use App\Repositories\Contracts\PlanRepositoryInterface;
 use App\Repositories\Contracts\TenantRepositoryInterface;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -18,9 +19,11 @@ class SalonRegistrationService
         private TenantRepositoryInterface $tenants,
         private SubscriptionService $subscriptions,
         private PlatformSettingsService $settings,
+        private SalonSubscriptionService $salonSubscriptions,
+        private PlanRepositoryInterface $plans,
     ) {}
 
-    /** @param array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string} $data */
+    /** @param array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string} $data */
     public function register(array $data): Tenant
     {
         $tenant = $this->provisioning->provision($data)['tenant'];
@@ -28,6 +31,12 @@ class SalonRegistrationService
         $this->sendVerification($tenant);
 
         return $tenant;
+    }
+
+    /** @param array{salon_name: string, salon_id?: ?string} $data */
+    public function previewSalonId(array $data): string
+    {
+        return filled($data['salon_id'] ?? null) ? $data['salon_id'] : $this->provisioning->uniqueIdentifier($data['salon_name']);
     }
 
     public function resend(string $email): void
@@ -52,7 +61,36 @@ class SalonRegistrationService
             return $tenant;
         }
 
+        if ($tenant->signup_mode === 'pay_now') {
+            return $this->subscriptions->activateAwaitingPayment($tenant);
+        }
+
         return $this->subscriptions->startTrial($tenant);
+    }
+
+    /**
+     * @param  array{plan_slug?: ?string, pay_now?: bool}  $data
+     * @return array{pay_now: bool, plan: ?array{slug: string, name: string, price_monthly: float}, renew_url: string}
+     */
+    public function describeChoice(string $slug, array $data): array
+    {
+        $plan = $this->plans->findBySlug($data['plan_slug'] ?? $this->settings->trialPlanSlug());
+
+        return [
+            'pay_now' => $data['pay_now'] ?? false,
+            'plan' => $plan === null ? null : [
+                'slug' => $plan->slug,
+                'name' => $plan->name,
+                'price_monthly' => (float) $plan->price_monthly,
+            ],
+            'renew_url' => route('subscription.show.bySlug', ['slug' => $slug]),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function paymentDue(Tenant $tenant): array
+    {
+        return $this->salonSubscriptions->pageData($tenant);
     }
 
     /** @return array{subdomain: string, path: string} */
@@ -82,6 +120,6 @@ class SalonRegistrationService
             ['tenantId' => $tenant->id],
         );
 
-        Mail::to($tenant->owner_email)->send(new VerifySalonMail($tenant, $url, $this->settings->trialDays()));
+        Mail::to($tenant->owner_email)->send(new VerifySalonMail($tenant, $url, $this->settings->trialDays(), $tenant->signup_mode === 'pay_now'));
     }
 }

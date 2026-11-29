@@ -64,7 +64,7 @@ class RegisterSalonWebTest extends TestCase
 
         $response->assertRedirect($this->mainUrl('/register/sent'));
         $this->assertDatabaseHas('tenants', [
-            'slug' => 'glow-studio',
+            'slug' => 'glowstudio',
             'is_active' => false,
             'subscription_status' => 'pending_verification',
             'owner_email' => 'asha@example.com',
@@ -129,8 +129,8 @@ class RegisterSalonWebTest extends TestCase
         $this->post($this->mainUrl('/register'), $this->registrationPayload());
         $this->post($this->mainUrl('/register'), $this->registrationPayload(['email' => 'second@example.com']));
 
-        $this->assertDatabaseHas('tenants', ['slug' => 'glow-studio']);
-        $this->assertDatabaseHas('tenants', ['slug' => 'glow-studio-2']);
+        $this->assertDatabaseHas('tenants', ['slug' => 'glowstudio']);
+        $this->assertDatabaseHas('tenants', ['slug' => 'glowstudio2']);
     }
 
     public function test_filled_honeypot_creates_nothing_but_looks_successful(): void

@@ -20,11 +20,11 @@ class SubscriptionController extends Controller
         private TenantUrl $tenantUrl,
     ) {}
 
-    public function show(): View
+    public function show(Request $request): View
     {
         abort_unless(auth()->user()->can('subscription.view'), 403);
 
-        return view('admin.subscription.show', $this->subscriptions->pageData($this->tenantContext->get()));
+        return view('admin.subscription.show', $this->subscriptions->pageData($this->tenantContext->get(), $request->string('plan')->value() ?: null));
     }
 
     public function storePaymentRequest(StorePaymentRequestRequest $request): RedirectResponse
