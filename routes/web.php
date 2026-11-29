@@ -15,11 +15,13 @@ use App\Http\Controllers\ExpensesController;
 use App\Http\Controllers\IncentiveProgressController;
 use App\Http\Controllers\IncentiveSettingsController;
 use App\Http\Controllers\InventoryCategoriesController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LowStockReportController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProductsController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\RolesController;
 use App\Http\Controllers\ServiceCategoriesController;
@@ -34,11 +36,16 @@ use App\Http\Controllers\StockAdjustmentsController;
 use App\Http\Controllers\StockCountsController;
 use App\Http\Controllers\StockPurchasesController;
 use App\Http\Controllers\StopImpersonationController;
+use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\SuperAdmin\PaymentRequestsController;
+use App\Http\Controllers\SuperAdmin\PlansController;
 use App\Http\Controllers\SuperAdmin\PlatformAdminsController;
 use App\Http\Controllers\SuperAdmin\RolesController as SuperAdminRolesController;
+use App\Http\Controllers\SuperAdmin\SubscriptionSettingsController;
 use App\Http\Controllers\SuperAdmin\SuperAdminActivityLogsController;
 use App\Http\Controllers\SuperAdmin\SuperAdminProfileController;
 use App\Http\Controllers\SuperAdmin\TenantsController;
+use App\Http\Controllers\SuperAdmin\TenantSubscriptionController;
 use App\Http\Controllers\SuperAdmin\TenantUserImpersonationController;
 use App\Http\Controllers\SuperAdmin\TenantUsersController;
 use App\Http\Controllers\SuperAdminDashboardController;
@@ -73,6 +80,15 @@ $registerTenantRoutes = function (string $nameSuffix = ''): void {
         Route::put('/change-password', [PasswordController::class, 'update'])->name("password.update{$nameSuffix}");
 
         Route::delete('/impersonation', [StopImpersonationController::class, 'destroy'])->name("impersonation.stop{$nameSuffix}");
+
+        Route::middleware('permission:subscription.view')->group(function () use ($nameSuffix): void {
+            Route::get('/subscription', [SubscriptionController::class, 'show'])->name("subscription.show{$nameSuffix}");
+            Route::get('/subscription/payment-requests/{paymentRequestId}/receipt', [SubscriptionController::class, 'receipt'])->whereNumber('paymentRequestId')->name("subscription.receipts.show{$nameSuffix}");
+        });
+
+        Route::middleware('permission:subscription.manage')->group(function () use ($nameSuffix): void {
+            Route::post('/subscription/payment-requests', [SubscriptionController::class, 'storePaymentRequest'])->middleware('throttle:5,1')->name("subscription.paymentRequests.store{$nameSuffix}");
+        });
 
         Route::middleware('permission:staff.view')->group(function () use ($nameSuffix): void {
             Route::get('/staff', [StaffsController::class, 'index'])->name("staff.index{$nameSuffix}");
@@ -476,6 +492,30 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
         Route::put('/tenants/{tenant}/users/{tenantUser}', [TenantUsersController::class, 'update'])->name("superAdmin.tenants.users.update{$nameSuffix}");
         Route::put('/tenants/{tenant}/users/{tenantUser}/toggle-login', [TenantUsersController::class, 'destroy'])->name("superAdmin.tenants.users.toggleLogin{$nameSuffix}");
 
+        Route::post('/tenants/{tenant}/subscription/extend', [TenantSubscriptionController::class, 'extend'])->name("superAdmin.tenants.subscription.extend{$nameSuffix}");
+        Route::post('/tenants/{tenant}/subscription/valid-until', [TenantSubscriptionController::class, 'setValidUntil'])->name("superAdmin.tenants.subscription.validUntil{$nameSuffix}");
+        Route::post('/tenants/{tenant}/subscription/plan', [TenantSubscriptionController::class, 'changePlan'])->name("superAdmin.tenants.subscription.plan{$nameSuffix}");
+        Route::post('/tenants/{tenant}/subscription/lock', [TenantSubscriptionController::class, 'lock'])->name("superAdmin.tenants.subscription.lock{$nameSuffix}");
+        Route::post('/tenants/{tenant}/subscription/unlock', [TenantSubscriptionController::class, 'unlock'])->name("superAdmin.tenants.subscription.unlock{$nameSuffix}");
+        Route::post('/tenants/{tenant}/subscription/payment', [TenantSubscriptionController::class, 'recordPayment'])->name("superAdmin.tenants.subscription.payment{$nameSuffix}");
+
+        Route::get('/plans', [PlansController::class, 'index'])->name("superAdmin.plans.index{$nameSuffix}");
+        Route::get('/plans/create', [PlansController::class, 'create'])->name("superAdmin.plans.create{$nameSuffix}");
+        Route::post('/plans', [PlansController::class, 'store'])->name("superAdmin.plans.store{$nameSuffix}");
+        Route::get('/plans/{plan}/edit', [PlansController::class, 'edit'])->name("superAdmin.plans.edit{$nameSuffix}");
+        Route::put('/plans/{plan}', [PlansController::class, 'update'])->name("superAdmin.plans.update{$nameSuffix}");
+        Route::put('/plans/{plan}/toggle', [PlansController::class, 'toggle'])->name("superAdmin.plans.toggle{$nameSuffix}");
+        Route::delete('/plans/{plan}', [PlansController::class, 'destroy'])->name("superAdmin.plans.destroy{$nameSuffix}");
+
+        Route::get('/subscription-settings', [SubscriptionSettingsController::class, 'edit'])->name("superAdmin.subscriptionSettings.edit{$nameSuffix}");
+        Route::put('/subscription-settings', [SubscriptionSettingsController::class, 'update'])->name("superAdmin.subscriptionSettings.update{$nameSuffix}");
+
+        Route::get('/payment-requests', [PaymentRequestsController::class, 'index'])->name("superAdmin.paymentRequests.index{$nameSuffix}");
+        Route::get('/payment-requests/{paymentRequest}', [PaymentRequestsController::class, 'show'])->name("superAdmin.paymentRequests.show{$nameSuffix}");
+        Route::get('/payment-requests/{paymentRequest}/receipt', [PaymentRequestsController::class, 'receipt'])->name("superAdmin.paymentRequests.receipt{$nameSuffix}");
+        Route::post('/payment-requests/{paymentRequest}/approve', [PaymentRequestsController::class, 'approve'])->name("superAdmin.paymentRequests.approve{$nameSuffix}");
+        Route::post('/payment-requests/{paymentRequest}/reject', [PaymentRequestsController::class, 'reject'])->name("superAdmin.paymentRequests.reject{$nameSuffix}");
+
         Route::get('/roles', [SuperAdminRolesController::class, 'index'])->name("superAdmin.roles.index{$nameSuffix}");
         Route::get('/roles/create', [SuperAdminRolesController::class, 'create'])->name("superAdmin.roles.create{$nameSuffix}");
         Route::post('/roles', [SuperAdminRolesController::class, 'store'])->name("superAdmin.roles.store{$nameSuffix}");
@@ -503,7 +543,7 @@ Route::domain('admin.'.$mainDomain)->middleware('super_admin.only')->group(funct
     $registerSuperAdminRoutes();
 });
 
-Route::domain('{subdomain}.'.$mainDomain)->middleware('tenant.only')->group(function () use ($registerTenantRoutes): void {
+Route::domain('{subdomain}.'.$mainDomain)->middleware(['tenant.only', 'subscription.active'])->group(function () use ($registerTenantRoutes): void {
     Route::get('/', function () {
         $destination = auth()->check() ? '/dashboard' : '/login';
 
@@ -518,13 +558,17 @@ Route::domain($mainDomain)->group(function () use ($registerTenantRoutes, $regis
         $registerSuperAdminRoutes('.byPath');
     });
 
-    Route::middleware('tenant.only')->prefix('/{slug}')->where(['slug' => '(?!admin$|login$|register$)[a-z0-9-]+'])->group(function () use ($registerTenantRoutes): void {
+    Route::get('/', [LandingController::class, 'show'])->name('landing');
+
+    Route::get('/register', [RegistrationController::class, 'create'])->name('registration.create');
+    Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:5,1')->name('registration.store');
+    Route::get('/register/sent', [RegistrationController::class, 'sent'])->name('registration.sent');
+    Route::get('/register/verify/{tenantId}', [RegistrationController::class, 'verify'])->whereNumber('tenantId')->name('registration.verify');
+    Route::post('/register/resend', [RegistrationController::class, 'resend'])->middleware('throttle:3,1')->name('registration.resend');
+
+    Route::middleware(['tenant.only', 'subscription.active'])->prefix('/{slug}')->where(['slug' => '(?!admin$|login$|register$)[a-z0-9-]+'])->group(function () use ($registerTenantRoutes): void {
         Route::middleware('auth')->get('/', [TenantDashboardController::class, 'index'])->name('tenant.dashboard.bySlugRoot');
 
         $registerTenantRoutes('.bySlug');
     });
-
-    Route::get('/', function () {
-        return view('welcome');
-    })->name('landing');
 });

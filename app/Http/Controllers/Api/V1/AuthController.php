@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ApiLoginRequest;
 use App\Models\User;
+use App\Services\SalonSubscriptionService;
 use App\Services\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,7 +13,10 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function __construct(private TenantContext $tenantContext) {}
+    public function __construct(
+        private TenantContext $tenantContext,
+        private SalonSubscriptionService $salonSubscriptions,
+    ) {}
 
     public function login(ApiLoginRequest $request): JsonResponse
     {
@@ -71,6 +75,7 @@ class AuthController extends Controller
                 'default_gst_rate' => (float) $tenant->default_gst_rate,
                 'check_staff_availability' => (bool) $tenant->check_staff_availability,
             ],
+            'subscription' => $this->salonSubscriptions->summary($tenant),
         ];
     }
 }

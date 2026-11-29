@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
 $mainDomain = config('tenancy.main_domain');
@@ -33,11 +34,21 @@ $registerApiRoutes = function (string $nameSuffix = ''): void {
     });
 };
 
-Route::domain('{subdomain}.'.$mainDomain)->middleware('tenant.only')->group(function () use ($registerApiRoutes): void {
+Route::domain($mainDomain)->prefix('api/v1')->group(function (): void {
+    Route::post('/register', [RegistrationController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('api.register');
+
+    Route::get('/plans', [RegistrationController::class, 'plans'])
+        ->middleware('throttle:60,1')
+        ->name('api.plans');
+});
+
+Route::domain('{subdomain}.'.$mainDomain)->middleware(['tenant.only', 'subscription.active'])->group(function () use ($registerApiRoutes): void {
     $registerApiRoutes();
 });
 
-Route::domain($mainDomain)->middleware('tenant.only')->prefix('/{slug}')
+Route::domain($mainDomain)->middleware(['tenant.only', 'subscription.active'])->prefix('/{slug}')
     ->where(['slug' => '(?!admin$|login$|register$|api$)[a-z0-9-]+'])
     ->group(function () use ($registerApiRoutes): void {
         $registerApiRoutes('.bySlug');

@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SuperAdmin\StoreTenantRequest;
 use App\Http\Requests\SuperAdmin\UpdateTenantRequest;
 use App\Models\Tenant;
+use App\Repositories\Contracts\PlanRepositoryInterface;
+use App\Repositories\Contracts\SubscriptionRepositoryInterface;
 use App\Repositories\Contracts\TenantRepositoryInterface;
+use App\Services\SubscriptionService;
 use App\Services\SuperAdmin\SuperAdminActivityLogger;
 use App\Services\SuperAdmin\TenantService;
 use App\Services\SuperAdminUrl;
@@ -17,27 +20,37 @@ use Illuminate\View\View;
 
 class TenantsController extends Controller
 {
+    private const SubscriptionFilters = ['expiring', 'trialing', 'active', 'past_due', 'locked', 'canceled', 'pending_verification'];
+
     public function __construct(
         private TenantRepositoryInterface $tenantRepository,
         private TenantService $tenantService,
         private TenantLimits $tenantLimits,
         private SuperAdminActivityLogger $activityLogger,
         private SuperAdminUrl $superAdminUrl,
+        private PlanRepositoryInterface $planRepository,
+        private SubscriptionRepositoryInterface $subscriptionRepository,
+        private SubscriptionService $subscriptionService,
     ) {}
 
     public function index(Request $request): View
     {
         $search = $request->query('search');
-        $tenants = $search
-            ? $this->tenantRepository->search($search)
-            : $this->tenantRepository->getAll();
+        $filter = $request->query('subscription');
+        $filter = in_array($filter, self::SubscriptionFilters, true) ? $filter : null;
+        $tenants = $this->tenantRepository->getFiltered($search ?: null, $filter);
 
-        return view('super-admin.tenants.index', ['tenants' => $tenants, 'search' => $search]);
+        return view('super-admin.tenants.index', [
+            'tenants' => $tenants,
+            'search' => $search,
+            'filter' => $filter,
+            'validUntil' => $tenants->mapWithKeys(fn (Tenant $tenant): array => [$tenant->id => $this->subscriptionService->validUntil($tenant)]),
+        ]);
     }
 
     public function create(): View
     {
-        return view('super-admin.tenants.create');
+        return view('super-admin.tenants.create', ['plans' => $this->planRepository->getActive()]);
     }
 
     public function store(StoreTenantRequest $request): RedirectResponse
@@ -55,12 +68,17 @@ class TenantsController extends Controller
             'tenant' => $tenant,
             'activeUserCount' => $this->tenantLimits->activeUserCount($tenant),
             'activeBranchCount' => $this->tenantLimits->activeBranchCount($tenant),
+            'plans' => $this->planRepository->getActive(),
+            'validUntil' => $this->subscriptionService->validUntil($tenant),
+            'daysLeft' => $this->subscriptionService->daysLeft($tenant),
+            'events' => $this->subscriptionRepository->eventsFor($tenant->id),
+            'payments' => $this->subscriptionRepository->paymentsFor($tenant->id),
         ]);
     }
 
     public function edit(Tenant $tenant): View
     {
-        return view('super-admin.tenants.edit', ['tenant' => $tenant]);
+        return view('super-admin.tenants.edit', ['tenant' => $tenant, 'plans' => $this->planRepository->getActive()]);
     }
 
     public function update(UpdateTenantRequest $request, Tenant $tenant): RedirectResponse

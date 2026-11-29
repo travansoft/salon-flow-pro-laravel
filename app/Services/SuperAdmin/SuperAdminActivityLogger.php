@@ -5,6 +5,7 @@ namespace App\Services\SuperAdmin;
 use App\Repositories\Contracts\SuperAdminActivityLogRepositoryInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class SuperAdminActivityLogger
 {
@@ -25,7 +26,7 @@ class SuperAdminActivityLogger
             'action' => $action,
             'subject_type' => $subject?->getMorphClass(),
             'subject_id' => $subject?->getKey(),
-            'description' => $description,
+            'description' => Str::limit($description, 250),
         ]);
     }
 }

@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureApiUserBelongsToTenant;
 use App\Http\Middleware\EnsureBranchRequest;
 use App\Http\Middleware\EnsureSuperAdminRequest;
 use App\Http\Middleware\EnsureTenantRequest;
+use App\Http\Middleware\EnsureTenantSubscriptionActive;
 use App\Http\Middleware\EnsureUserBelongsToTenant;
 use App\Http\Middleware\ResolveApiBranch;
 use App\Http\Middleware\ResolveBranch;
@@ -65,6 +66,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'super_admin.only' => EnsureSuperAdminRequest::class,
             'tenant.only' => EnsureTenantRequest::class,
+            'subscription.active' => EnsureTenantSubscriptionActive::class,
             'branch.only' => EnsureBranchRequest::class,
             'api.tenant' => EnsureApiUserBelongsToTenant::class,
             'api.branch' => ResolveApiBranch::class,

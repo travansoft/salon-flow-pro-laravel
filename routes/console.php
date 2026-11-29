@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('reminders:send-due')->everyFiveMinutes();
+Schedule::command('subscriptions:expire-trials')->dailyAt('02:00');

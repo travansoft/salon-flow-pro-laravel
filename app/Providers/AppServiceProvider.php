@@ -16,7 +16,9 @@ use App\Repositories\Contracts\IncentiveSettingRepositoryInterface;
 use App\Repositories\Contracts\IncentiveSlabRepositoryInterface;
 use App\Repositories\Contracts\InventoryCategoryRepositoryInterface;
 use App\Repositories\Contracts\MainDomainRepositoryInterface;
+use App\Repositories\Contracts\PlanRepositoryInterface;
 use App\Repositories\Contracts\PlatformAdminRepositoryInterface;
+use App\Repositories\Contracts\PlatformSettingRepositoryInterface;
 use App\Repositories\Contracts\ProductRepositoryInterface;
 use App\Repositories\Contracts\RoleRepositoryInterface;
 use App\Repositories\Contracts\ServiceCategoryRepositoryInterface;
@@ -29,6 +31,7 @@ use App\Repositories\Contracts\StaffProfileRepositoryInterface;
 use App\Repositories\Contracts\StaffTargetRepositoryInterface;
 use App\Repositories\Contracts\StockAdjustmentRepositoryInterface;
 use App\Repositories\Contracts\StockPurchaseRepositoryInterface;
+use App\Repositories\Contracts\SubscriptionRepositoryInterface;
 use App\Repositories\Contracts\SuperAdminActivityLogRepositoryInterface;
 use App\Repositories\Contracts\TenantRepositoryInterface;
 use App\Repositories\Contracts\TenantUserRepositoryInterface;
@@ -47,7 +50,9 @@ use App\Repositories\Eloquent\IncentiveSettingRepository;
 use App\Repositories\Eloquent\IncentiveSlabRepository;
 use App\Repositories\Eloquent\InventoryCategoryRepository;
 use App\Repositories\Eloquent\MainDomainRepository;
+use App\Repositories\Eloquent\PlanRepository;
 use App\Repositories\Eloquent\PlatformAdminRepository;
+use App\Repositories\Eloquent\PlatformSettingRepository;
 use App\Repositories\Eloquent\ProductRepository;
 use App\Repositories\Eloquent\RoleRepository;
 use App\Repositories\Eloquent\ServiceCategoryRepository;
@@ -60,6 +65,7 @@ use App\Repositories\Eloquent\StaffProfileRepository;
 use App\Repositories\Eloquent\StaffTargetRepository;
 use App\Repositories\Eloquent\StockAdjustmentRepository;
 use App\Repositories\Eloquent\StockPurchaseRepository;
+use App\Repositories\Eloquent\SubscriptionRepository;
 use App\Repositories\Eloquent\SuperAdminActivityLogRepository;
 use App\Repositories\Eloquent\TenantRepository;
 use App\Repositories\Eloquent\TenantUserRepository;
@@ -67,6 +73,7 @@ use App\Repositories\Eloquent\TimeSlotRepository;
 use App\Services\BranchContext;
 use App\Services\Contracts\ReminderChannelInterface;
 use App\Services\LogReminderChannel;
+use App\Services\SalonSubscriptionService;
 use App\Services\SuperAdminUrl;
 use App\Services\TenantContext;
 use App\Services\TenantUrl;
@@ -88,6 +95,9 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(BranchRepositoryInterface::class, BranchRepository::class);
         $this->app->bind(TenantRepositoryInterface::class, TenantRepository::class);
+        $this->app->bind(PlanRepositoryInterface::class, PlanRepository::class);
+        $this->app->bind(PlatformSettingRepositoryInterface::class, PlatformSettingRepository::class);
+        $this->app->bind(SubscriptionRepositoryInterface::class, SubscriptionRepository::class);
         $this->app->bind(MainDomainRepositoryInterface::class, MainDomainRepository::class);
         $this->app->bind(StaffProfileRepositoryInterface::class, StaffProfileRepository::class);
         $this->app->bind(DesignationRepositoryInterface::class, DesignationRepository::class);
@@ -130,8 +140,15 @@ class AppServiceProvider extends ServiceProvider
         }
 
         View::composer('layouts.admin', function ($view): void {
-            $view->with('tenant', $this->app->make(TenantContext::class)->get());
+            $tenant = $this->app->make(TenantContext::class)->get();
+
+            $view->with('tenant', $tenant);
             $view->with('currentBranch', $this->app->make(BranchContext::class)->get());
+            $view->with('subscriptionBanner', $tenant ? $this->app->make(SalonSubscriptionService::class)->banner($tenant) : null);
+        });
+
+        View::composer('layouts.super-admin', function ($view): void {
+            $view->with('pendingPaymentRequestCount', $this->app->make(SubscriptionRepositoryInterface::class)->pendingPaymentRequestCount());
         });
 
         View::composer('*', function ($view): void {

@@ -1,87 +1,143 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+@extends('layouts.public')
 
-        <title>Trava Salon</title>
-        <meta name="description" content="Trava Salon by Travansoft: billing, appointments, stock and staff for your salon.">
-        <link rel="icon" type="image/png" href="{{ asset('images/trava-salon-badge.png') }}">
+@section('title', 'Trava Salon')
 
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+@section('styles')
+    @include('public.partials.signup-styles')
 
-        <style>
-            :root {
-                --brand-magenta: #9F005D;
-                --brand-amber: #F9B122;
-                --brand-ink: #2B2B2B;
-                --brand-bg: #FBF7F9;
-                --brand-muted: #666666;
-            }
+    .hero {
+        text-align: center;
+        padding: 36px 0 28px;
+    }
 
-            * {
-                box-sizing: border-box;
-            }
+    .hero h1 {
+        font-size: clamp(1.9rem, 4vw, 2.8rem);
+        margin: 0 0 12px;
+        font-weight: 600;
+    }
 
-            body {
-                margin: 0;
-                min-height: 100vh;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: radial-gradient(circle at 20% 20%, #F6E7EF 0%, var(--brand-bg) 55%);
-                color: var(--brand-ink);
-                font-family: 'Outfit', system-ui, sans-serif;
-                -webkit-font-smoothing: antialiased;
-            }
+    .hero p {
+        margin: 0 auto;
+        max-width: 36rem;
+        color: var(--brand-muted);
+        font-size: 1.1rem;
+    }
 
-            .brand {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                text-align: center;
-                padding: 2rem;
-            }
+    .rule {
+        width: 56px;
+        height: 4px;
+        border-radius: 4px;
+        background: var(--brand-amber);
+        margin: 22px auto;
+    }
 
-            .brand-logo {
-                width: min(420px, 80vw);
-                height: auto;
-                margin-bottom: 32px;
-            }
+    .section-title {
+        text-align: center;
+        font-size: 1.7rem;
+        margin: 56px 0 8px;
+    }
 
-            .brand-caption {
-                margin: 0;
-                font-size: clamp(1.05rem, 2vw, 1.3rem);
-                color: var(--brand-muted);
-                max-width: 32rem;
-                line-height: 1.55;
-            }
+    .plans {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+        margin-top: 24px;
+    }
 
-            .brand-rule {
-                width: 56px;
-                height: 4px;
-                border-radius: 4px;
-                background: var(--brand-amber);
-                margin: 22px 0;
-            }
+    .plan h3 {
+        margin: 0;
+        font-size: 1.25rem;
+    }
 
-            .brand-footer {
-                margin-top: 36px;
-                font-size: .85rem;
-                color: var(--brand-magenta);
-                letter-spacing: .06em;
-                text-transform: uppercase;
-            }
-        </style>
-    </head>
-    <body>
-        <div class="brand">
-            <img class="brand-logo" src="{{ asset('images/trava-salon-logo.png') }}" alt="Trava Salon">
-            <div class="brand-rule"></div>
-            <p class="brand-caption">Run the floor, not the paperwork. Billing, bookings, stock and staff for your salon, in one place.</p>
-            <div class="brand-footer">by Travansoft</div>
+    .plan .price {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--brand-magenta);
+        margin: 10px 0 2px;
+    }
+
+    .plan .price small {
+        font-size: .9rem;
+        font-weight: 400;
+        color: var(--brand-muted);
+    }
+
+    .plan ul {
+        list-style: none;
+        padding: 0;
+        margin: 16px 0 0;
+    }
+
+    .plan li {
+        padding: 5px 0;
+        border-top: 1px solid var(--brand-line);
+        font-size: .95rem;
+    }
+
+    .signup-wrap {
+        max-width: 720px;
+        margin: 24px auto 0;
+    }
+
+    .gst-note {
+        text-align: center;
+        color: var(--brand-muted);
+        font-size: .85rem;
+        margin-top: 14px;
+    }
+@endsection
+
+@section('nav')
+    <a href="#pricing">Pricing</a>
+    <a href="#signup">Start free trial</a>
+@endsection
+
+@section('content')
+    <section class="hero">
+        <h1>Run the floor, not the paperwork.</h1>
+        <div class="rule"></div>
+        <p>Billing, bookings, stock and staff for your salon, in one place. Works from your phone.</p>
+    </section>
+
+    <section id="pricing">
+        <h2 class="section-title">Simple pricing</h2>
+        <p style="text-align:center;color:var(--brand-muted);margin:0">Every plan starts with a {{ $trial_days }}-day free trial.</p>
+
+        <div class="plans">
+            @foreach ($plans as $plan)
+                <div class="card plan">
+                    <h3>{{ $plan['name'] }}</h3>
+                    <div class="price">&#8377;{{ number_format($plan['price_monthly']) }}<small> / month</small></div>
+                    @if ($plan['price_yearly'])
+                        <div style="font-size:.9rem;color:var(--brand-muted)">or &#8377;{{ number_format($plan['price_yearly']) }} / year</div>
+                    @endif
+                    <ul>
+                        @if ($plan['max_users'])
+                            <li>Up to {{ $plan['max_users'] }} users</li>
+                        @endif
+                        @if ($plan['max_branches'])
+                            <li>{{ $plan['max_branches'] }} {{ $plan['max_branches'] === 1 ? 'branch' : 'branches' }}</li>
+                        @endif
+                        @if ($plan['extra_branch_price'])
+                            <li>Extra branch &#8377;{{ number_format($plan['extra_branch_price']) }} / month</li>
+                        @endif
+                        @foreach ($plan['feature_labels'] as $label)
+                            <li>{{ $label }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
         </div>
-    </body>
-</html>
+
+        <div class="gst-note">Prices exclude 18% GST.</div>
+    </section>
+
+    <section id="signup">
+        <h2 class="section-title">Start your {{ $trial_days }}-day free trial</h2>
+        <p style="text-align:center;color:var(--brand-muted);margin:0">No payment needed to start.</p>
+
+        <div class="card signup-wrap">
+            @include('public.partials.signup-form', ['trialDays' => $trial_days])
+        </div>
+    </section>
+@endsection

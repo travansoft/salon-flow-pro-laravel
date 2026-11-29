@@ -43,6 +43,21 @@
                         <span class="sfp-nav-bar"></span>Tenants
                     </a>
 
+                    <a href="{{ $superAdminUrl->route('superAdmin.plans.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.plans.*') ? 'active' : '' }}">
+                        <span class="sfp-nav-bar"></span>Plans &amp; pricing
+                    </a>
+
+                    <a href="{{ $superAdminUrl->route('superAdmin.paymentRequests.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.paymentRequests.*') ? 'active' : '' }}">
+                        <span class="sfp-nav-bar"></span>Payment requests
+                        @if($pendingPaymentRequestCount > 0)
+                            <span class="sfp-pill sfp-pill-amber">{{ $pendingPaymentRequestCount }}</span>
+                        @endif
+                    </a>
+
+                    <a href="{{ $superAdminUrl->route('superAdmin.subscriptionSettings.edit') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.subscriptionSettings.*') ? 'active' : '' }}">
+                        <span class="sfp-nav-bar"></span>Payment settings
+                    </a>
+
                     <a href="{{ $superAdminUrl->route('superAdmin.roles.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.roles.*') ? 'active' : '' }}">
                         <span class="sfp-nav-bar"></span>Roles
                     </a>
@@ -68,6 +83,12 @@
                     @if (session('status'))
                         <div class="sfp-alert-success">{{ session('status') }}</div>
                     @endif
+
+                    @foreach (['subscription', 'plan', 'payment_request'] as $errorKey)
+                        @error($errorKey)
+                            <div class="sfp-alert-error">{{ $message }}</div>
+                        @enderror
+                    @endforeach
 
                     @yield('content')
                 </main>

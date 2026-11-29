@@ -2,8 +2,10 @@
 
 namespace App\Repositories\Eloquent;
 
+use App\Enums\SubscriptionStatus;
 use App\Models\Tenant;
 use App\Repositories\Contracts\TenantRepositoryInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class TenantRepository implements TenantRepositoryInterface
@@ -30,6 +32,23 @@ class TenantRepository implements TenantRepositoryInterface
         return $this->model->active()->where('slug', $slug)->first();
     }
 
+    public function identifierTaken(string $identifier): bool
+    {
+        return $this->model
+            ->where('slug', $identifier)
+            ->orWhere('subdomain', $identifier)
+            ->exists();
+    }
+
+    public function findPendingByOwnerEmail(string $email): ?Tenant
+    {
+        return $this->model
+            ->where('subscription_status', SubscriptionStatus::PendingVerification)
+            ->where('owner_email', $email)
+            ->latest('id')
+            ->first();
+    }
+
     /** @return Collection<int, Tenant> */
     public function getAllActive(): Collection
     {
@@ -46,6 +65,24 @@ class TenantRepository implements TenantRepositoryInterface
     public function search(string $term): Collection
     {
         return $this->model->search($term)->orderBy('name')->get();
+    }
+
+    /** @return Collection<int, Tenant> */
+    public function getFiltered(?string $search, ?string $subscriptionFilter): Collection
+    {
+        $now = now();
+        $soon = $now->copy()->addDays(7);
+
+        return $this->model
+            ->with('plan')
+            ->when($search, fn (Builder $query) => $query->search($search))
+            ->when($subscriptionFilter === 'expiring', fn (Builder $query) => $query->where(function (Builder $query) use ($now, $soon): void {
+                $query->where(fn (Builder $q) => $q->where('subscription_status', 'trialing')->whereBetween('trial_ends_at', [$now, $soon]))
+                    ->orWhere(fn (Builder $q) => $q->whereIn('subscription_status', ['active', 'past_due'])->whereBetween('subscription_ends_at', [$now, $soon]));
+            }))
+            ->when($subscriptionFilter !== null && $subscriptionFilter !== 'expiring', fn (Builder $query) => $query->where('subscription_status', $subscriptionFilter))
+            ->orderBy('name')
+            ->get();
     }
 
     /** @param array<string, mixed> $data */

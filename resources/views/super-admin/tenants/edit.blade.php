@@ -55,6 +55,19 @@
                 <label class="form-check-label sfp-label" style="display: inline; text-transform: none; letter-spacing: normal;">Active</label>
             </div>
 
+            <div class="sfp-field">
+                <label class="sfp-label">Subscription plan</label>
+                <select name="plan_id" class="sfp-select">
+                    <option value="">None</option>
+                    @foreach ($plans as $plan)
+                        <option value="{{ $plan->id }}" @selected((int) old('plan_id', $tenant->plan_id) === $plan->id)>{{ $plan->name }}</option>
+                    @endforeach
+                </select>
+                @error('plan_id')
+                    <span class="sfp-invalid-feedback">{{ $message }}</span>
+                @enderror
+            </div>
+
             <div class="sfp-card-title" style="margin-top: 24px;">Plan limits</div>
             <p style="color: #66736F; font-size: 13px; margin-top: -8px;">Leave blank to use the platform defaults ({{ config('tenancy.limits.max_users') }} users, {{ config('tenancy.limits.max_branches') }} {{ \Illuminate\Support\Str::plural('branch', config('tenancy.limits.max_branches')) }}).</p>
 

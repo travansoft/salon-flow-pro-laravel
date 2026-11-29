@@ -24,4 +24,6 @@
         <p><strong>Active users:</strong> {{ $activeUserCount }} of {{ $tenant->userLimit() }}</p>
         <p><strong>Active branches:</strong> {{ $activeBranchCount }} of {{ $tenant->branchLimit() }}</p>
     </div>
+
+    @include('super-admin.tenants._subscription')
 @endsection
