@@ -79,7 +79,7 @@
             <a href="https://travansoft.com/" target="_blank" rel="noopener" aria-label="TravanSoft">
                 <img src="{{ asset('images/travansoft-logo-white.png') }}" alt="TravanSoft">
             </a>
-            <p>Trava Salon is a product of TravanSoft, a software company based in Thiruvananthapuram, Kerala, building digital solutions since 2017.</p>
+            <p>Trava Salon is a product of TravanSoft, a Thiruvananthapuram-based software company delivering reliable digital solutions to businesses and institutions across India since 2017.</p>
         </div>
         <div>
             <h4>Trava Salon</h4>
@@ -95,7 +95,7 @@
             <ul>
                 <li><a href="https://travansoft.com/" target="_blank" rel="noopener">www.travansoft.com</a></li>
                 <li><a href="mailto:support@travansoft.com">support@travansoft.com</a></li>
-                <li><a href="tel:+919037037008">+91 90370 37008</a></li>
+                <li><a href="tel:+919495356380">+91 94953 56380</a></li>
             </ul>
         </div>
     </div>

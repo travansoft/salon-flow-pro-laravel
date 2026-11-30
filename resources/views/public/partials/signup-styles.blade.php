@@ -72,36 +72,23 @@
 }
 
 .signup-form .plan-summary {
-    margin-bottom: 16px;
+    margin-bottom: 18px;
     padding: 14px 16px;
     border-radius: 12px;
     background: #FBF7F9;
-    border: 1px dashed var(--brand-magenta);
-}
-
-.signup-form .mode-options {
+    border: 1px solid var(--brand-line);
     display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-    margin-bottom: 8px;
-}
-
-.signup-form .mode-options label {
-    display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    margin: 0;
-    cursor: pointer;
+    gap: 12px;
 }
 
-.signup-form .mode-options input {
-    width: auto;
-}
-
-.signup-form .pay-note {
-    margin: 0 0 16px;
+.signup-form .plan-change {
+    color: var(--brand-magenta);
     font-size: .9rem;
-    color: #9B1C1C;
+    white-space: nowrap;
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
 }
 
 .signup-form .field-help {

@@ -60,9 +60,10 @@ class SignupPlanSelectionTest extends TestCase
     {
         $response = $this->get($this->mainUrl('/?plan=pro&mode=pay'));
 
-        $this->assertMatchesRegularExpression('/value="pro"[^>]*selected/', $response->getContent());
-        $this->assertMatchesRegularExpression('/value="1"\s+checked/', $response->getContent());
-        $response->assertSee('No trial: you will pay for the first month after verifying your email.');
+        $response->assertSee('name="plan_slug" value="pro"', false)
+            ->assertSee('name="pay_now" value="1"', false)
+            ->assertSee('Your plan starts as soon as your payment is confirmed.')
+            ->assertDontSee('No trial');
     }
 
     public function test_landing_ignores_an_unknown_plan_in_query(): void
@@ -70,7 +71,7 @@ class SignupPlanSelectionTest extends TestCase
         $response = $this->get($this->mainUrl('/?plan=nonsense&mode=trial'));
 
         $response->assertOk();
-        $this->assertMatchesRegularExpression('/value="growth"[^>]*selected/', $response->getContent());
+        $response->assertSee('name="plan_slug" value="growth"', false);
     }
 
     public function test_web_register_stores_chosen_plan_and_pay_mode(): void

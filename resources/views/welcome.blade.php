@@ -79,6 +79,19 @@
         font-size: .95rem;
     }
 
+    .plan-actions {
+        margin-top: auto;
+        padding-top: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .plan-actions .btn {
+        margin: 0;
+        text-align: center;
+    }
+
     .signup-wrap {
         max-width: 720px;
         margin: 24px auto 0;
