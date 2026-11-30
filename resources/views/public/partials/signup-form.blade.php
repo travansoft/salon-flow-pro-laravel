@@ -14,11 +14,14 @@
     <input type="hidden" name="plan_slug" value="{{ $chosen['slug'] ?? '' }}">
     <input type="hidden" name="pay_now" value="{{ $payNow ? '1' : '0' }}">
 
+    @php($yearly = old('billing_period', $billing_period) === 'yearly' && ($chosen['price_yearly'] ?? null) !== null)
+    <input type="hidden" name="billing_period" value="{{ $yearly ? 'yearly' : 'monthly' }}">
+
     @if($chosen)
         <div class="plan-summary">
             <div>
                 <div style="font-size:.85rem;color:var(--brand-muted)">Your plan</div>
-                <div style="font-weight:600">{{ $chosen['name'] }} &middot; &#8377;{{ number_format($chosen['price_monthly']) }} / month <span style="font-weight:400;color:var(--brand-muted)">+ 18% GST</span></div>
+                <div style="font-weight:600">{{ $chosen['name'] }} &middot; @if($yearly)&#8377;{{ number_format($chosen['price_yearly']) }} / year (billed yearly)@else&#8377;{{ number_format($chosen['price_monthly']) }} / month @endif <span style="font-weight:400;color:var(--brand-muted)">+ 18% GST</span></div>
                 <div style="font-size:.92rem;color:var(--brand-muted);margin-top:2px">
                     @if($payNow)
                         Your plan starts as soon as your payment is confirmed.
@@ -27,7 +30,7 @@
                     @endif
                 </div>
             </div>
-            <a class="plan-change" href="{{ route('landing') }}#pricing">Change plan</a>
+            <a class="plan-change" href="{{ route('pricing') }}">Change plan</a>
         </div>
     @endif
     @error('plan_slug')

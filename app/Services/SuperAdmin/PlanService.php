@@ -7,6 +7,7 @@ use App\Models\Plan;
 use App\Repositories\Contracts\PlanRepositoryInterface;
 use App\Services\PlatformSettingsService;
 use DomainException;
+use Illuminate\Support\Facades\DB;
 
 class PlanService
 {
@@ -27,7 +28,13 @@ class PlanService
     /** @param array<string, mixed> $data */
     public function create(array $data): Plan
     {
-        $plan = $this->plans->create($this->normalize($data));
+        $plan = DB::transaction(function () use ($data): Plan {
+            $plan = $this->plans->create($this->normalize($data));
+
+            $this->enforceSingleFeatured($plan);
+
+            return $plan;
+        });
 
         $this->activityLogger->log('plan.created', "Created plan \"{$plan->name}\"", $plan);
 
@@ -39,9 +46,23 @@ class PlanService
     {
         $before = $plan->only(self::TrackedFields);
 
-        $updated = $this->plans->update($plan, $this->normalize($data));
+        $wasFeatured = $plan->is_featured;
+
+        $updated = DB::transaction(function () use ($plan, $data): Plan {
+            $updated = $this->plans->update($plan, $this->normalize($data));
+
+            $this->enforceSingleFeatured($updated);
+
+            return $updated;
+        });
 
         $changes = $this->describeChanges($before, $updated->only(self::TrackedFields));
+
+        if ($wasFeatured !== $updated->is_featured) {
+            $featuredChange = $updated->is_featured ? 'marked as most popular' : 'no longer most popular';
+            $changes = $changes === '' ? $featuredChange : "{$changes}, {$featuredChange}";
+        }
+
         $suffix = $changes === '' ? '' : ": {$changes}";
 
         $this->activityLogger->log('plan.updated', "Updated plan \"{$updated->name}\"{$suffix}", $updated);
@@ -73,6 +94,13 @@ class PlanService
         $this->plans->delete($plan);
 
         $this->activityLogger->log('plan.deleted', "Deleted plan \"{$name}\"");
+    }
+
+    private function enforceSingleFeatured(Plan $plan): void
+    {
+        if ($plan->is_featured) {
+            $this->plans->clearFeaturedExcept($plan);
+        }
     }
 
     /**

@@ -89,6 +89,12 @@
     <label class="form-check-label sfp-label" style="display: inline; text-transform: none; letter-spacing: normal;">Active (available to new subscriptions)</label>
 </div>
 
+<div class="sfp-field form-check">
+    <input type="hidden" name="is_featured" value="0">
+    <input type="checkbox" name="is_featured" value="1" class="form-check-input" @checked(old('is_featured', $plan?->is_featured ?? false))>
+    <label class="form-check-label sfp-label" style="display: inline; text-transform: none; letter-spacing: normal;">Mark as most popular (shown on the pricing page; only one plan can be featured)</label>
+</div>
+
 <div class="sfp-form-actions">
     <button type="submit" class="sfp-btn-primary">Save</button>
 </div>

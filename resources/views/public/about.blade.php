@@ -133,12 +133,6 @@
     }
 @endsection
 
-@section('nav')
-    <a href="{{ route('landing') }}#pricing">Pricing</a>
-    <a href="{{ route('about') }}">About</a>
-    <a href="{{ route('landing') }}#signup">Start free trial</a>
-@endsection
-
 @section('content')
     <div class="about-hero">
         <div class="about-eyebrow">About Trava Salon</div>

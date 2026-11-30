@@ -61,7 +61,7 @@ class SubscriptionPlanSelectTest extends TestCase
         $response->assertOk()
             ->assertSee('Amount due for Starter')
             ->assertSee('name="plan_id" value="'.$starter->id.'"', false)
-            ->assertSee('value="'.(float) $starter->price_monthly.'"', false);
+            ->assertSee('value="'.number_format((float) $starter->price_monthly, 2, '.', '').'"', false);
     }
 
     public function test_custom_price_is_used_for_the_selected_plan(): void

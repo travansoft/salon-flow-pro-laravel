@@ -30,6 +30,7 @@ class RegisterSalonRequest extends FormRequest
             'salon_id' => ['nullable', 'string', 'regex:/^[a-z0-9]{3,30}$/', 'unique:tenants,slug', 'unique:tenants,subdomain', new NotReservedSubdomain],
             'plan_slug' => ['nullable', 'string', Rule::exists('plans', 'slug')->where('is_active', true)],
             'pay_now' => ['nullable', 'boolean'],
+            'billing_period' => ['nullable', 'string', 'in:monthly,yearly'],
             'website' => ['nullable', 'string'],
         ];
     }
@@ -60,13 +61,18 @@ class RegisterSalonRequest extends FormRequest
         }
     }
 
+    public function billingPeriod(): string
+    {
+        return $this->input('billing_period') === 'yearly' ? 'yearly' : 'monthly';
+    }
+
     public function isBot(): bool
     {
         return filled($this->input('website'));
     }
 
     /**
-     * @return array{salon_name: string, owner_name: string, email: string, phone: string, username: string, password: string, plan_slug: ?string, pay_now: bool, salon_id: ?string}
+     * @return array{salon_name: string, owner_name: string, email: string, phone: string, username: string, password: string, plan_slug: ?string, pay_now: bool, salon_id: ?string, billing_period: string}
      */
     public function salonData(): array
     {
@@ -82,6 +88,7 @@ class RegisterSalonRequest extends FormRequest
             'plan_slug' => filled($data['plan_slug'] ?? null) ? $data['plan_slug'] : null,
             'pay_now' => $this->boolean('pay_now'),
             'salon_id' => filled($data['salon_id'] ?? null) ? $data['salon_id'] : null,
+            'billing_period' => $this->billingPeriod(),
         ];
     }
 }

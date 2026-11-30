@@ -5,14 +5,11 @@ namespace App\Services;
 use App\Enums\SubscriptionStatus;
 use App\Models\PaymentRequest;
 use App\Models\Plan;
-use App\Models\SubscriptionPayment;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Repositories\Contracts\PlanRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionRepositoryInterface;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 class SalonSubscriptionService
@@ -28,6 +25,7 @@ class SalonSubscriptionService
         private SubscriptionRepositoryInterface $subscriptionRepository,
         private PlatformSettingsService $settings,
         private PlanRepositoryInterface $plans,
+        private PlanPricing $pricing,
     ) {}
 
     /**
@@ -84,36 +82,48 @@ class SalonSubscriptionService
         return $price === null ? null : (float) $price;
     }
 
+    public function effectivePlan(Tenant $tenant, ?Plan $plan = null): ?Plan
+    {
+        $plan ??= $tenant->plan;
+
+        if ($plan === null && $tenant->custom_price !== null) {
+            return new Plan(['price_monthly' => $tenant->custom_price]);
+        }
+
+        return $plan;
+    }
+
+    public function minimumAmount(Tenant $tenant, ?int $planId, int $months): ?float
+    {
+        $plan = $this->effectivePlan($tenant, $planId === null ? null : $this->plans->findById($planId));
+
+        return $plan === null ? null : $this->pricing->amountForMonths($plan, $months, $tenant)['amount'];
+    }
+
     /**
-     * @return array{
-     *     summary: array<string, mixed>,
-     *     tenant: Tenant,
-     *     valid_until: ?Carbon,
-     *     monthly_price: ?float,
-     *     renewal_options: array<int, array{months: int, amount: float}>,
-     *     plans: Collection<int, Plan>,
-     *     selected_plan: ?Plan,
-     *     plan_prices: array<int, float>,
-     *     gst_percent: int,
-     *     instructions: array<string, mixed>,
-     *     qr_url: ?string,
-     *     payments: Collection<int, SubscriptionPayment>,
-     *     requests: Collection<int, PaymentRequest>,
-     * }
+     * @return array<string, mixed>
      */
-    public function pageData(Tenant $tenant, ?string $selectedSlug = null): array
+    public function pageData(Tenant $tenant, ?string $selectedSlug = null, ?string $requestedPeriod = null): array
     {
         $plans = $this->plans->getActive();
         $selected = $selectedSlug === null ? null : $plans->firstWhere('slug', $selectedSlug);
+        $effective = $this->effectivePlan($tenant, $selected);
         $monthly = $this->monthlyPrice($tenant, $selected);
+        $period = $this->pricing->normalizePeriod($requestedPeriod ?? $tenant->billing_period, $effective);
+        $defaultMonths = $period === PlanPricing::Yearly ? PlanPricing::YearMonths : 1;
 
         $options = [];
 
-        if ($monthly !== null) {
+        if ($effective !== null) {
             foreach ([1, 3, 6, 12] as $months) {
-                $options[] = ['months' => $months, 'amount' => round($monthly * $months, 2)];
+                $options[] = $this->pricing->amountForMonths($effective, $months, $tenant);
             }
         }
+
+        $planPricing = $plans->mapWithKeys(fn (Plan $plan): array => [$plan->id => [
+            'monthly' => $this->pricing->amountFor($plan, PlanPricing::Monthly, $tenant),
+            'yearly' => $this->pricing->supportsYearly($plan) ? $this->pricing->amountFor($plan, PlanPricing::Yearly, $tenant) : null,
+        ]])->all();
 
         return [
             'summary' => $this->summary($tenant),
@@ -124,6 +134,13 @@ class SalonSubscriptionService
             'plans' => $plans,
             'selected_plan' => $selected,
             'plan_prices' => $plans->mapWithKeys(fn (Plan $plan): array => [$plan->id => $this->monthlyPrice($tenant, $plan)])->all(),
+            'plan_pricing' => $planPricing,
+            'billing_period' => $period,
+            'yearly_available' => collect($planPricing)->contains(fn (array $pricing): bool => $pricing['yearly'] !== null),
+            'default_months' => $defaultMonths,
+            'default_amount' => collect($options)->firstWhere('months', $defaultMonths)['amount'] ?? null,
+            'period_amounts' => collect($options)->mapWithKeys(fn (array $option): array => [$option['months'] => $option['amount']])->all(),
+            'quote' => $effective === null ? null : $this->pricing->amountFor($effective, $period, $tenant),
             'gst_percent' => self::GstRatePercent,
             'instructions' => $this->settings->paymentInstructions(),
             'qr_url' => $this->qrUrl(),

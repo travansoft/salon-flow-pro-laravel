@@ -23,32 +23,32 @@ class RegisterSalonWebTest extends TestCase
         Mail::fake();
     }
 
-    public function test_landing_page_shows_trial_text_form_and_active_plans(): void
+    public function test_pricing_page_shows_active_plans_and_register_page_shows_form(): void
     {
-        $response = $this->get($this->mainUrl('/'));
-
-        $response->assertOk()
-            ->assertSee('Start your 14-day free trial')
+        $this->get($this->mainUrl('/pricing'))->assertOk()
             ->assertSee('Starter')
             ->assertSee('Growth')
-            ->assertSee('499')
+            ->assertSee('499');
+
+        $this->get($this->mainUrl('/register'))->assertOk()
+            ->assertSee('Start your 14-day free trial')
             ->assertSee('name="website"', false);
     }
 
-    public function test_landing_page_hides_inactive_plans(): void
+    public function test_pricing_page_hides_inactive_plans(): void
     {
         Plan::query()->where('slug', 'pro')->update(['is_active' => false]);
 
-        $response = $this->get($this->mainUrl('/'));
+        $response = $this->get($this->mainUrl('/pricing'));
 
         $response->assertOk()->assertDontSee('Pro</h3>', false);
     }
 
-    public function test_landing_page_uses_configured_trial_days(): void
+    public function test_register_page_uses_configured_trial_days(): void
     {
         PlatformSetting::query()->where('key', 'trial_days')->update(['value' => '30']);
 
-        $response = $this->get($this->mainUrl('/'));
+        $response = $this->get($this->mainUrl('/register'));
 
         $response->assertSee('Start your 30-day free trial');
     }

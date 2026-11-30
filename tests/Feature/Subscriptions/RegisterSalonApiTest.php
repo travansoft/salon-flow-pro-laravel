@@ -82,7 +82,7 @@ class RegisterSalonApiTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('trial_days', 14)
             ->assertJsonCount(2, 'plans')
-            ->assertJsonStructure(['plans' => [['slug', 'name', 'price_monthly', 'price_yearly', 'extra_branch_price', 'max_users', 'max_branches', 'features']]])
+            ->assertJsonStructure(['plans' => [['slug', 'name', 'price_monthly', 'price_yearly', 'extra_branch_price', 'max_users', 'max_branches', 'features', 'is_featured']]])
             ->assertJsonPath('plans.0.slug', 'starter')
             ->assertJsonPath('plans.0.price_monthly', 499);
     }

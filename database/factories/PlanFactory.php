@@ -26,6 +26,7 @@ class PlanFactory extends Factory
             'max_branches' => 1,
             'features' => ['billing', 'appointments'],
             'is_active' => true,
+            'is_featured' => false,
             'sort_order' => 0,
         ];
     }

@@ -31,7 +31,7 @@
                 <div>{{ $paymentRequest->tenant->name }}</div>
                 <div>&#8377;{{ $paymentRequest->amount }}</div>
                 <div>{{ strtoupper($paymentRequest->mode) }}</div>
-                <div>{{ $paymentRequest->months }}</div>
+                <div>{{ $paymentRequest->months }}{{ $paymentRequest->months === 12 ? ' (yearly)' : '' }}</div>
                 <div>{{ $paymentRequest->created_at->format('d M Y, H:i') }}</div>
                 <div>
                     <a href="{{ $superAdminUrl->route('superAdmin.paymentRequests.show', $paymentRequest) }}" class="sfp-btn-outline">Review</a>

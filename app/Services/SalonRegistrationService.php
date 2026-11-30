@@ -21,9 +21,10 @@ class SalonRegistrationService
         private PlatformSettingsService $settings,
         private SalonSubscriptionService $salonSubscriptions,
         private PlanRepositoryInterface $plans,
+        private PlanPricing $pricing,
     ) {}
 
-    /** @param array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string} $data */
+    /** @param array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string, billing_period?: ?string} $data */
     public function register(array $data): Tenant
     {
         $tenant = $this->provisioning->provision($data)['tenant'];
@@ -69,12 +70,14 @@ class SalonRegistrationService
     }
 
     /**
-     * @param  array{plan_slug?: ?string, pay_now?: bool}  $data
-     * @return array{pay_now: bool, plan: ?array{slug: string, name: string, price_monthly: float}, renew_url: string}
+     * @param  array{plan_slug?: ?string, pay_now?: bool, billing_period?: ?string}  $data
+     * @return array{pay_now: bool, plan: ?array{slug: string, name: string, price_monthly: float}, renew_url: string, billing_period: string, amount_due: ?float, period_months: int}
      */
     public function describeChoice(string $slug, array $data): array
     {
         $plan = $this->plans->findBySlug($data['plan_slug'] ?? $this->settings->trialPlanSlug());
+        $period = $this->pricing->normalizePeriod($data['billing_period'] ?? null, $plan);
+        $quote = $plan === null ? null : $this->pricing->amountFor($plan, $period);
 
         return [
             'pay_now' => $data['pay_now'] ?? false,
@@ -84,6 +87,9 @@ class SalonRegistrationService
                 'price_monthly' => (float) $plan->price_monthly,
             ],
             'renew_url' => route('subscription.show.bySlug', ['slug' => $slug]),
+            'billing_period' => $period,
+            'amount_due' => $quote['amount'] ?? null,
+            'period_months' => $quote['months'] ?? 1,
         ];
     }
 

@@ -50,6 +50,10 @@ class PlanSeeder extends Seeder
             Plan::firstOrCreate(['slug' => $plan['slug']], $plan);
         }
 
+        if (! Plan::query()->where('is_featured', true)->exists()) {
+            Plan::query()->where('slug', 'growth')->update(['is_featured' => true]);
+        }
+
         PlatformSetting::firstOrCreate(['key' => 'trial_days'], ['value' => '14']);
         PlatformSetting::firstOrCreate(['key' => 'trial_plan_slug'], ['value' => 'growth']);
     }

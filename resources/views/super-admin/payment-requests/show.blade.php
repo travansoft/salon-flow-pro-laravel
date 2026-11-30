@@ -21,7 +21,7 @@
         </p>
         <p><strong>Plan:</strong> {{ $paymentRequest->plan?->name ?? '—' }}</p>
         <p><strong>Amount:</strong> &#8377;{{ $paymentRequest->amount }}</p>
-        <p><strong>Months:</strong> {{ $paymentRequest->months }}</p>
+        <p><strong>Period:</strong> {{ $paymentRequest->months }} {{ $paymentRequest->months === 1 ? 'month' : 'months' }}{{ $paymentRequest->months === 12 ? ' / yearly' : '' }}</p>
         <p><strong>Mode:</strong> {{ strtoupper($paymentRequest->mode) }}</p>
         <p><strong>UTR / reference:</strong> {{ $paymentRequest->utr }}</p>
         <p><strong>Paid on:</strong> {{ $paymentRequest->paid_on->format('d M Y') }}</p>

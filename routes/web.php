@@ -19,6 +19,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LowStockReportController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ProductsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
@@ -564,6 +565,7 @@ Route::domain($mainDomain)->group(function () use ($registerTenantRoutes, $regis
     });
 
     Route::get('/', [LandingController::class, 'show'])->name('landing');
+    Route::get('/pricing', [PricingController::class, 'show'])->name('pricing');
     Route::view('/about', 'public.about')->name('about');
 
     Route::get('/register', [RegistrationController::class, 'create'])->name('registration.create');

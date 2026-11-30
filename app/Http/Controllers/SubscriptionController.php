@@ -24,7 +24,7 @@ class SubscriptionController extends Controller
     {
         abort_unless(auth()->user()->can('subscription.view'), 403);
 
-        return view('admin.subscription.show', $this->subscriptions->pageData($this->tenantContext->get(), $request->string('plan')->value() ?: null));
+        return view('admin.subscription.show', $this->subscriptions->pageData($this->tenantContext->get(), $request->string('plan')->value() ?: null, $request->string('period')->value() ?: null));
     }
 
     public function storePaymentRequest(StorePaymentRequestRequest $request): RedirectResponse

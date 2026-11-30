@@ -29,6 +29,7 @@ class StorePlanRequest extends FormRequest
             'features.*' => ['string', Rule::in(PlanFeature::values())],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:1000'],
             'is_active' => ['sometimes', 'boolean'],
+            'is_featured' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -40,6 +41,7 @@ class StorePlanRequest extends FormRequest
         $data['features'] = $data['features'] ?? [];
         $data['sort_order'] = $data['sort_order'] ?? 0;
         $data['is_active'] = $this->boolean('is_active');
+        $data['is_featured'] = $this->boolean('is_featured');
 
         return $data;
     }

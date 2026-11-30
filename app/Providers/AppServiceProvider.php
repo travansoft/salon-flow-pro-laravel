@@ -74,6 +74,7 @@ use App\Services\BranchContext;
 use App\Services\Contracts\ReminderChannelInterface;
 use App\Services\LogReminderChannel;
 use App\Services\MailSettingsService;
+use App\Services\PlatformSettingsService;
 use App\Services\SalonSubscriptionService;
 use App\Services\SuperAdminUrl;
 use App\Services\TenantContext;
@@ -153,6 +154,10 @@ class AppServiceProvider extends ServiceProvider
             $view->with('tenant', $tenant);
             $view->with('currentBranch', $this->app->make(BranchContext::class)->get());
             $view->with('subscriptionBanner', $tenant ? $this->app->make(SalonSubscriptionService::class)->banner($tenant) : null);
+        });
+
+        View::composer('layouts.public', function ($view): void {
+            $view->with('navTrialDays', $this->app->make(PlatformSettingsService::class)->trialDays());
         });
 
         View::composer('layouts.super-admin', function ($view): void {

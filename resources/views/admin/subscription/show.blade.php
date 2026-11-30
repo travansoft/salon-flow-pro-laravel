@@ -59,25 +59,49 @@
     <div class="sfp-card" style="margin-top:20px" id="choose-plan">
         <h2 class="sfp-card-title">Choose plan</h2>
 
+        @if($yearly_available)
+            <div class="btn-group mb-3" role="group" aria-label="Billing period">
+                <a href="{{ $tenantUrl->route('subscription.show') }}?period=monthly{{ $selected_plan ? '&plan='.$selected_plan->slug : '' }}#choose-plan" class="btn btn-sm {{ $billing_period === 'monthly' ? 'btn-primary' : 'btn-outline-primary' }}">Monthly</a>
+                <a href="{{ $tenantUrl->route('subscription.show') }}?period=yearly{{ $selected_plan ? '&plan='.$selected_plan->slug : '' }}#choose-plan" class="btn btn-sm {{ $billing_period === 'yearly' ? 'btn-primary' : 'btn-outline-primary' }}">Yearly</a>
+            </div>
+            @if($billing_period === 'yearly' && ($quote['saving'] ?? 0) > 0)
+                <span class="badge bg-success ms-2">Save &#8377;{{ number_format($quote['saving']) }}</span>
+            @endif
+        @endif
+
         <div class="row g-3">
             @foreach($plans as $plan)
+                @php($pricing = $plan_pricing[$plan->id][$billing_period] ?? $plan_pricing[$plan->id]['monthly'])
                 <div class="col-md-4">
                     <div class="border rounded p-3 h-100 {{ $selected_plan?->id === $plan->id ? 'border-primary' : '' }}">
-                        <div class="fw-semibold">{{ $plan->name }}</div>
-                        <div class="fs-5">&#8377;{{ number_format($plan_prices[$plan->id] ?? $plan->price_monthly) }} <small class="text-muted">/ month + {{ $gst_percent }}% GST</small></div>
+                        <div class="fw-semibold">
+                            {{ $plan->name }}
+                            @if($plan->is_featured)
+                                <span class="badge bg-warning text-dark">Most popular</span>
+                            @endif
+                        </div>
+                        @if($pricing['period'] === 'yearly')
+                            <div class="fs-5">&#8377;{{ number_format($pricing['amount']) }} <small class="text-muted">/ year + {{ $gst_percent }}% GST</small></div>
+                            <div class="text-muted small">&#8377;{{ number_format($pricing['monthly_equivalent']) }} / month</div>
+                            @if($pricing['saving'] > 0)
+                                <div class="small text-success">Save &#8377;{{ number_format($pricing['saving']) }}</div>
+                            @endif
+                        @else
+                            <div class="fs-5">&#8377;{{ number_format($pricing['amount']) }} <small class="text-muted">/ month + {{ $gst_percent }}% GST</small></div>
+                        @endif
                         @can('subscription.manage')
-                            <a href="{{ $tenantUrl->route('subscription.show') }}?plan={{ $plan->slug }}#pay" class="btn btn-sm {{ $selected_plan?->id === $plan->id ? 'btn-primary' : 'btn-outline-primary' }} mt-2">{{ $selected_plan?->id === $plan->id ? 'Selected' : 'Select' }}</a>
+                            <a href="{{ $tenantUrl->route('subscription.show') }}?plan={{ $plan->slug }}&period={{ $pricing['period'] }}#pay" class="btn btn-sm {{ $selected_plan?->id === $plan->id ? 'btn-primary' : 'btn-outline-primary' }} mt-2">{{ $selected_plan?->id === $plan->id ? 'Selected' : 'Select' }}</a>
                         @endcan
                     </div>
                 </div>
             @endforeach
         </div>
 
-        @if($selected_plan && $monthly_price !== null)
+        @if($selected_plan && $renewal_options)
             <div class="mt-3">
                 <strong>Amount due for {{ $selected_plan->name }}:</strong>
                 @foreach($renewal_options as $option)
-                    <div>{{ $option['months'] }} {{ $option['months'] === 1 ? 'month' : 'months' }}: <strong>&#8377;{{ number_format($option['amount'], 2) }}</strong> <span class="text-muted">+ {{ $gst_percent }}% GST</span></div>
+                    <div>{{ $option['months'] }} {{ $option['months'] === 1 ? 'month' : 'months' }}{{ $option['months'] === 12 ? ' (yearly)' : '' }}: <strong>&#8377;{{ number_format($option['amount'], 2) }}</strong> <span class="text-muted">+ {{ $gst_percent }}% GST</span></div>
                 @endforeach
             </div>
         @endif
@@ -148,7 +172,10 @@
 
                 <div class="sfp-field">
                     <label class="sfp-label">Amount paid (&#8377;) *</label>
-                    <input type="number" step="0.01" min="1" id="amount-paid" data-monthly="{{ $monthly_price }}" name="amount" value="{{ old('amount', $renewal_options[0]['amount'] ?? '') }}" class="sfp-input">
+                    <input type="number" step="0.01" min="1" id="amount-paid" data-amounts="{{ json_encode($period_amounts) }}" name="amount" value="{{ old('amount', $default_amount === null ? '' : number_format($default_amount, 2, '.', '')) }}" class="sfp-input">
+                    @if($default_amount !== null)
+                        <div class="text-muted small">Expected amount: &#8377;<span id="expected-amount">{{ number_format($default_amount, 2) }}</span> + {{ $gst_percent }}% GST</div>
+                    @endif
                     @error('amount')
                         <span class="sfp-invalid-feedback">{{ $message }}</span>
                     @enderror
@@ -184,7 +211,11 @@
 
                 <div class="sfp-field">
                     <label class="sfp-label">Months paid for *</label>
-                    <input type="number" min="1" max="12" id="months-paid" name="months" value="{{ old('months', 1) }}" class="sfp-input">
+                    <select id="months-paid" name="months" class="sfp-select">
+                        @foreach([1 => '1 month', 3 => '3 months', 6 => '6 months', 12 => '12 months (yearly)'] as $value => $label)
+                            <option value="{{ $value }}" @selected((int) old('months', $default_months) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
                     @error('months')
                         <span class="sfp-invalid-feedback">{{ $message }}</span>
                     @enderror
@@ -218,7 +249,7 @@
         @forelse ($requests as $paymentRequest)
             <div class="sfp-table-row" style="grid-template-columns:1fr 1fr 1fr 1.2fr 1fr 2fr">
                 <span style="font-size:13.5px">{{ $paymentRequest->created_at->format('d M Y') }}</span>
-                <span style="font-size:13.5px">&#8377;{{ number_format($paymentRequest->amount, 2) }}</span>
+                <span style="font-size:13.5px">&#8377;{{ number_format($paymentRequest->amount, 2) }}<br><small class="text-muted">{{ $paymentRequest->months }} {{ $paymentRequest->months === 1 ? 'month' : 'months' }}{{ $paymentRequest->months === 12 ? ' / yearly' : '' }}</small></span>
                 <span style="font-size:13.5px">{{ strtoupper($paymentRequest->mode) }}</span>
                 <span class="sfp-mono" style="font-size:13px">{{ $paymentRequest->utr }}</span>
                 <span>
@@ -276,16 +307,25 @@
         (function () {
             var months = document.getElementById('months-paid');
             var amount = document.getElementById('amount-paid');
+            var expected = document.getElementById('expected-amount');
 
-            if (!months || !amount || !amount.dataset.monthly) {
+            if (!months || !amount || !amount.dataset.amounts) {
                 return;
             }
 
-            months.addEventListener('input', function () {
-                var count = parseInt(months.value, 10);
+            var amounts = JSON.parse(amount.dataset.amounts);
 
-                if (count >= 1 && count <= 12) {
-                    amount.value = (parseFloat(amount.dataset.monthly) * count).toFixed(2);
+            months.addEventListener('change', function () {
+                var value = amounts[months.value];
+
+                if (value === undefined) {
+                    return;
+                }
+
+                amount.value = parseFloat(value).toFixed(2);
+
+                if (expected) {
+                    expected.textContent = parseFloat(value).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
                 }
             });
         })();

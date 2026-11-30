@@ -85,8 +85,9 @@
             <h4>Trava Salon</h4>
             <ul>
                 <li><a href="{{ route('landing') }}">Home</a></li>
-                <li><a href="{{ route('landing') }}#pricing">Pricing</a></li>
-                <li><a href="{{ route('landing') }}#signup">Start free trial</a></li>
+                <li><a href="{{ route('landing') }}#features">Features</a></li>
+                <li><a href="{{ route('pricing') }}">Pricing</a></li>
+                <li><a href="{{ route('registration.create') }}">{{ $navTrialDays > 0 ? 'Start free trial' : 'Get started' }}</a></li>
                 <li><a href="{{ route('about') }}">About</a></li>
             </ul>
         </div>

@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'max_branches',
     'features',
     'is_active',
+    'is_featured',
     'sort_order',
 ])]
 class Plan extends Model
@@ -35,6 +36,7 @@ class Plan extends Model
             'extra_branch_price' => 'decimal:2',
             'features' => 'array',
             'is_active' => 'boolean',
+            'is_featured' => 'boolean',
         ];
     }
 

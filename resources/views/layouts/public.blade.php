@@ -58,9 +58,27 @@
             }
 
             .nav a {
-                margin-left: 22px;
                 text-decoration: none;
                 font-weight: 500;
+            }
+
+            .nav {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 6px 22px;
+            }
+
+            .nav a {
+                margin-left: 0;
+            }
+
+            .nav .nav-cta {
+                background: var(--brand-magenta);
+                color: #fff;
+                padding: 9px 18px;
+                border-radius: 10px;
             }
 
             .btn {
@@ -121,7 +139,10 @@
             <header class="site-header">
                 <a href="{{ route('landing') }}"><img src="{{ asset('images/trava-salon-logo.png') }}" alt="Trava Salon"></a>
                 <nav class="nav">
-                    @yield('nav')
+                    <a href="{{ route('landing') }}#features">Features</a>
+                    <a href="{{ route('pricing') }}">Pricing</a>
+                    <a href="{{ route('about') }}">About</a>
+                    <a class="nav-cta" href="{{ route('registration.create') }}">{{ $navTrialDays > 0 ? 'Start free trial' : 'Get started' }}</a>
                 </nav>
             </header>
 
@@ -129,5 +150,6 @@
         </div>
 
         @include('public.partials.site-footer')
+        @yield('scripts')
     </body>
 </html>

@@ -16,7 +16,7 @@ class RegistrationController extends Controller
 
     public function create(Request $request, PlanCatalogService $catalog): View
     {
-        return view('public.register', $catalog->signupContext($request->string('plan')->value() ?: null, $request->string('mode')->value() ?: null));
+        return view('public.register', $catalog->signupContext($request->string('plan')->value() ?: null, $request->string('mode')->value() ?: null, $request->string('billing')->value() ?: null));
     }
 
     public function store(RegisterSalonRequest $request): RedirectResponse

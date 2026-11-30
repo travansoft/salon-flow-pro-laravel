@@ -28,6 +28,7 @@ class TenantProvisioningService
         private PlanRepositoryInterface $plans,
         private PlatformSettingsService $settings,
         private RoleService $roleService,
+        private PlanPricing $pricing,
     ) {}
 
     /**
@@ -35,13 +36,15 @@ class TenantProvisioningService
      * tenant stays inactive and pending verification until the owner confirms
      * their email.
      *
-     * @param  array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string}  $data
+     * @param  array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string, billing_period?: ?string}  $data
      * @return array{tenant: Tenant, owner: User}
      */
     public function provision(array $data): array
     {
         return DB::transaction(function () use ($data): array {
             $identifier = filled($data['salon_id'] ?? null) ? $data['salon_id'] : $this->uniqueIdentifier($data['salon_name']);
+
+            $plan = $this->plans->findBySlug($data['plan_slug'] ?? $this->settings->trialPlanSlug());
 
             $tenant = $this->tenants->create([
                 'name' => $data['salon_name'],
@@ -51,8 +54,9 @@ class TenantProvisioningService
                 'owner_email' => $data['email'],
                 'is_active' => false,
                 'subscription_status' => SubscriptionStatus::PendingVerification,
-                'plan_id' => $this->plans->findBySlug($data['plan_slug'] ?? $this->settings->trialPlanSlug())?->id,
+                'plan_id' => $plan?->id,
                 'signup_mode' => ($data['pay_now'] ?? false) ? 'pay_now' : 'trial',
+                'billing_period' => $this->pricing->normalizePeriod($data['billing_period'] ?? null, $plan),
             ]);
 
             $branch = $this->branches->create([

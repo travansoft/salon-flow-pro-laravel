@@ -36,39 +36,40 @@ class SignupPlanSelectionTest extends TestCase
         return $this->get(URL::temporarySignedRoute('registration.verify', now()->addHour(), ['tenantId' => $tenant->id]));
     }
 
-    public function test_landing_shows_trial_and_buy_now_buttons_for_every_plan(): void
+    public function test_pricing_shows_trial_and_buy_now_buttons_for_every_plan(): void
     {
-        $response = $this->get($this->mainUrl('/'));
+        $response = $this->get($this->mainUrl('/pricing'));
 
         $response->assertOk()
             ->assertSee('Start 14-day free trial')
-            ->assertSee('plan=starter&amp;mode=trial', false)
-            ->assertSee('plan=pro&amp;mode=pay', false);
+            ->assertSee('/register?plan=starter&amp;mode=trial', false)
+            ->assertSee('/register?plan=pro&amp;mode=pay', false);
         $this->assertSame(Plan::query()->where('is_active', true)->count(), substr_count($response->getContent(), 'Buy now</a>'));
     }
 
-    public function test_landing_hides_trial_buttons_when_trial_is_disabled(): void
+    public function test_pricing_hides_trial_buttons_when_trial_is_disabled(): void
     {
         $this->setting('trial_days', '0');
 
-        $response = $this->get($this->mainUrl('/'));
+        $response = $this->get($this->mainUrl('/pricing'));
 
         $response->assertOk()->assertSee('Buy now')->assertDontSee('-day free trial');
     }
 
-    public function test_landing_preselects_plan_and_pay_mode_from_query(): void
+    public function test_register_preselects_plan_and_pay_mode_from_query(): void
     {
-        $response = $this->get($this->mainUrl('/?plan=pro&mode=pay'));
+        $response = $this->get($this->mainUrl('/register?plan=pro&mode=pay'));
 
         $response->assertSee('name="plan_slug" value="pro"', false)
             ->assertSee('name="pay_now" value="1"', false)
             ->assertSee('Your plan starts as soon as your payment is confirmed.')
+            ->assertSee(route('pricing'), false)
             ->assertDontSee('No trial');
     }
 
-    public function test_landing_ignores_an_unknown_plan_in_query(): void
+    public function test_register_ignores_an_unknown_plan_in_query(): void
     {
-        $response = $this->get($this->mainUrl('/?plan=nonsense&mode=trial'));
+        $response = $this->get($this->mainUrl('/register?plan=nonsense&mode=trial'));
 
         $response->assertOk();
         $response->assertSee('name="plan_slug" value="growth"', false);
@@ -140,8 +141,8 @@ class SignupPlanSelectionTest extends TestCase
         $response->assertOk()
             ->assertSee('glowstudio')
             ->assertSee('travasalon@upi')
-            ->assertSee('1,999.00')
-            ->assertSee('+ 18% GST')
+            ->assertSee('1,999')
+            ->assertSee('for the first month, + 18% GST')
             ->assertSee('Log in to complete your payment')
             ->assertSee('/glowstudio/subscription');
         $tenant->refresh();

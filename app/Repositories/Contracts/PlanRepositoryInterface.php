@@ -25,5 +25,7 @@ interface PlanRepositoryInterface
 
     public function delete(Plan $plan): void;
 
+    public function clearFeaturedExcept(Plan $plan): void;
+
     public function tenantCount(Plan $plan): int;
 }

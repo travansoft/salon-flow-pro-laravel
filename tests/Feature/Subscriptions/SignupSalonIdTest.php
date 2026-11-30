@@ -75,7 +75,7 @@ class SignupSalonIdTest extends TestCase
 
     public function test_signup_form_has_a_salon_id_field_with_helper_text(): void
     {
-        $response = $this->get($this->mainUrl('/'));
+        $response = $this->get($this->mainUrl('/register'));
 
         $response->assertSee('name="salon_id"', false)->assertSee('cannot be changed later');
     }

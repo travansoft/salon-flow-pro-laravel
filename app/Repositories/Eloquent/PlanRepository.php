@@ -51,6 +51,11 @@ class PlanRepository implements PlanRepositoryInterface
         $plan->delete();
     }
 
+    public function clearFeaturedExcept(Plan $plan): void
+    {
+        $this->model->where('id', '!=', $plan->id)->where('is_featured', true)->update(['is_featured' => false]);
+    }
+
     public function tenantCount(Plan $plan): int
     {
         return $plan->tenants()->count();

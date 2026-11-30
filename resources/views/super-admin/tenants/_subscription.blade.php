@@ -94,14 +94,19 @@
         <div class="sfp-split-2">
             <div class="sfp-field">
                 <label class="sfp-label">Amount (&#8377;) *</label>
-                <input type="number" step="0.01" min="0.01" name="amount" class="sfp-input" value="{{ old('amount') }}">
+                <input type="number" step="0.01" min="0.01" name="amount" id="paymentAmount" class="sfp-input" value="{{ old('amount', $paymentAmounts[1] ?? '') }}">
                 @error('amount')
                     <span class="sfp-invalid-feedback">{{ $message }}</span>
                 @enderror
             </div>
             <div class="sfp-field">
                 <label class="sfp-label">Months *</label>
-                <input type="number" min="1" max="36" name="months" class="sfp-input" value="{{ old('months', 1) }}">
+                <input type="number" min="1" max="36" name="months" id="paymentMonths" class="sfp-input" value="{{ old('months', 1) }}">
+                <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+                    @foreach ([1 => '1 month', 3 => '3 months', 6 => '6 months', 12 => '12 months (Yearly)'] as $quickMonths => $quickLabel)
+                        <button type="button" class="sfp-btn-outline" onclick="document.getElementById('paymentMonths').value = {{ $quickMonths }}; @isset($paymentAmounts[$quickMonths]) document.getElementById('paymentAmount').value = {{ $paymentAmounts[$quickMonths] }}; @endisset">{{ $quickLabel }}</button>
+                    @endforeach
+                </div>
                 @error('months')
                     <span class="sfp-invalid-feedback">{{ $message }}</span>
                 @enderror
@@ -135,7 +140,7 @@
 <div class="sfp-card">
     <div class="sfp-card-title">Payments</div>
     @forelse ($payments as $payment)
-        <p>{{ $payment->created_at->format('d M Y') }} &middot; &#8377;{{ $payment->amount }} &middot; {{ strtoupper($payment->method) }} &middot; {{ $payment->reference ?? '—' }} &middot; {{ $payment->period_start->format('d M Y') }} to {{ $payment->period_end->format('d M Y') }}</p>
+        <p>{{ $payment->created_at->format('d M Y') }} &middot; &#8377;{{ $payment->amount }} &middot; {{ strtoupper($payment->method) }} &middot; {{ $payment->reference ?? '—' }} &middot; {{ $payment->period_start->format('d M Y') }} to {{ $payment->period_end->format('d M Y') }} &middot; {{ $payment->period_months }} {{ $payment->period_months === 1 ? 'month' : 'months' }}{{ $payment->period_months === 12 ? ' / yearly' : '' }}</p>
     @empty
         <p style="color: #94A19D;">No payments recorded.</p>
     @endforelse

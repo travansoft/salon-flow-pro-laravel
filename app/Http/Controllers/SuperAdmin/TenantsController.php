@@ -9,6 +9,8 @@ use App\Models\Tenant;
 use App\Repositories\Contracts\PlanRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionRepositoryInterface;
 use App\Repositories\Contracts\TenantRepositoryInterface;
+use App\Services\PlanPricing;
+use App\Services\SalonSubscriptionService;
 use App\Services\SubscriptionService;
 use App\Services\SuperAdmin\SuperAdminActivityLogger;
 use App\Services\SuperAdmin\TenantService;
@@ -31,6 +33,8 @@ class TenantsController extends Controller
         private PlanRepositoryInterface $planRepository,
         private SubscriptionRepositoryInterface $subscriptionRepository,
         private SubscriptionService $subscriptionService,
+        private SalonSubscriptionService $salonSubscriptions,
+        private PlanPricing $pricing,
     ) {}
 
     public function index(Request $request): View
@@ -64,6 +68,8 @@ class TenantsController extends Controller
 
     public function show(Tenant $tenant): View
     {
+        $plan = $this->salonSubscriptions->effectivePlan($tenant);
+
         return view('super-admin.tenants.show', [
             'tenant' => $tenant,
             'activeUserCount' => $this->tenantLimits->activeUserCount($tenant),
@@ -73,6 +79,7 @@ class TenantsController extends Controller
             'daysLeft' => $this->subscriptionService->daysLeft($tenant),
             'events' => $this->subscriptionRepository->eventsFor($tenant->id),
             'payments' => $this->subscriptionRepository->paymentsFor($tenant->id),
+            'paymentAmounts' => $plan === null ? [] : collect([1, 3, 6, 12])->mapWithKeys(fn (int $months): array => [$months => $this->pricing->amountForMonths($plan, $months, $tenant)['amount']])->all(),
         ]);
     }
 
