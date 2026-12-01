@@ -62,6 +62,20 @@ class VerifySalonEmailTest extends TestCase
             ->assertDontSee("glowstudio.{$mainDomain}", false);
     }
 
+    public function test_verification_mail_is_branded_trava_salon_only(): void
+    {
+        config(['app.name' => 'SalonFlow Pro']);
+        $this->registerTenant();
+
+        Mail::assertQueued(VerifySalonMail::class, function (VerifySalonMail $mail): bool {
+            $mail->assertSeeInHtml('Trava Salon');
+            $mail->assertDontSeeInHtml('SalonFlow');
+            $mail->assertDontSeeInText('SalonFlow');
+
+            return true;
+        });
+    }
+
     public function test_mail_contains_a_working_signed_link(): void
     {
         $tenant = $this->registerTenant();
