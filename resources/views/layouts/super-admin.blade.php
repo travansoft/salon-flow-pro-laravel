@@ -58,7 +58,7 @@
                         <span class="sfp-nav-bar"></span>Payment settings
                     </a>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.emailSettings.edit') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.emailSettings.*') ? 'active' : '' }}">
+                    <a href="{{ $superAdminUrl->route('superAdmin.emailSettings.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.emailSettings.*') ? 'active' : '' }}">
                         <span class="sfp-nav-bar"></span>Email settings
                     </a>
 

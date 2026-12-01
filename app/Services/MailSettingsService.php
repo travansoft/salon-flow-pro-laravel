@@ -170,6 +170,21 @@ class MailSettingsService
         ];
     }
 
+    public function unconfiguredReason(string $mailer): ?string
+    {
+        $current = $this->current();
+
+        if ($mailer === self::MailerSmtp && blank($current['host'])) {
+            return 'Set up the SMTP settings before making SMTP the active mailer.';
+        }
+
+        if ($mailer === self::MailerGraph && (blank($current['graph_tenant_id']) || blank($current['graph_client_id']) || ! $current['graph_secret_saved'])) {
+            return 'Set up the Microsoft 365 settings before making it the active mailer.';
+        }
+
+        return null;
+    }
+
     /** @param array<string, ?string> $values new secrets are plain text, blank keeps the saved one */
     public function save(array $values): void
     {

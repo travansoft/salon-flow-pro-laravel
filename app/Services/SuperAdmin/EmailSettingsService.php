@@ -30,6 +30,33 @@ class EmailSettingsService
         return $this->mailSettings->current();
     }
 
+    /** @return array<string, mixed> */
+    public function overview(): array
+    {
+        $current = $this->mailSettings->current();
+        $mailer = $current['mailer'];
+
+        $labels = [
+            MailSettingsService::MailerSmtp => 'SMTP',
+            MailSettingsService::MailerGraph => 'Microsoft 365 (Graph)',
+            MailSettingsService::MailerLog => 'Log only (development)',
+        ];
+
+        return [
+            ...$current,
+            'active_label' => $labels[$mailer] ?? 'Server default ('.config('mail.default').')',
+            'smtp_active' => $mailer === MailSettingsService::MailerSmtp,
+            'graph_active' => $mailer === MailSettingsService::MailerGraph,
+            'smtp_configured' => filled($current['host']),
+            'graph_configured' => filled($current['graph_tenant_id']) && filled($current['graph_client_id']) && $current['graph_secret_saved'],
+        ];
+    }
+
+    public function unconfiguredReason(string $mailer): ?string
+    {
+        return $this->mailSettings->unconfiguredReason($mailer);
+    }
+
     /** @param array<string, ?string> $values */
     public function save(array $values): void
     {

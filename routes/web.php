@@ -38,11 +38,14 @@ use App\Http\Controllers\StockCountsController;
 use App\Http\Controllers\StockPurchasesController;
 use App\Http\Controllers\StopImpersonationController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\SuperAdmin\EmailSenderSettingsController;
 use App\Http\Controllers\SuperAdmin\EmailSettingsController;
+use App\Http\Controllers\SuperAdmin\GraphSettingsController;
 use App\Http\Controllers\SuperAdmin\PaymentRequestsController;
 use App\Http\Controllers\SuperAdmin\PlansController;
 use App\Http\Controllers\SuperAdmin\PlatformAdminsController;
 use App\Http\Controllers\SuperAdmin\RolesController as SuperAdminRolesController;
+use App\Http\Controllers\SuperAdmin\SmtpSettingsController;
 use App\Http\Controllers\SuperAdmin\SubscriptionSettingsController;
 use App\Http\Controllers\SuperAdmin\SuperAdminActivityLogsController;
 use App\Http\Controllers\SuperAdmin\SuperAdminProfileController;
@@ -512,9 +515,17 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
         Route::get('/subscription-settings', [SubscriptionSettingsController::class, 'edit'])->name("superAdmin.subscriptionSettings.edit{$nameSuffix}");
         Route::put('/subscription-settings', [SubscriptionSettingsController::class, 'update'])->name("superAdmin.subscriptionSettings.update{$nameSuffix}");
 
-        Route::get('/email-settings', [EmailSettingsController::class, 'edit'])->name("superAdmin.emailSettings.edit{$nameSuffix}");
-        Route::put('/email-settings', [EmailSettingsController::class, 'update'])->name("superAdmin.emailSettings.update{$nameSuffix}");
+        Route::get('/email-settings', [EmailSettingsController::class, 'index'])->name("superAdmin.emailSettings.index{$nameSuffix}");
         Route::post('/email-settings/test', [EmailSettingsController::class, 'test'])->middleware('throttle:10,1')->name("superAdmin.emailSettings.test{$nameSuffix}");
+
+        Route::get('/email-settings/sender/edit', [EmailSenderSettingsController::class, 'edit'])->name("superAdmin.emailSettings.sender.edit{$nameSuffix}");
+        Route::put('/email-settings/sender', [EmailSenderSettingsController::class, 'update'])->name("superAdmin.emailSettings.sender.update{$nameSuffix}");
+
+        Route::get('/email-settings/smtp/edit', [SmtpSettingsController::class, 'edit'])->name("superAdmin.emailSettings.smtp.edit{$nameSuffix}");
+        Route::put('/email-settings/smtp', [SmtpSettingsController::class, 'update'])->name("superAdmin.emailSettings.smtp.update{$nameSuffix}");
+
+        Route::get('/email-settings/graph/edit', [GraphSettingsController::class, 'edit'])->name("superAdmin.emailSettings.graph.edit{$nameSuffix}");
+        Route::put('/email-settings/graph', [GraphSettingsController::class, 'update'])->name("superAdmin.emailSettings.graph.update{$nameSuffix}");
 
         Route::get('/payment-requests', [PaymentRequestsController::class, 'index'])->name("superAdmin.paymentRequests.index{$nameSuffix}");
         Route::get('/payment-requests/{paymentRequest}', [PaymentRequestsController::class, 'show'])->name("superAdmin.paymentRequests.show{$nameSuffix}");

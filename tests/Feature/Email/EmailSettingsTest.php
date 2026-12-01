@@ -8,6 +8,7 @@ use App\Services\MailSettingsService;
 use App\Services\PlatformSettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Testing\TestResponse;
 use Tests\Concerns\ActsAsSuperAdmin;
 use Tests\TestCase;
 
@@ -25,129 +26,171 @@ class EmailSettingsTest extends TestCase
         $this->admin = PlatformAdmin::factory()->create();
     }
 
-    /** @return array<string, mixed> */
-    private function validSettings(array $overrides = []): array
+    /** @param array<string, mixed> $overrides */
+    private function saveSmtp(array $overrides = []): TestResponse
     {
-        return array_merge([
-            'mailer' => 'smtp',
+        return $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings/smtp', array_merge([
             'host' => 'smtp.example.com',
             'port' => 587,
             'encryption' => 'tls',
             'username' => 'mailer',
             'password' => 'top-secret-pass',
+        ], $overrides));
+    }
+
+    /** @param array<string, mixed> $overrides */
+    private function saveGraph(array $overrides = []): TestResponse
+    {
+        return $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings/graph', array_merge([
+            'tenant_id' => 'contoso.onmicrosoft.com',
+            'client_id' => '22222222-2222-2222-2222-222222222222',
+            'client_secret' => 'graph-top-secret',
+        ], $overrides));
+    }
+
+    /** @param array<string, mixed> $overrides */
+    private function saveSender(array $overrides = []): TestResponse
+    {
+        return $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings/sender', array_merge([
+            'mailer' => 'log',
             'from_address' => 'hello@example.com',
             'from_name' => 'Trava Salon',
-        ], $overrides);
+        ], $overrides));
     }
 
-    private function save(array $overrides = []): void
+    public function test_super_admin_can_view_the_overview(): void
     {
-        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->validSettings($overrides));
+        $this->saveSmtp();
+        $this->saveGraph();
+
+        $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/email-settings')
+            ->assertOk()
+            ->assertSee('Send test email')
+            ->assertSee('smtp.example.com')
+            ->assertSee('contoso.onmicrosoft.com')
+            ->assertSee('22222222-2222-2222-2222-222222222222');
     }
 
-    public function test_super_admin_can_view_email_settings(): void
+    public function test_overview_links_to_each_section_edit_page(): void
     {
-        $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/email-settings')->assertOk()->assertSee('Send test email');
+        $response = $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/email-settings');
+
+        $response->assertOk()
+            ->assertSee('/email-settings/sender/edit', false)
+            ->assertSee('/email-settings/smtp/edit', false)
+            ->assertSee('/email-settings/graph/edit', false);
     }
 
-    public function test_guest_is_redirected_from_email_settings(): void
+    public function test_overview_marks_the_active_mailer(): void
     {
-        $this->getFromSuperAdmin('/email-settings')->assertRedirect();
+        $this->saveGraph();
+        $this->saveSender(['mailer' => 'graph']);
+
+        $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/email-settings')
+            ->assertOk()
+            ->assertSee('Microsoft 365 (Graph)')
+            ->assertSee('Active');
+    }
+
+    public function test_each_edit_page_renders(): void
+    {
+        foreach (['sender', 'smtp', 'graph'] as $section) {
+            $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin("/email-settings/{$section}/edit")->assertOk();
+        }
+    }
+
+    public function test_guest_is_redirected_from_every_email_settings_page(): void
+    {
+        foreach (['', '/sender/edit', '/smtp/edit', '/graph/edit'] as $path) {
+            $this->getFromSuperAdmin("/email-settings{$path}")->assertRedirect();
+        }
+    }
+
+    public function test_guest_cannot_update_any_section(): void
+    {
+        $this->putToSuperAdmin('/email-settings/smtp', ['host' => 'x.example.com', 'port' => 25, 'encryption' => 'none'])->assertRedirect();
+        $this->putToSuperAdmin('/email-settings/graph', ['tenant_id' => 't', 'client_id' => '22222222-2222-2222-2222-222222222222', 'client_secret' => 's'])->assertRedirect();
+        $this->putToSuperAdmin('/email-settings/sender', ['mailer' => 'log', 'from_address' => 'a@example.com'])->assertRedirect();
+
+        $this->assertDatabaseMissing('platform_settings', ['key' => PlatformSettingsService::MailHost]);
+        $this->assertDatabaseMissing('platform_settings', ['key' => PlatformSettingsService::MailGraphClientId]);
+        $this->assertDatabaseMissing('platform_settings', ['key' => PlatformSettingsService::MailMailer]);
     }
 
     public function test_super_admin_can_save_smtp_settings(): void
     {
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->validSettings());
+        $this->saveSmtp()->assertRedirect()->assertSessionHasNoErrors();
 
-        $response->assertRedirect();
         $this->assertDatabaseHas('platform_settings', ['key' => PlatformSettingsService::MailHost, 'value' => 'smtp.example.com']);
         $this->assertDatabaseHas('super_admin_activity_logs', ['action' => 'email_settings.updated']);
     }
 
-    public function test_activity_log_never_contains_the_password(): void
+    public function test_activity_log_never_contains_the_smtp_password(): void
     {
-        $this->save();
+        $this->saveSmtp();
 
         $this->assertSame(1, SuperAdminActivityLog::query()->where('action', 'email_settings.updated')->count());
         $this->assertSame(0, SuperAdminActivityLog::query()->where('description', 'like', '%top-secret-pass%')->count());
     }
 
-    public function test_password_is_never_rendered_back(): void
+    public function test_smtp_password_is_never_rendered_back(): void
     {
-        $this->save();
+        $this->saveSmtp();
 
-        $response = $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/email-settings');
+        $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/email-settings/smtp/edit')
+            ->assertOk()
+            ->assertDontSee('top-secret-pass')
+            ->assertSee('Password saved');
 
-        $response->assertOk()->assertDontSee('top-secret-pass')->assertSee('Password saved');
+        $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/email-settings')->assertDontSee('top-secret-pass');
     }
 
-    public function test_blank_password_keeps_the_existing_one(): void
+    public function test_blank_smtp_password_keeps_the_existing_one(): void
     {
-        $this->save();
+        $this->saveSmtp();
 
-        $this->save(['password' => '', 'host' => 'smtp2.example.com']);
+        $this->saveSmtp(['password' => '', 'host' => 'smtp2.example.com']);
 
         $stored = app(PlatformSettingsService::class)->get(PlatformSettingsService::MailPassword);
         $this->assertSame('top-secret-pass', Crypt::decryptString($stored));
         $this->assertSame('smtp2.example.com', app(PlatformSettingsService::class)->get(PlatformSettingsService::MailHost));
     }
 
-    public function test_validation_rejects_bad_port_and_from_address(): void
+    public function test_smtp_validation_rejects_bad_port_and_missing_host(): void
     {
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->validSettings(['port' => 70000, 'from_address' => 'nope']));
-
-        $response->assertSessionHasErrors(['port', 'from_address']);
-    }
-
-    public function test_host_is_required_for_smtp_but_not_for_log_only(): void
-    {
-        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->validSettings(['host' => '']))->assertSessionHasErrors('host');
-
-        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->validSettings(['mailer' => 'log', 'host' => '', 'port' => '']))->assertSessionHasNoErrors();
-    }
-
-    /** @return array<string, mixed> */
-    private function graphSettings(array $overrides = []): array
-    {
-        return $this->validSettings(array_merge([
-            'mailer' => 'graph',
-            'host' => '',
-            'port' => '',
-            'graph_tenant_id' => 'contoso.onmicrosoft.com',
-            'graph_client_id' => '22222222-2222-2222-2222-222222222222',
-            'graph_client_secret' => 'graph-top-secret',
-        ], $overrides));
+        $this->saveSmtp(['port' => 70000])->assertSessionHasErrors('port');
+        $this->saveSmtp(['host' => ''])->assertSessionHasErrors('host');
     }
 
     public function test_super_admin_can_save_graph_settings(): void
     {
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->graphSettings());
+        $this->saveGraph()->assertRedirect()->assertSessionHasNoErrors();
 
-        $response->assertRedirect()->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('platform_settings', ['key' => PlatformSettingsService::MailMailer, 'value' => 'graph']);
         $this->assertDatabaseHas('platform_settings', ['key' => PlatformSettingsService::MailGraphTenantId, 'value' => 'contoso.onmicrosoft.com']);
+        $this->assertDatabaseHas('platform_settings', ['key' => PlatformSettingsService::MailGraphClientId, 'value' => '22222222-2222-2222-2222-222222222222']);
     }
 
     public function test_graph_secret_is_encrypted_never_rendered_and_never_logged(): void
     {
-        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->graphSettings());
+        $this->saveGraph();
 
         $stored = app(PlatformSettingsService::class)->get(PlatformSettingsService::MailGraphClientSecret);
         $this->assertSame('graph-top-secret', Crypt::decryptString($stored));
 
-        $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/email-settings')
+        $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/email-settings/graph/edit')
             ->assertOk()
             ->assertDontSee('graph-top-secret')
             ->assertSee('Secret saved');
 
+        $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/email-settings')->assertDontSee('graph-top-secret');
         $this->assertSame(0, SuperAdminActivityLog::query()->where('description', 'like', '%graph-top-secret%')->count());
     }
 
     public function test_blank_graph_secret_keeps_the_saved_one(): void
     {
-        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->graphSettings());
+        $this->saveGraph();
 
-        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->graphSettings(['graph_client_secret' => '']))->assertSessionHasNoErrors();
+        $this->saveGraph(['client_secret' => ''])->assertSessionHasNoErrors();
 
         $stored = app(PlatformSettingsService::class)->get(PlatformSettingsService::MailGraphClientSecret);
         $this->assertSame('graph-top-secret', Crypt::decryptString($stored));
@@ -155,40 +198,53 @@ class EmailSettingsTest extends TestCase
 
     public function test_graph_requires_tenant_client_and_first_time_secret(): void
     {
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->graphSettings([
-            'graph_tenant_id' => '',
-            'graph_client_id' => '',
-            'graph_client_secret' => '',
-        ]));
-
-        $response->assertSessionHasErrors(['graph_tenant_id', 'graph_client_id', 'graph_client_secret']);
+        $this->saveGraph(['tenant_id' => '', 'client_id' => '', 'client_secret' => ''])
+            ->assertSessionHasErrors(['tenant_id', 'client_id', 'client_secret']);
     }
 
     public function test_graph_rejects_malformed_tenant_and_client_ids(): void
     {
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->graphSettings([
-            'graph_tenant_id' => 'evil.com/../x?y',
-            'graph_client_id' => 'not-a-guid',
-        ]));
-
-        $response->assertSessionHasErrors(['graph_tenant_id', 'graph_client_id']);
+        $this->saveGraph(['tenant_id' => 'evil.com/../x?y', 'client_id' => 'not-a-guid'])
+            ->assertSessionHasErrors(['tenant_id', 'client_id']);
     }
 
-    public function test_graph_fields_are_not_required_for_smtp(): void
+    public function test_sender_can_switch_to_log_and_saves_the_from_address(): void
     {
-        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->validSettings())->assertSessionHasNoErrors();
+        $this->saveSender(['mailer' => 'log'])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('platform_settings', ['key' => PlatformSettingsService::MailMailer, 'value' => 'log']);
+        $this->assertDatabaseHas('platform_settings', ['key' => PlatformSettingsService::MailFromAddress, 'value' => 'hello@example.com']);
     }
 
-    public function test_guest_cannot_update_graph_settings(): void
+    public function test_sender_can_activate_graph_once_it_is_set_up(): void
     {
-        $this->putToSuperAdmin('/email-settings', $this->graphSettings())->assertRedirect();
+        $this->saveGraph();
 
-        $this->assertDatabaseMissing('platform_settings', ['key' => PlatformSettingsService::MailGraphClientId]);
+        $this->saveSender(['mailer' => 'graph'])->assertSessionHasNoErrors();
+
+        $this->assertSame('graph', app(PlatformSettingsService::class)->get(PlatformSettingsService::MailMailer));
+    }
+
+    public function test_sender_cannot_activate_graph_before_it_is_set_up(): void
+    {
+        $this->saveSender(['mailer' => 'graph'])->assertSessionHasErrors('mailer');
+
+        $this->assertDatabaseMissing('platform_settings', ['key' => PlatformSettingsService::MailMailer, 'value' => 'graph']);
+    }
+
+    public function test_sender_cannot_activate_smtp_before_it_is_set_up(): void
+    {
+        $this->saveSender(['mailer' => 'smtp'])->assertSessionHasErrors('mailer');
+    }
+
+    public function test_sender_validates_the_from_address(): void
+    {
+        $this->saveSender(['from_address' => 'nope'])->assertSessionHasErrors('from_address');
     }
 
     public function test_test_email_success_shows_confirmation(): void
     {
-        $this->save(['mailer' => 'log']);
+        $this->saveSender(['mailer' => 'log']);
 
         $response = $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin('/email-settings/test', ['test_recipient' => 'owner@example.com']);
 
@@ -197,7 +253,8 @@ class EmailSettingsTest extends TestCase
 
     public function test_test_email_failure_shows_the_smtp_error(): void
     {
-        $this->save(['host' => '127.0.0.1', 'port' => 1, 'encryption' => 'none']);
+        $this->saveSmtp(['host' => '127.0.0.1', 'port' => 1, 'encryption' => 'none']);
+        $this->saveSender(['mailer' => 'smtp']);
 
         $response = $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin('/email-settings/test', ['test_recipient' => 'owner@example.com']);
 
@@ -215,7 +272,7 @@ class EmailSettingsTest extends TestCase
         $service = app(MailSettingsService::class);
         $service->stored();
 
-        $this->save(['mailer' => 'log']);
+        $this->saveSender(['mailer' => 'log']);
 
         $this->assertSame('log', $service->stored()[PlatformSettingsService::MailMailer]);
     }

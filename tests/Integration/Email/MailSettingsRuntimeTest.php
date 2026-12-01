@@ -124,6 +124,36 @@ class MailSettingsRuntimeTest extends TestCase
         $this->assertStringContainsString('Invalid client secret', $result['message']);
     }
 
+    public function test_unconfigured_reason_blocks_smtp_and_graph_until_they_are_set_up(): void
+    {
+        $service = app(MailSettingsService::class);
+
+        $this->assertNotNull($service->unconfiguredReason('smtp'));
+        $this->assertNotNull($service->unconfiguredReason('graph'));
+        $this->assertNull($service->unconfiguredReason('log'));
+
+        $service->save([
+            PlatformSettingsService::MailHost => 'smtp.runtime.test',
+            PlatformSettingsService::MailGraphTenantId => 'tenant-rt',
+            PlatformSettingsService::MailGraphClientId => '33333333-3333-3333-3333-333333333333',
+            PlatformSettingsService::MailGraphClientSecret => 'graph-pass',
+        ]);
+
+        $this->assertNull($service->unconfiguredReason('smtp'));
+        $this->assertNull($service->unconfiguredReason('graph'));
+    }
+
+    public function test_partial_save_leaves_the_other_sections_untouched(): void
+    {
+        $service = app(MailSettingsService::class);
+        $service->save($this->values());
+
+        $service->save([PlatformSettingsService::MailGraphTenantId => 'tenant-rt']);
+
+        $this->assertSame('smtp.runtime.test', $service->current()['host']);
+        $this->assertSame('tenant-rt', $service->current()['graph_tenant_id']);
+    }
+
     public function test_nothing_configured_keeps_the_default_mailer(): void
     {
         $default = config('mail.default');
