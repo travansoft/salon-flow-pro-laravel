@@ -25,11 +25,11 @@ class YearlyBillingTest extends TestCase
     private function payload(array $overrides = []): array
     {
         return [
-            'amount' => 9990,
+            'plan_id' => Plan::query()->where('slug', 'growth')->value('id'),
+            'period' => 'yearly',
             'paid_on' => now()->toDateString(),
             'mode' => 'neft',
             'utr' => 'NEFT0000999888',
-            'months' => 12,
             ...$overrides,
         ];
     }
@@ -151,21 +151,23 @@ class YearlyBillingTest extends TestCase
             ->assertSee('Monthly')
             ->assertSee('Yearly')
             ->assertSee('9,990')
-            ->assertSee('/ year')
+            ->assertSee('<span data-per>year</span>', false)
             ->assertSee('Most popular')
             ->assertSee('Save');
     }
 
-    public function test_subscription_page_prefills_months_and_amount_from_tenant_billing_period(): void
+    public function test_subscription_page_preselects_yearly_from_tenant_billing_period(): void
     {
         $owner = $this->actAsLockedOwner('growth', 'yearly');
 
         $response = $this->actingAs($owner)->getFromTenant('/subscription');
 
         $response->assertOk()
-            ->assertSee('name="amount" value="9990.00"', false)
-            ->assertSee('<option value="12" selected>', false)
-            ->assertSee('Expected amount');
+            ->assertSee('Yearly (12 months)')
+            ->assertSee('9,990.00')
+            ->assertSee('1,798.20')
+            ->assertSee('11,788.20')
+            ->assertSee('name="period" id="period-input" value="yearly"', false);
     }
 
     public function test_subscription_page_defaults_to_monthly_for_monthly_tenants(): void
@@ -173,50 +175,39 @@ class YearlyBillingTest extends TestCase
         $owner = $this->actAsLockedOwner();
 
         $this->actingAs($owner)->getFromTenant('/subscription')
-            ->assertSee('name="amount" value="999.00"', false)
-            ->assertSee('<option value="1" selected>', false);
+            ->assertSee('Monthly (1 month)')
+            ->assertSee('1,178.82')
+            ->assertSee('name="period" id="period-input" value="monthly"', false);
     }
 
-    public function test_yearly_payment_request_with_yearly_amount_is_accepted(): void
+    public function test_yearly_payment_request_stores_gst_inclusive_yearly_amount(): void
     {
         $owner = $this->actAsLockedOwner();
 
         $this->actingAs($owner)->postToTenant('/subscription/payment-requests', $this->payload())->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('payment_requests', ['tenant_id' => $this->tenant->id, 'months' => 12]);
+        $this->assertDatabaseHas('payment_requests', ['tenant_id' => $this->tenant->id, 'months' => 12, 'amount' => 11788.20]);
     }
 
-    public function test_gst_inclusive_yearly_amount_is_accepted(): void
+    public function test_yearly_is_rejected_for_plan_without_yearly_price(): void
     {
         $owner = $this->actAsLockedOwner();
+        $plan = Plan::query()->where('slug', 'starter')->firstOrFail();
+        $plan->update(['price_yearly' => null]);
 
-        $this->actingAs($owner)->postToTenant('/subscription/payment-requests', $this->payload(['amount' => 11788.20]))->assertSessionHasNoErrors();
-    }
+        $response = $this->actingAs($owner)->postToTenant('/subscription/payment-requests', $this->payload(['plan_id' => $plan->id]));
 
-    public function test_amount_lower_than_plan_price_for_months_is_rejected(): void
-    {
-        $owner = $this->actAsLockedOwner();
-
-        $response = $this->actingAs($owner)->postToTenant('/subscription/payment-requests', $this->payload(['amount' => 999]));
-
-        $response->assertSessionHasErrors(['amount' => 'The amount looks lower than the plan price for 12 months.']);
+        $response->assertSessionHasErrors('period');
         $this->assertSame(0, PaymentRequest::query()->count());
     }
 
-    public function test_low_monthly_amount_is_rejected_for_selected_plan(): void
-    {
-        $owner = $this->actAsLockedOwner();
-        $pro = Plan::query()->where('slug', 'pro')->firstOrFail();
-
-        $this->actingAs($owner)->postToTenant('/subscription/payment-requests', $this->payload(['amount' => 999, 'months' => 1, 'plan_id' => $pro->id]))
-            ->assertSessionHasErrors(['amount' => 'The amount looks lower than the plan price for 1 month.']);
-    }
-
-    public function test_custom_price_tenant_is_validated_against_custom_price(): void
+    public function test_custom_price_tenant_pays_custom_price_with_gst(): void
     {
         $owner = $this->actAsLockedOwner();
         $this->tenant->update(['custom_price' => 500]);
 
-        $this->actingAs($owner)->postToTenant('/subscription/payment-requests', $this->payload(['amount' => 6000]))->assertSessionHasNoErrors();
+        $this->actingAs($owner)->postToTenant('/subscription/payment-requests', $this->payload())->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('payment_requests', ['tenant_id' => $this->tenant->id, 'months' => 12, 'amount' => 7080]);
     }
 }

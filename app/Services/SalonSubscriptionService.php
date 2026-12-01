@@ -93,11 +93,36 @@ class SalonSubscriptionService
         return $plan;
     }
 
-    public function minimumAmount(Tenant $tenant, ?int $planId, int $months): ?float
+    /**
+     * @return array{base: float, gst: float, total: float, months: int, period: string, saving: float, monthly_equivalent: float}
+     */
+    public function payableQuote(Tenant $tenant, Plan $plan, string $period): array
     {
-        $plan = $this->effectivePlan($tenant, $planId === null ? null : $this->plans->findById($planId));
+        $period = $this->pricing->normalizePeriod($period, $plan);
+        $quote = $this->pricing->amountFor($plan, $period, $tenant);
+        $gst = round($quote['amount'] * self::GstRatePercent / 100, 2);
 
-        return $plan === null ? null : $this->pricing->amountForMonths($plan, $months, $tenant)['amount'];
+        return [
+            'base' => $quote['amount'],
+            'gst' => $gst,
+            'total' => round($quote['amount'] + $gst, 2),
+            'months' => $quote['months'],
+            'period' => $quote['period'],
+            'saving' => $quote['saving'],
+            'monthly_equivalent' => $quote['monthly_equivalent'],
+        ];
+    }
+
+    /** @return ?array{amount: float, months: int, period: string, saving: float, monthly_equivalent: float} */
+    private function tenantQuote(Tenant $tenant): ?array
+    {
+        $plan = $this->effectivePlan($tenant);
+
+        if ($plan === null) {
+            return null;
+        }
+
+        return $this->pricing->amountFor($plan, $this->pricing->normalizePeriod($tenant->billing_period, $plan), $tenant);
     }
 
     /**
@@ -106,41 +131,26 @@ class SalonSubscriptionService
     public function pageData(Tenant $tenant, ?string $selectedSlug = null, ?string $requestedPeriod = null): array
     {
         $plans = $this->plans->getActive();
-        $selected = $selectedSlug === null ? null : $plans->firstWhere('slug', $selectedSlug);
-        $effective = $this->effectivePlan($tenant, $selected);
-        $monthly = $this->monthlyPrice($tenant, $selected);
-        $period = $this->pricing->normalizePeriod($requestedPeriod ?? $tenant->billing_period, $effective);
-        $defaultMonths = $period === PlanPricing::Yearly ? PlanPricing::YearMonths : 1;
+        $selected = ($selectedSlug === null ? null : $plans->firstWhere('slug', $selectedSlug))
+            ?? $plans->firstWhere('id', $tenant->plan_id)
+            ?? $plans->first();
+        $period = $this->pricing->normalizePeriod($requestedPeriod ?? $tenant->billing_period, $selected);
 
-        $options = [];
-
-        if ($effective !== null) {
-            foreach ([1, 3, 6, 12] as $months) {
-                $options[] = $this->pricing->amountForMonths($effective, $months, $tenant);
-            }
-        }
-
-        $planPricing = $plans->mapWithKeys(fn (Plan $plan): array => [$plan->id => [
-            'monthly' => $this->pricing->amountFor($plan, PlanPricing::Monthly, $tenant),
-            'yearly' => $this->pricing->supportsYearly($plan) ? $this->pricing->amountFor($plan, PlanPricing::Yearly, $tenant) : null,
+        $planQuotes = $plans->mapWithKeys(fn (Plan $plan): array => [$plan->id => [
+            'monthly' => $this->payableQuote($tenant, $plan, PlanPricing::Monthly),
+            'yearly' => $this->pricing->supportsYearly($plan) ? $this->payableQuote($tenant, $plan, PlanPricing::Yearly) : null,
         ]])->all();
 
         return [
             'summary' => $this->summary($tenant),
             'tenant' => $tenant,
             'valid_until' => $this->subscriptions->validUntil($tenant),
-            'monthly_price' => $monthly,
-            'renewal_options' => $options,
             'plans' => $plans,
             'selected_plan' => $selected,
-            'plan_prices' => $plans->mapWithKeys(fn (Plan $plan): array => [$plan->id => $this->monthlyPrice($tenant, $plan)])->all(),
-            'plan_pricing' => $planPricing,
+            'plan_quotes' => $planQuotes,
             'billing_period' => $period,
-            'yearly_available' => collect($planPricing)->contains(fn (array $pricing): bool => $pricing['yearly'] !== null),
-            'default_months' => $defaultMonths,
-            'default_amount' => collect($options)->firstWhere('months', $defaultMonths)['amount'] ?? null,
-            'period_amounts' => collect($options)->mapWithKeys(fn (array $option): array => [$option['months'] => $option['amount']])->all(),
-            'quote' => $effective === null ? null : $this->pricing->amountFor($effective, $period, $tenant),
+            'quote' => $this->tenantQuote($tenant),
+            'yearly_available' => $plans->contains(fn (Plan $plan): bool => $this->pricing->supportsYearly($plan)),
             'gst_percent' => self::GstRatePercent,
             'instructions' => $this->settings->paymentInstructions(),
             'qr_url' => $this->qrUrl(),
@@ -149,20 +159,22 @@ class SalonSubscriptionService
         ];
     }
 
-    /** @param array{amount: float|int|string, paid_on: string, mode: string, utr: string, months: int|string, plan_id?: int|string|null} $data */
+    /** @param array{plan_id: int|string, period: string, paid_on: string, mode: string, utr: string} $data */
     public function submitPaymentRequest(Tenant $tenant, User $user, array $data, ?UploadedFile $receipt): PaymentRequest
     {
+        $plan = $this->plans->findById((int) $data['plan_id']);
+        $quote = $this->payableQuote($tenant, $plan, $data['period']);
         $receiptPath = $receipt?->store("payment-receipts/{$tenant->id}", self::ReceiptDisk);
 
         return $this->subscriptionRepository->createPaymentRequest([
             'tenant_id' => $tenant->id,
-            'plan_id' => $data['plan_id'] ?? $tenant->plan_id,
+            'plan_id' => $plan->id,
             'submitted_by' => $user->id,
-            'amount' => $data['amount'],
+            'amount' => $quote['total'],
             'mode' => $data['mode'],
             'utr' => $data['utr'],
             'paid_on' => $data['paid_on'],
-            'months' => (int) $data['months'],
+            'months' => $quote['months'],
             'receipt_path' => $receiptPath,
             'status' => 'pending',
         ]);

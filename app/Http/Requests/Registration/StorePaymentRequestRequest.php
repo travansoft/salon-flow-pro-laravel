@@ -2,7 +2,8 @@
 
 namespace App\Http\Requests\Registration;
 
-use App\Services\SalonSubscriptionService;
+use App\Models\Plan;
+use App\Services\PlanPricing;
 use App\Services\TenantContext;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -24,7 +25,8 @@ class StorePaymentRequestRequest extends FormRequest
         $tenantId = app(TenantContext::class)->get()?->id;
 
         return [
-            'amount' => ['required', 'numeric', 'min:1', 'max:10000000'],
+            'plan_id' => ['required', 'integer', Rule::exists('plans', 'id')->where('is_active', true)],
+            'period' => ['required', Rule::in([PlanPricing::Monthly, PlanPricing::Yearly])],
             'paid_on' => ['required', 'date', 'before_or_equal:today', 'after:'.now()->subYear()->toDateString()],
             'mode' => ['required', Rule::in(['upi', 'neft', 'imps', 'rtgs'])],
             'utr' => [
@@ -34,8 +36,6 @@ class StorePaymentRequestRequest extends FormRequest
                 'max:60',
                 Rule::unique('payment_requests', 'utr')->where('tenant_id', $tenantId)->where('status', 'pending'),
             ],
-            'months' => ['required', 'integer', 'min:1', 'max:12'],
-            'plan_id' => ['nullable', 'integer', Rule::exists('plans', 'id')->where('is_active', true)],
             'receipt' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
         ];
     }
@@ -46,25 +46,18 @@ class StorePaymentRequestRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
-            if ($validator->errors()->hasAny(['amount', 'months', 'plan_id'])) {
+            if ($validator->errors()->hasAny(['plan_id', 'period'])) {
                 return;
             }
 
-            $tenant = app(TenantContext::class)->get();
-
-            if ($tenant === null) {
+            if ($this->input('period') !== PlanPricing::Yearly) {
                 return;
             }
 
-            $months = (int) $this->input('months');
-            $minimum = app(SalonSubscriptionService::class)->minimumAmount(
-                $tenant,
-                filled($this->input('plan_id')) ? (int) $this->input('plan_id') : null,
-                $months,
-            );
+            $plan = Plan::query()->find((int) $this->input('plan_id'));
 
-            if ($minimum !== null && (float) $this->input('amount') < $minimum - 0.01) {
-                $validator->errors()->add('amount', "The amount looks lower than the plan price for {$months} ".($months === 1 ? 'month' : 'months').'.');
+            if ($plan !== null && ! app(PlanPricing::class)->supportsYearly($plan)) {
+                $validator->errors()->add('period', 'Yearly billing is not available for this plan.');
             }
         }];
     }
@@ -76,6 +69,7 @@ class StorePaymentRequestRequest extends FormRequest
     {
         return [
             'utr.unique' => 'A payment with this reference number is already awaiting review.',
+            'plan_id.required' => 'Please choose a plan.',
         ];
     }
 }

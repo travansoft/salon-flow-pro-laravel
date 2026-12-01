@@ -99,18 +99,14 @@ class SalonRegistrationService
         return $this->salonSubscriptions->pageData($tenant);
     }
 
-    /** @return array{subdomain: string, path: string} */
-    public function loginUrls(Tenant $tenant): array
+    public function loginUrl(Tenant $tenant): string
     {
         $scheme = request()->getScheme();
         $host = config('tenancy.main_domain');
         $port = request()->getPort();
         $hostWithPort = in_array($port, [80, 443], true) ? $host : "{$host}:{$port}";
 
-        return [
-            'subdomain' => "{$scheme}://{$tenant->subdomain}.{$hostWithPort}/login",
-            'path' => "{$scheme}://{$hostWithPort}/{$tenant->slug}/login",
-        ];
+        return "{$scheme}://{$hostWithPort}/{$tenant->slug}/login";
     }
 
     public function trialDays(): int

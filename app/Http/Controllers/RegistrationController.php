@@ -59,7 +59,7 @@ class RegistrationController extends Controller
 
         return view('public.verify-success', [
             'tenant' => $tenant,
-            'urls' => $this->registration->loginUrls($tenant),
+            'loginUrl' => $this->registration->loginUrl($tenant),
             'due' => $tenant->signup_mode === 'pay_now' ? $this->registration->paymentDue($tenant) : null,
         ]);
     }

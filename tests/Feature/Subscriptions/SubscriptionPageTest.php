@@ -59,24 +59,26 @@ class SubscriptionPageTest extends TestCase
     private function paymentPayload(array $overrides = []): array
     {
         return array_merge([
-            'amount' => 999,
+            'plan_id' => $this->tenant->plan_id,
+            'period' => 'monthly',
             'paid_on' => now()->toDateString(),
             'mode' => 'neft',
             'utr' => 'NEFT0000123456',
-            'months' => 1,
         ], $overrides);
     }
 
-    public function test_owner_sees_plan_validity_amount_due_and_gst_note(): void
+    public function test_owner_sees_plan_validity_amount_due_and_gst_total(): void
     {
         $response = $this->actingAs($this->owner)->getFromTenant('/subscription');
 
         $response->assertOk()
             ->assertSee('Growth')
             ->assertSee('Free trial')
-            ->assertSee('5 days left')
+            ->assertSee('5 days')
             ->assertSee('999.00')
-            ->assertSee('+18% GST');
+            ->assertSee('179.82')
+            ->assertSee('1,178.82')
+            ->assertSee('18% GST');
     }
 
     public function test_custom_price_overrides_plan_price_in_amount_due(): void
@@ -85,7 +87,24 @@ class SubscriptionPageTest extends TestCase
 
         $response = $this->actingAs($this->owner)->getFromTenant('/subscription');
 
-        $response->assertSee('750.00')->assertSee('2,250.00');
+        $response->assertSee('750.00')->assertSee('135.00')->assertSee('885.00');
+    }
+
+    public function test_amount_paid_is_not_an_editable_field(): void
+    {
+        $response = $this->actingAs($this->owner)->getFromTenant('/subscription');
+
+        $response->assertDontSee('name="amount"', false)->assertDontSee('name="months"', false);
+    }
+
+    public function test_submitted_amount_and_months_are_ignored_and_computed_with_gst(): void
+    {
+        $this->actingAs($this->owner)->post($this->tenantUrl('/subscription/payment-requests'), $this->paymentPayload([
+            'amount' => 1,
+            'months' => 12,
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('payment_requests', ['tenant_id' => $this->tenant->id, 'amount' => 1178.82, 'months' => 1]);
     }
 
     public function test_only_enabled_payment_instructions_are_shown(): void
@@ -141,15 +160,14 @@ class SubscriptionPageTest extends TestCase
     public function test_payment_request_validation(): void
     {
         $response = $this->actingAs($this->owner)->post($this->tenantUrl('/subscription/payment-requests'), [
-            'amount' => 0,
+            'period' => 'weekly',
             'paid_on' => now()->addDay()->toDateString(),
             'mode' => 'cheque',
             'utr' => '1',
-            'months' => 13,
             'receipt' => UploadedFile::fake()->create('virus.exe', 10),
         ]);
 
-        $response->assertSessionHasErrors(['amount', 'paid_on', 'mode', 'utr', 'months', 'receipt']);
+        $response->assertSessionHasErrors(['plan_id', 'period', 'paid_on', 'mode', 'utr', 'receipt']);
         $this->assertDatabaseCount('payment_requests', 0);
     }
 

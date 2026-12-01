@@ -19,8 +19,8 @@
 
             <p><a class="btn" href="{{ $due['summary']['renew_url'] }}">Log in to complete your payment</a></p>
         @else
-            <p><a class="btn" href="{{ $urls['subdomain'] }}">Sign in to your salon</a></p>
-            <p style="font-size:.9rem;color:var(--brand-muted)">Or use <a href="{{ $urls['path'] }}">{{ $urls['path'] }}</a></p>
+            <p><a class="btn" href="{{ $loginUrl }}">Sign in to your salon</a></p>
+            <p style="font-size:.9rem;color:var(--brand-muted)">Your sign-in address: <a href="{{ $loginUrl }}">{{ $loginUrl }}</a></p>
         @endif
     </section>
 @endsection

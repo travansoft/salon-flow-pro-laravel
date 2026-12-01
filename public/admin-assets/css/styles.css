@@ -915,3 +915,244 @@ button.sfp-btn-link {
     width: 2px;
     background: #94A19D;
 }
+
+/* ---- Subscription page ---- */
+
+.sub-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.sub-stat {
+    background: #fff;
+    border: 1px solid #E3EAE8;
+    border-radius: 16px;
+    padding: 16px 18px;
+}
+
+.sub-stat-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #66736F;
+}
+
+.sub-stat-value {
+    font-size: 18px;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+.sub-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 22px;
+    align-items: start;
+}
+
+.sub-aside {
+    position: sticky;
+    top: 20px;
+}
+
+.sub-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.sub-step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #9F005D;
+    color: #fff;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sub-toggle {
+    display: inline-flex;
+    background: #F5EFF3;
+    border-radius: 999px;
+    padding: 4px;
+    margin-bottom: 16px;
+}
+
+.sub-toggle button {
+    border: none;
+    background: transparent;
+    border-radius: 999px;
+    padding: 8px 20px;
+    font-size: 13.5px;
+    cursor: pointer;
+}
+
+.sub-toggle button.active {
+    background: #9F005D;
+    color: #fff;
+}
+
+.sub-plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+}
+
+.sub-plan {
+    position: relative;
+    display: block;
+    border: 2px solid #E3EAE8;
+    border-radius: 16px;
+    padding: 18px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+}
+
+.sub-plan:hover {
+    border-color: #D9B3C8;
+}
+
+.sub-plan.selected {
+    border-color: #9F005D;
+    background: #FBEAF3;
+}
+
+.sub-plan input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sub-plan-name {
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.sub-plan-price {
+    font-size: 26px;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+.sub-plan-per {
+    font-size: 13px;
+    color: #66736F;
+}
+
+.sub-plan-note {
+    font-size: 12.5px;
+    color: #1F7A4D;
+    margin-top: 6px;
+    min-height: 18px;
+}
+
+.sub-plan-badge {
+    display: inline-block;
+    font-size: 11px;
+    background: #F6C85F;
+    color: #3d2d00;
+    border-radius: 999px;
+    padding: 2px 9px;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+.sub-plan-check {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    color: #9F005D;
+    font-size: 20px;
+    display: none;
+}
+
+.sub-plan.selected .sub-plan-check {
+    display: block;
+}
+
+.sub-pay-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.sub-pay-box {
+    border: 1px solid #E3EAE8;
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.sub-pay-box-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #66736F;
+    margin-bottom: 6px;
+}
+
+.sub-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+}
+
+.sub-summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    font-size: 14.5px;
+}
+
+.sub-summary-total {
+    border-top: 1px dashed #D1DBD8;
+    margin-top: 6px;
+    padding-top: 14px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.sub-summary-total strong {
+    font-size: 26px;
+    color: #9F005D;
+}
+
+.sub-summary-hint {
+    font-size: 12.5px;
+    color: #66736F;
+    margin: 6px 0 16px;
+}
+
+.sub-submit {
+    width: 100%;
+    text-align: center;
+}
+
+@media (max-width: 991px) {
+    .sub-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sub-aside {
+        position: static;
+    }
+
+    .sub-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 575px) {
+    .sub-form-grid {
+        grid-template-columns: 1fr;
+    }
+}

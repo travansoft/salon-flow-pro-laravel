@@ -46,10 +46,10 @@ class SubscriptionPlanSelectTest extends TestCase
         $response = $this->actingAs($this->owner)->getFromTenant('/subscription');
 
         $response->assertOk()
-            ->assertSee('Choose plan')
-            ->assertSee('?plan=starter', false)
-            ->assertSee('?plan=pro', false)
-            ->assertSee('Enter the UTR and upload your receipt');
+            ->assertSee('Choose your plan')
+            ->assertSee('data-plan="'.Plan::query()->where('slug', 'starter')->value('id').'"', false)
+            ->assertSee('data-plan="'.Plan::query()->where('slug', 'pro')->value('id').'"', false)
+            ->assertSee('Pay the amount shown');
     }
 
     public function test_selecting_a_plan_shows_its_amount_and_prefills_the_form(): void
@@ -59,9 +59,9 @@ class SubscriptionPlanSelectTest extends TestCase
         $response = $this->actingAs($this->owner)->getFromTenant('/subscription?plan=starter');
 
         $response->assertOk()
-            ->assertSee('Amount due for Starter')
-            ->assertSee('name="plan_id" value="'.$starter->id.'"', false)
-            ->assertSee('value="'.number_format((float) $starter->price_monthly, 2, '.', '').'"', false);
+            ->assertSee('<input type="radio" name="plan_id" value="'.$starter->id.'" form="pay-form" checked>', false)
+            ->assertSee('Total payable')
+            ->assertSee('588.82');
     }
 
     public function test_custom_price_is_used_for_the_selected_plan(): void
@@ -70,14 +70,16 @@ class SubscriptionPlanSelectTest extends TestCase
 
         $response = $this->actingAs($this->owner)->getFromTenant('/subscription?plan=pro');
 
-        $response->assertSee('400.00')->assertSee('1,200.00');
+        $response->assertSee('400.00')->assertSee('72.00')->assertSee('472.00');
     }
 
     public function test_unknown_plan_query_falls_back_to_the_current_plan(): void
     {
+        $growth = Plan::query()->where('slug', 'growth')->firstOrFail();
+
         $response = $this->actingAs($this->owner)->getFromTenant('/subscription?plan=ghost');
 
-        $response->assertOk()->assertDontSee('name="plan_id"', false);
+        $response->assertOk()->assertSee('name="plan_id" value="'.$growth->id.'" form="pay-form" checked', false);
     }
 
     public function test_payment_request_stores_the_selected_plan(): void
@@ -85,11 +87,10 @@ class SubscriptionPlanSelectTest extends TestCase
         $pro = Plan::query()->where('slug', 'pro')->firstOrFail();
 
         $this->actingAs($this->owner)->postToTenant('/subscription/payment-requests', [
-            'amount' => 1999,
             'paid_on' => now()->toDateString(),
             'mode' => 'upi',
             'utr' => 'UTR1234567890',
-            'months' => 1,
+            'period' => 'monthly',
             'plan_id' => $pro->id,
         ])->assertRedirect();
 
@@ -102,11 +103,10 @@ class SubscriptionPlanSelectTest extends TestCase
         $plan->update(['is_active' => false]);
 
         $response = $this->actingAs($this->owner)->postToTenant('/subscription/payment-requests', [
-            'amount' => 499,
             'paid_on' => now()->toDateString(),
             'mode' => 'upi',
             'utr' => 'UTR1234567891',
-            'months' => 1,
+            'period' => 'monthly',
             'plan_id' => $plan->id,
         ]);
 
@@ -128,6 +128,6 @@ class SubscriptionPlanSelectTest extends TestCase
             return;
         }
 
-        $response->assertDontSee('?plan=starter', false);
+        $response->assertDontSee('name="plan_id"', false);
     }
 }

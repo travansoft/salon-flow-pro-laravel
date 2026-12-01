@@ -49,6 +49,19 @@ class VerifySalonEmailTest extends TestCase
         $this->assertEqualsWithDelta(now()->addDays(14)->timestamp, $tenant->trial_ends_at->timestamp, 5);
     }
 
+    public function test_sign_in_button_points_to_the_salon_path_login(): void
+    {
+        $tenant = $this->registerTenant();
+        $mainDomain = config('tenancy.main_domain');
+
+        $response = $this->get($this->verificationUrl($tenant));
+
+        $response->assertOk()
+            ->assertSee('Sign in to your salon')
+            ->assertSee("{$mainDomain}/glowstudio/login", false)
+            ->assertDontSee("glowstudio.{$mainDomain}", false);
+    }
+
     public function test_mail_contains_a_working_signed_link(): void
     {
         $tenant = $this->registerTenant();

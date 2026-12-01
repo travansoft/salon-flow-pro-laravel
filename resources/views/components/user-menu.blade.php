@@ -8,6 +8,9 @@
             <div class="sfp-user-menu-role">{{ auth()->user()->getRoleNames()->first() ?? '—' }}</div>
         </div>
         <a href="{{ $tenantUrl->route('profile.show') }}" class="sfp-user-menu-item">My profile</a>
+        @can('subscription.view')
+            <a href="{{ $tenantUrl->route('subscription.show') }}" class="sfp-user-menu-item">Subscription</a>
+        @endcan
         <a href="{{ $tenantUrl->route('password.edit') }}" class="sfp-user-menu-item">Change password</a>
         <form action="{{ $tenantUrl->route('logout') }}" method="POST">
             @csrf
