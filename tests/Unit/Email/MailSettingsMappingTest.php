@@ -68,6 +68,23 @@ class MailSettingsMappingTest extends TestCase
         $this->assertArrayNotHasKey('mail.mailers.smtp.host', $config);
     }
 
+    public function test_graph_mailer_maps_credentials_with_secret_decrypted_and_from_as_sender(): void
+    {
+        $config = app(MailSettingsService::class)->configFor($this->stored([
+            PlatformSettingsService::MailMailer => 'graph',
+            PlatformSettingsService::MailGraphTenantId => 'tenant-1',
+            PlatformSettingsService::MailGraphClientId => 'client-1',
+            PlatformSettingsService::MailGraphClientSecret => Crypt::encryptString('graph-secret'),
+        ]));
+
+        $this->assertSame('graph', $config['mail.default']);
+        $this->assertSame('tenant-1', $config['mail.mailers.graph.tenant_id']);
+        $this->assertSame('client-1', $config['mail.mailers.graph.client_id']);
+        $this->assertSame('graph-secret', $config['mail.mailers.graph.client_secret']);
+        $this->assertSame('hello@example.com', $config['mail.mailers.graph.sender']);
+        $this->assertArrayNotHasKey('mail.mailers.smtp.host', $config);
+    }
+
     public function test_nothing_configured_maps_to_no_overrides(): void
     {
         $this->assertSame([], app(MailSettingsService::class)->configFor([]));

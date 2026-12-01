@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Mail\Transport\GraphTransport;
 use App\Repositories\Contracts\AppointmentRepositoryInterface;
 use App\Repositories\Contracts\BillDraftRepositoryInterface;
 use App\Repositories\Contracts\BillLineItemRepositoryInterface;
@@ -79,6 +80,7 @@ use App\Services\SalonSubscriptionService;
 use App\Services\SuperAdminUrl;
 use App\Services\TenantContext;
 use App\Services\TenantUrl;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -141,6 +143,8 @@ class AppServiceProvider extends ServiceProvider
         if (str_starts_with(config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
+
+        Mail::extend('graph', fn (array $config): GraphTransport => new GraphTransport($config));
 
         $this->app->make(MailSettingsService::class)->apply();
 

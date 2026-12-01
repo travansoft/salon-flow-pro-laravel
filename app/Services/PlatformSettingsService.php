@@ -50,6 +50,12 @@ class PlatformSettingsService
 
     public const MailFromName = 'mail_from_name';
 
+    public const MailGraphTenantId = 'mail_graph_tenant_id';
+
+    public const MailGraphClientId = 'mail_graph_client_id';
+
+    public const MailGraphClientSecret = 'mail_graph_client_secret';
+
     public function __construct(private PlatformSettingRepositoryInterface $settings) {}
 
     public function get(string $key, ?string $default = null): ?string

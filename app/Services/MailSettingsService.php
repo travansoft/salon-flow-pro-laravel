@@ -15,6 +15,8 @@ class MailSettingsService
 
     public const MailerLog = 'log';
 
+    public const MailerGraph = 'graph';
+
     public const CacheKey = 'platform.mail_settings';
 
     private const CacheSeconds = 60;
@@ -31,7 +33,7 @@ class MailSettingsService
     {
         $mailer = $stored[PlatformSettingsService::MailMailer] ?? null;
 
-        if ($mailer !== self::MailerSmtp && $mailer !== self::MailerLog) {
+        if (! in_array($mailer, [self::MailerSmtp, self::MailerLog, self::MailerGraph], true)) {
             return [];
         }
 
@@ -51,6 +53,17 @@ class MailSettingsService
 
         if ($mailer === self::MailerLog) {
             $config['mail.default'] = 'log';
+
+            return $config;
+        }
+
+        if ($mailer === self::MailerGraph) {
+            $config['mail.default'] = 'graph';
+            $config['mail.mailers.graph.transport'] = 'graph';
+            $config['mail.mailers.graph.tenant_id'] = $stored[PlatformSettingsService::MailGraphTenantId] ?? null;
+            $config['mail.mailers.graph.client_id'] = $stored[PlatformSettingsService::MailGraphClientId] ?? null;
+            $config['mail.mailers.graph.client_secret'] = $this->decryptPassword($stored[PlatformSettingsService::MailGraphClientSecret] ?? null);
+            $config['mail.mailers.graph.sender'] = $fromAddress;
 
             return $config;
         }
@@ -132,6 +145,9 @@ class MailSettingsService
      *     password_saved: bool,
      *     from_address: ?string,
      *     from_name: ?string,
+     *     graph_tenant_id: ?string,
+     *     graph_client_id: ?string,
+     *     graph_secret_saved: bool,
      * }
      */
     public function current(): array
@@ -148,18 +164,25 @@ class MailSettingsService
             'password_saved' => filled($stored[PlatformSettingsService::MailPassword] ?? null),
             'from_address' => $stored[PlatformSettingsService::MailFromAddress] ?? null,
             'from_name' => $stored[PlatformSettingsService::MailFromName] ?? null,
+            'graph_tenant_id' => $stored[PlatformSettingsService::MailGraphTenantId] ?? null,
+            'graph_client_id' => $stored[PlatformSettingsService::MailGraphClientId] ?? null,
+            'graph_secret_saved' => filled($stored[PlatformSettingsService::MailGraphClientSecret] ?? null),
         ];
     }
 
-    /** @param array<string, ?string> $values the new password is plain text, blank keeps the saved one */
+    /** @param array<string, ?string> $values new secrets are plain text, blank keeps the saved one */
     public function save(array $values): void
     {
-        $password = $values[PlatformSettingsService::MailPassword] ?? null;
+        foreach ([PlatformSettingsService::MailPassword, PlatformSettingsService::MailGraphClientSecret] as $secretKey) {
+            $secret = $values[$secretKey] ?? null;
 
-        if (filled($password)) {
-            $values[PlatformSettingsService::MailPassword] = Crypt::encryptString($password);
-        } else {
-            unset($values[PlatformSettingsService::MailPassword]);
+            if (filled($secret)) {
+                $values[$secretKey] = Crypt::encryptString($secret);
+
+                continue;
+            }
+
+            unset($values[$secretKey]);
         }
 
         $this->settings->setMany($values);

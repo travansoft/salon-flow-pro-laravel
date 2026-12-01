@@ -23,6 +23,7 @@
                 <label class="sfp-label">Mailer *</label>
                 <select name="mailer" class="sfp-select">
                     <option value="smtp" @selected(old('mailer', $settings['mailer'] ?? 'smtp') === 'smtp')>SMTP</option>
+                    <option value="graph" @selected(old('mailer', $settings['mailer']) === 'graph')>Microsoft 365 (Graph API, shared mailbox)</option>
                     <option value="log" @selected(old('mailer', $settings['mailer']) === 'log')>Log only (writes emails to the log, for development)</option>
                 </select>
                 @error('mailer')
@@ -74,6 +75,35 @@
                 <label class="sfp-label">Password</label>
                 <input type="password" name="password" class="sfp-input" value="" autocomplete="new-password" placeholder="{{ $settings['password_saved'] ? 'Password saved (leave blank to keep it)' : '' }}">
                 @error('password')
+                    <span class="sfp-invalid-feedback">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <h2 class="sfp-card-title" style="margin-top:8px">Microsoft 365 (Graph)</h2>
+            <p style="color:#66736F;font-size:13px">Only used when the mailer is Microsoft 365. Mail is sent as the From address below, which must be the shared mailbox.</p>
+
+            <div class="sfp-split-2">
+                <div class="sfp-field">
+                    <label class="sfp-label">Directory (tenant) ID</label>
+                    <input type="text" name="graph_tenant_id" class="sfp-input" value="{{ old('graph_tenant_id', $settings['graph_tenant_id']) }}" autocomplete="off">
+                    @error('graph_tenant_id')
+                        <span class="sfp-invalid-feedback">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="sfp-field">
+                    <label class="sfp-label">Application (client) ID</label>
+                    <input type="text" name="graph_client_id" class="sfp-input" value="{{ old('graph_client_id', $settings['graph_client_id']) }}" autocomplete="off">
+                    @error('graph_client_id')
+                        <span class="sfp-invalid-feedback">{{ $message }}</span>
+                    @enderror
+                </div>
+            </div>
+
+            <div class="sfp-field">
+                <label class="sfp-label">Client secret</label>
+                <input type="password" name="graph_client_secret" class="sfp-input" value="" autocomplete="new-password" placeholder="{{ $settings['graph_secret_saved'] ? 'Secret saved (leave blank to keep it)' : '' }}">
+                @error('graph_client_secret')
                     <span class="sfp-invalid-feedback">{{ $message }}</span>
                 @enderror
             </div>

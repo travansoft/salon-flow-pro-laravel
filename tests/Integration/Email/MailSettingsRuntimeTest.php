@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Jobs\SyncJob;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class MailSettingsRuntimeTest extends TestCase
@@ -64,6 +65,63 @@ class MailSettingsRuntimeTest extends TestCase
         event(new JobProcessing('sync', new SyncJob(app(), '{}', 'sync', 'default')));
 
         $this->assertSame('second.test', config('mail.mailers.smtp.host'));
+    }
+
+    public function test_saved_graph_settings_send_through_microsoft_graph(): void
+    {
+        Http::fake([
+            'login.microsoftonline.com/*' => Http::response(['access_token' => 'tok', 'expires_in' => 3600]),
+            'graph.microsoft.com/*' => Http::response('', 202),
+        ]);
+
+        $service = app(MailSettingsService::class);
+        $service->save([
+            PlatformSettingsService::MailMailer => 'graph',
+            PlatformSettingsService::MailFromAddress => 'noreply@runtime.test',
+            PlatformSettingsService::MailGraphTenantId => 'tenant-rt',
+            PlatformSettingsService::MailGraphClientId => '33333333-3333-3333-3333-333333333333',
+            PlatformSettingsService::MailGraphClientSecret => 'graph-pass',
+        ]);
+        $service->apply();
+
+        $result = $service->sendTest('owner@runtime.test');
+
+        $this->assertTrue($result['ok']);
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'users/noreply%40runtime.test/sendMail'));
+    }
+
+    public function test_graph_secret_is_encrypted_at_rest(): void
+    {
+        app(MailSettingsService::class)->save([
+            PlatformSettingsService::MailMailer => 'graph',
+            PlatformSettingsService::MailGraphClientSecret => 'graph-pass',
+        ]);
+
+        $raw = PlatformSetting::query()->where('key', PlatformSettingsService::MailGraphClientSecret)->value('value');
+
+        $this->assertNotSame('graph-pass', $raw);
+        $this->assertSame('graph-pass', Crypt::decryptString($raw));
+    }
+
+    public function test_graph_failure_is_reported_by_send_test(): void
+    {
+        Http::fake([
+            'login.microsoftonline.com/*' => Http::response(['error_description' => 'Invalid client secret'], 401),
+        ]);
+
+        $service = app(MailSettingsService::class);
+        $service->save([
+            PlatformSettingsService::MailMailer => 'graph',
+            PlatformSettingsService::MailFromAddress => 'noreply@runtime.test',
+            PlatformSettingsService::MailGraphTenantId => 'tenant-rt',
+            PlatformSettingsService::MailGraphClientId => '33333333-3333-3333-3333-333333333333',
+            PlatformSettingsService::MailGraphClientSecret => 'bad',
+        ]);
+
+        $result = $service->sendTest('owner@runtime.test');
+
+        $this->assertFalse($result['ok']);
+        $this->assertStringContainsString('Invalid client secret', $result['message']);
     }
 
     public function test_nothing_configured_keeps_the_default_mailer(): void

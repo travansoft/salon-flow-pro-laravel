@@ -49,6 +49,14 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        'graph' => [
+            'transport' => 'graph',
+            'tenant_id' => env('GRAPH_MAIL_TENANT_ID'),
+            'client_id' => env('GRAPH_MAIL_CLIENT_ID'),
+            'client_secret' => env('GRAPH_MAIL_CLIENT_SECRET'),
+            'sender' => env('GRAPH_MAIL_SENDER', env('MAIL_FROM_ADDRESS')),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

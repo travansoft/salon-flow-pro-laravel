@@ -106,6 +106,86 @@ class EmailSettingsTest extends TestCase
         $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->validSettings(['mailer' => 'log', 'host' => '', 'port' => '']))->assertSessionHasNoErrors();
     }
 
+    /** @return array<string, mixed> */
+    private function graphSettings(array $overrides = []): array
+    {
+        return $this->validSettings(array_merge([
+            'mailer' => 'graph',
+            'host' => '',
+            'port' => '',
+            'graph_tenant_id' => 'contoso.onmicrosoft.com',
+            'graph_client_id' => '22222222-2222-2222-2222-222222222222',
+            'graph_client_secret' => 'graph-top-secret',
+        ], $overrides));
+    }
+
+    public function test_super_admin_can_save_graph_settings(): void
+    {
+        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->graphSettings());
+
+        $response->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('platform_settings', ['key' => PlatformSettingsService::MailMailer, 'value' => 'graph']);
+        $this->assertDatabaseHas('platform_settings', ['key' => PlatformSettingsService::MailGraphTenantId, 'value' => 'contoso.onmicrosoft.com']);
+    }
+
+    public function test_graph_secret_is_encrypted_never_rendered_and_never_logged(): void
+    {
+        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->graphSettings());
+
+        $stored = app(PlatformSettingsService::class)->get(PlatformSettingsService::MailGraphClientSecret);
+        $this->assertSame('graph-top-secret', Crypt::decryptString($stored));
+
+        $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/email-settings')
+            ->assertOk()
+            ->assertDontSee('graph-top-secret')
+            ->assertSee('Secret saved');
+
+        $this->assertSame(0, SuperAdminActivityLog::query()->where('description', 'like', '%graph-top-secret%')->count());
+    }
+
+    public function test_blank_graph_secret_keeps_the_saved_one(): void
+    {
+        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->graphSettings());
+
+        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->graphSettings(['graph_client_secret' => '']))->assertSessionHasNoErrors();
+
+        $stored = app(PlatformSettingsService::class)->get(PlatformSettingsService::MailGraphClientSecret);
+        $this->assertSame('graph-top-secret', Crypt::decryptString($stored));
+    }
+
+    public function test_graph_requires_tenant_client_and_first_time_secret(): void
+    {
+        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->graphSettings([
+            'graph_tenant_id' => '',
+            'graph_client_id' => '',
+            'graph_client_secret' => '',
+        ]));
+
+        $response->assertSessionHasErrors(['graph_tenant_id', 'graph_client_id', 'graph_client_secret']);
+    }
+
+    public function test_graph_rejects_malformed_tenant_and_client_ids(): void
+    {
+        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->graphSettings([
+            'graph_tenant_id' => 'evil.com/../x?y',
+            'graph_client_id' => 'not-a-guid',
+        ]));
+
+        $response->assertSessionHasErrors(['graph_tenant_id', 'graph_client_id']);
+    }
+
+    public function test_graph_fields_are_not_required_for_smtp(): void
+    {
+        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/email-settings', $this->validSettings())->assertSessionHasNoErrors();
+    }
+
+    public function test_guest_cannot_update_graph_settings(): void
+    {
+        $this->putToSuperAdmin('/email-settings', $this->graphSettings())->assertRedirect();
+
+        $this->assertDatabaseMissing('platform_settings', ['key' => PlatformSettingsService::MailGraphClientId]);
+    }
+
     public function test_test_email_success_shows_confirmation(): void
     {
         $this->save(['mailer' => 'log']);

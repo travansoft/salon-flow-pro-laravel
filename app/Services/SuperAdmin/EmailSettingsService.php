@@ -15,6 +15,8 @@ class EmailSettingsService
         'username' => PlatformSettingsService::MailUsername,
         'from_address' => PlatformSettingsService::MailFromAddress,
         'from_name' => PlatformSettingsService::MailFromName,
+        'graph_tenant_id' => PlatformSettingsService::MailGraphTenantId,
+        'graph_client_id' => PlatformSettingsService::MailGraphClientId,
     ];
 
     public function __construct(
@@ -33,6 +35,7 @@ class EmailSettingsService
     {
         $before = $this->mailSettings->current();
         $passwordChanged = filled($values[PlatformSettingsService::MailPassword] ?? null);
+        $graphSecretChanged = filled($values[PlatformSettingsService::MailGraphClientSecret] ?? null);
 
         $this->mailSettings->save($values);
 
@@ -47,6 +50,10 @@ class EmailSettingsService
 
         if ($passwordChanged) {
             $changes[] = 'password';
+        }
+
+        if ($graphSecretChanged) {
+            $changes[] = 'graph_client_secret';
         }
 
         $summary = $changes === [] ? 'no changes' : implode(', ', $changes);
