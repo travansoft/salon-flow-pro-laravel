@@ -57,12 +57,12 @@ class PaytmGatewayTest extends TestCase
 
         $this->assertSame('tok-1', $session->data['token']);
         $this->assertSame('1178.82', $session->data['amount']);
-        $this->assertStringContainsString('securegw-stage.paytm.in/merchantpgpui/checkoutjs/merchants/TESTMID0000000000001.js', $session->data['script_url']);
+        $this->assertStringContainsString('securestage.paytmpayments.com/merchantpgpui/checkoutjs/merchants/TESTMID0000000000001.js', $session->data['script_url']);
 
         Http::assertSent(function (Request $request): bool {
             $body = $request['body'];
 
-            return str_starts_with($request->url(), 'https://securegw-stage.paytm.in/theia/api/v1/initiateTransaction')
+            return str_starts_with($request->url(), 'https://securestage.paytmpayments.com/theia/api/v1/initiateTransaction')
                 && $body['orderId'] === 'SFP1ORDER'
                 && $body['txnAmount']['value'] === '1178.82'
                 && $body['callbackUrl'] === 'https://x.test/callback'
@@ -76,7 +76,7 @@ class PaytmGatewayTest extends TestCase
 
         $this->driver()->initiate($this->gateway('live'), $this->transaction(), 'https://x.test/cb', 'C1');
 
-        Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://securegw.paytm.in/'));
+        Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://securegw.paytmpayments.com/'));
     }
 
     public function test_host_override_wins_over_the_mode_default(): void

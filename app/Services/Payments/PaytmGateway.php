@@ -19,9 +19,9 @@ class PaytmGateway implements PaymentGatewayDriver
 {
     public const Code = 'paytm';
 
-    private const TestHost = 'https://securegw-stage.paytm.in';
+    private const TestHost = 'https://securestage.paytmpayments.com';
 
-    private const LiveHost = 'https://securegw.paytm.in';
+    private const LiveHost = 'https://securegw.paytmpayments.com';
 
     private const TimeoutSeconds = 20;
 
