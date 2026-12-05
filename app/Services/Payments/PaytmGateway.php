@@ -213,15 +213,13 @@ class PaytmGateway implements PaymentGatewayDriver
     {
         $key = $this->required($gateway, 'merchant_key');
         $signature = $this->checksum->generate(json_encode($body, JSON_UNESCAPED_SLASHES), $key);
+        $payload = json_encode(['body' => $body, 'head' => ['signature' => $signature]], JSON_UNESCAPED_SLASHES);
 
         try {
             $response = Http::timeout(self::TimeoutSeconds)
                 ->acceptJson()
-                ->asJson()
-                ->post($this->host($gateway).$path.($query === [] ? '' : '?'.http_build_query($query)), [
-                    'body' => $body,
-                    'head' => ['signature' => $signature],
-                ]);
+                ->withBody($payload, 'application/json')
+                ->post($this->host($gateway).$path.($query === [] ? '' : '?'.http_build_query($query)));
         } catch (ConnectionException $exception) {
             throw new GatewayException('Could not reach Paytm. Please try again.', 0, $exception);
         }
