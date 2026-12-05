@@ -3,14 +3,11 @@
 namespace App\Services;
 
 use App\Enums\SubscriptionStatus;
-use App\Models\PaymentRequest;
 use App\Models\Plan;
 use App\Models\Tenant;
-use App\Models\User;
+use App\Repositories\Contracts\GatewayTransactionRepositoryInterface;
 use App\Repositories\Contracts\PlanRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionRepositoryInterface;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 class SalonSubscriptionService
 {
@@ -18,14 +15,12 @@ class SalonSubscriptionService
 
     private const BannerDays = 7;
 
-    private const ReceiptDisk = 'local';
-
     public function __construct(
         private SubscriptionService $subscriptions,
         private SubscriptionRepositoryInterface $subscriptionRepository,
-        private PlatformSettingsService $settings,
         private PlanRepositoryInterface $plans,
         private PlanPricing $pricing,
+        private GatewayTransactionRepositoryInterface $gatewayTransactions,
     ) {}
 
     /**
@@ -148,62 +143,13 @@ class SalonSubscriptionService
             'plans' => $plans,
             'selected_plan' => $selected,
             'plan_quotes' => $planQuotes,
+            'selected_quote' => $selected === null ? null : ($planQuotes[$selected->id][$period] ?? $planQuotes[$selected->id]['monthly']),
             'billing_period' => $period,
             'quote' => $this->tenantQuote($tenant),
             'yearly_available' => $plans->contains(fn (Plan $plan): bool => $this->pricing->supportsYearly($plan)),
             'gst_percent' => self::GstRatePercent,
-            'instructions' => $this->settings->paymentInstructions(),
-            'qr_url' => $this->qrUrl(),
             'payments' => $this->subscriptionRepository->paymentsFor($tenant->id),
-            'requests' => $this->subscriptionRepository->paymentRequestsFor($tenant->id),
+            'transactions' => $this->gatewayTransactions->forTenant($tenant->id),
         ];
-    }
-
-    /** @param array{plan_id: int|string, period: string, paid_on: string, mode: string, utr: string} $data */
-    public function submitPaymentRequest(Tenant $tenant, User $user, array $data, ?UploadedFile $receipt): PaymentRequest
-    {
-        $plan = $this->plans->findById((int) $data['plan_id']);
-        $quote = $this->payableQuote($tenant, $plan, $data['period']);
-        $receiptPath = $receipt?->store("payment-receipts/{$tenant->id}", self::ReceiptDisk);
-
-        return $this->subscriptionRepository->createPaymentRequest([
-            'tenant_id' => $tenant->id,
-            'plan_id' => $plan->id,
-            'submitted_by' => $user->id,
-            'amount' => $quote['total'],
-            'mode' => $data['mode'],
-            'utr' => $data['utr'],
-            'paid_on' => $data['paid_on'],
-            'months' => $quote['months'],
-            'receipt_path' => $receiptPath,
-            'status' => 'pending',
-        ]);
-    }
-
-    public function findOwnedRequest(Tenant $tenant, int $requestId): ?PaymentRequest
-    {
-        $request = $this->subscriptionRepository->findPaymentRequest($requestId);
-
-        if ($request === null || $request->tenant_id !== $tenant->id) {
-            return null;
-        }
-
-        return $request;
-    }
-
-    public function qrUrl(): ?string
-    {
-        $path = $this->settings->paymentInstructions()['upi']['qr_path'];
-
-        if ($path === null || ! Storage::disk('public')->exists($path)) {
-            return null;
-        }
-
-        return Storage::disk('public')->url($path);
-    }
-
-    public function receiptDisk(): string
-    {
-        return self::ReceiptDisk;
     }
 }

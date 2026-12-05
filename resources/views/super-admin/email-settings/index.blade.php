@@ -66,6 +66,19 @@
     </div>
 
     <div class="sfp-card" style="margin-top:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="sfp-card-title">Admin notifications</div>
+            <a href="{{ $superAdminUrl->route('superAdmin.emailSettings.notifications.edit') }}" class="sfp-btn-outline">Edit</a>
+        </div>
+        <p style="color:#66736F;font-size:13px">Emailed when a new salon verifies its email and when a salon submits a payment.</p>
+        @forelse($settings['notification_emails'] as $email)
+            <p style="margin:4px 0">{{ $email }}</p>
+        @empty
+            <p style="color:#94A19D">No recipients. Nobody is notified.</p>
+        @endforelse
+    </div>
+
+    <div class="sfp-card" style="margin-top:20px">
         <h2 class="sfp-card-title">Send test email</h2>
         <p style="color:#66736F;font-size:13px">Sends using the active mailer: <strong>{{ $settings['active_label'] }}</strong>.</p>
 

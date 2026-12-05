@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Email;
 
+use App\Services\AdminNotificationService;
 use App\Services\MailSettingsService;
 use App\Services\SuperAdmin\EmailSettingsService;
 use App\Services\SuperAdmin\SuperAdminActivityLogger;
@@ -33,7 +34,10 @@ class EmailSettingsOverviewTest extends TestCase
         $mailSettings = Mockery::mock(MailSettingsService::class);
         $mailSettings->shouldReceive('current')->andReturn($this->current($current));
 
-        return (new EmailSettingsService($mailSettings, Mockery::mock(SuperAdminActivityLogger::class)))->overview();
+        $notifications = Mockery::mock(AdminNotificationService::class);
+        $notifications->shouldReceive('recipients')->andReturn([]);
+
+        return (new EmailSettingsService($mailSettings, Mockery::mock(SuperAdminActivityLogger::class), $notifications))->overview();
     }
 
     public function test_nothing_saved_reports_the_server_default_and_nothing_configured(): void

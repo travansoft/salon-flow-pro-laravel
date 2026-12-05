@@ -3,7 +3,6 @@
 namespace Tests\Integration\Subscriptions;
 
 use App\Enums\SubscriptionStatus;
-use App\Models\PaymentRequest;
 use App\Models\Plan;
 use App\Models\Tenant;
 use App\Services\SalonRegistrationService;
@@ -66,19 +65,16 @@ class PayNowSignupTest extends TestCase
         $this->assertNotNull($tenant->trial_ends_at);
     }
 
-    public function test_approving_first_payment_activates_a_locked_pay_now_tenant_from_today(): void
+    public function test_first_payment_activates_a_locked_pay_now_tenant_from_today(): void
     {
         $tenant = $this->register(['plan_slug' => 'pro', 'pay_now' => true]);
         $tenant = app(SalonRegistrationService::class)->verify($tenant);
-        $request = PaymentRequest::factory()->create([
-            'tenant_id' => $tenant->id,
-            'plan_id' => $tenant->plan_id,
+        app(SubscriptionService::class)->recordPayment($tenant, [
             'amount' => 1999,
+            'method' => 'paytm',
             'months' => 2,
-            'mode' => 'upi',
+            'plan_id' => $tenant->plan_id,
         ]);
-
-        app(SubscriptionService::class)->approvePaymentRequest($request);
 
         $tenant->refresh();
         $this->assertSame(SubscriptionStatus::Active, $tenant->subscription_status);

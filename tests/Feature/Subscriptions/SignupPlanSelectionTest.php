@@ -129,28 +129,6 @@ class SignupPlanSelectionTest extends TestCase
             ->assertStatus(422)->assertJsonValidationErrors('pay_now');
     }
 
-    public function test_verify_for_pay_now_leaves_tenant_locked_and_shows_payment_instructions_and_amount(): void
-    {
-        $this->setting('payment_upi_enabled', '1');
-        $this->setting('payment_upi_id', 'travasalon@upi');
-        $this->post($this->mainUrl('/register'), $this->registrationPayload(['plan_slug' => 'pro', 'pay_now' => '1']));
-        $tenant = Tenant::query()->firstOrFail();
-
-        $response = $this->verify($tenant);
-
-        $response->assertOk()
-            ->assertSee('glowstudio')
-            ->assertSee('travasalon@upi')
-            ->assertSee('1,999')
-            ->assertSee('for the first month, + 18% GST')
-            ->assertSee('Log in to complete your payment')
-            ->assertSee('/glowstudio/subscription');
-        $tenant->refresh();
-        $this->assertTrue($tenant->is_active);
-        $this->assertSame(SubscriptionStatus::Locked, $tenant->subscription_status);
-        $this->assertNull($tenant->trial_ends_at);
-    }
-
     public function test_verify_for_trial_is_unchanged_and_shows_sign_in(): void
     {
         $this->post($this->mainUrl('/register'), $this->registrationPayload(['plan_slug' => 'starter']));

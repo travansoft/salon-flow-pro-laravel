@@ -3,7 +3,6 @@
 namespace Tests\Integration\Subscriptions;
 
 use App\Enums\SubscriptionStatus;
-use App\Models\PaymentRequest;
 use App\Models\Plan;
 use App\Models\SubscriptionPayment;
 use App\Models\Tenant;
@@ -17,14 +16,12 @@ class YearlyPaymentApprovalTest extends TestCase
 
     private function approve(Tenant $tenant): SubscriptionPayment
     {
-        $request = PaymentRequest::factory()->create([
-            'tenant_id' => $tenant->id,
-            'plan_id' => Plan::factory()->create(['price_monthly' => 999, 'price_yearly' => 9990])->id,
+        return app(SubscriptionService::class)->recordPayment($tenant, [
             'amount' => 9990,
+            'method' => 'paytm',
             'months' => 12,
+            'plan_id' => Plan::factory()->create(['price_monthly' => 999, 'price_yearly' => 9990])->id,
         ]);
-
-        return app(SubscriptionService::class)->approvePaymentRequest($request);
     }
 
     public function test_approving_a_twelve_month_request_from_locked_extends_exactly_twelve_months(): void

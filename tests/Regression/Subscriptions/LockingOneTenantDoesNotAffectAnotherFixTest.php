@@ -5,7 +5,6 @@ namespace Tests\Regression\Subscriptions;
 use App\Enums\SubscriptionStatus;
 use App\Models\Branch;
 use App\Models\MainDomain;
-use App\Models\PaymentRequest;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\SubscriptionService;
@@ -73,14 +72,5 @@ class LockingOneTenantDoesNotAffectAnotherFixTest extends TestCase
 
         $this->assertSame(SubscriptionStatus::Locked, $this->locked->refresh()->subscription_status);
         $this->assertSame(SubscriptionStatus::Trialing, $this->healthy->refresh()->subscription_status);
-    }
-
-    public function test_payment_requests_are_only_visible_to_their_own_tenant(): void
-    {
-        PaymentRequest::factory()->create(['tenant_id' => $this->locked->id, 'utr' => 'LOCKED-ONLY-REF']);
-
-        $this->actingAs($this->healthyOwner)->get('http://healthysalon.salonflow.test/subscription')
-            ->assertOk()
-            ->assertDontSee('LOCKED-ONLY-REF');
     }
 }

@@ -22,6 +22,7 @@ class SalonRegistrationService
         private SalonSubscriptionService $salonSubscriptions,
         private PlanRepositoryInterface $plans,
         private PlanPricing $pricing,
+        private AdminNotificationService $adminNotifications,
     ) {}
 
     /** @param array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string, billing_period?: ?string} $data */
@@ -62,11 +63,13 @@ class SalonRegistrationService
             return $tenant;
         }
 
-        if ($tenant->signup_mode === 'pay_now') {
-            return $this->subscriptions->activateAwaitingPayment($tenant);
-        }
+        $verified = $tenant->signup_mode === 'pay_now'
+            ? $this->subscriptions->activateAwaitingPayment($tenant)
+            : $this->subscriptions->startTrial($tenant);
 
-        return $this->subscriptions->startTrial($tenant);
+        $this->adminNotifications->salonVerified($verified);
+
+        return $verified;
     }
 
     /**

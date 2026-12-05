@@ -12,28 +12,6 @@ class PlatformSettingsService
 
     public const TrialPlanSlug = 'trial_plan_slug';
 
-    public const UpiId = 'payment_upi_id';
-
-    public const UpiQrPath = 'payment_upi_qr_path';
-
-    public const UpiEnabled = 'payment_upi_enabled';
-
-    public const BankEnabled = 'payment_bank_enabled';
-
-    public const BankHolder = 'payment_bank_holder';
-
-    public const BankAccountNumber = 'payment_bank_account_number';
-
-    public const BankIfsc = 'payment_bank_ifsc';
-
-    public const BankName = 'payment_bank_name';
-
-    public const BankBranch = 'payment_bank_branch';
-
-    public const BankAccountType = 'payment_bank_account_type';
-
-    public const PaymentNote = 'payment_note';
-
     public const MailMailer = 'mail_mailer';
 
     public const MailHost = 'mail_host';
@@ -49,6 +27,8 @@ class PlatformSettingsService
     public const MailFromAddress = 'mail_from_address';
 
     public const MailFromName = 'mail_from_name';
+
+    public const NotifyEmails = 'notify_emails';
 
     public const MailGraphTenantId = 'mail_graph_tenant_id';
 
@@ -85,35 +65,5 @@ class PlatformSettingsService
     public function trialPlanSlug(): string
     {
         return $this->get(self::TrialPlanSlug, 'growth');
-    }
-
-    /**
-     * @return array{
-     *     upi: array{enabled: bool, id: ?string, qr_path: ?string},
-     *     bank: array{enabled: bool, holder: ?string, account_number: ?string, ifsc: ?string, bank_name: ?string, branch: ?string, account_type: ?string},
-     *     note: ?string,
-     * }
-     */
-    public function paymentInstructions(): array
-    {
-        $all = $this->settings->all();
-
-        return [
-            'upi' => [
-                'enabled' => ($all[self::UpiEnabled] ?? '0') === '1',
-                'id' => $all[self::UpiId] ?? null,
-                'qr_path' => $all[self::UpiQrPath] ?? null,
-            ],
-            'bank' => [
-                'enabled' => ($all[self::BankEnabled] ?? '0') === '1',
-                'holder' => $all[self::BankHolder] ?? null,
-                'account_number' => $all[self::BankAccountNumber] ?? null,
-                'ifsc' => $all[self::BankIfsc] ?? null,
-                'bank_name' => $all[self::BankName] ?? null,
-                'branch' => $all[self::BankBranch] ?? null,
-                'account_type' => $all[self::BankAccountType] ?? null,
-            ],
-            'note' => $all[self::PaymentNote] ?? null,
-        ];
     }
 }

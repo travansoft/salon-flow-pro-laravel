@@ -3,34 +3,12 @@
 namespace App\Services\SuperAdmin;
 
 use App\Services\PlatformSettingsService;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 class SubscriptionSettingsService
 {
-    private const QrDirectory = 'platform';
-
-    private const PlainLogged = [
-        PlatformSettingsService::TrialDays,
-        PlatformSettingsService::TrialPlanSlug,
-        PlatformSettingsService::UpiEnabled,
-        PlatformSettingsService::BankEnabled,
-    ];
-
     private const Keys = [
         PlatformSettingsService::TrialDays,
         PlatformSettingsService::TrialPlanSlug,
-        PlatformSettingsService::UpiId,
-        PlatformSettingsService::UpiQrPath,
-        PlatformSettingsService::UpiEnabled,
-        PlatformSettingsService::BankEnabled,
-        PlatformSettingsService::BankHolder,
-        PlatformSettingsService::BankAccountNumber,
-        PlatformSettingsService::BankIfsc,
-        PlatformSettingsService::BankName,
-        PlatformSettingsService::BankBranch,
-        PlatformSettingsService::BankAccountType,
-        PlatformSettingsService::PaymentNote,
     ];
 
     public function __construct(
@@ -54,36 +32,13 @@ class SubscriptionSettingsService
     }
 
     /** @param array<string, mixed> $values */
-    public function save(array $values, ?UploadedFile $qr, bool $removeQr): void
+    public function save(array $values): void
     {
         $before = $this->current();
-
-        if ($qr !== null) {
-            $values[PlatformSettingsService::UpiQrPath] = $this->replaceQr($before[PlatformSettingsService::UpiQrPath], $qr);
-        }
-
-        if ($qr === null && $removeQr) {
-            $this->deleteQr($before[PlatformSettingsService::UpiQrPath]);
-            $values[PlatformSettingsService::UpiQrPath] = null;
-        }
 
         $this->settings->setMany($values);
 
         $this->logChanges($before, $this->current());
-    }
-
-    private function replaceQr(?string $oldPath, UploadedFile $file): string
-    {
-        $this->deleteQr($oldPath);
-
-        return $file->storeAs(self::QrDirectory, 'upi-qr-'.now()->timestamp.'.'.$file->extension(), 'public');
-    }
-
-    private function deleteQr(?string $path): void
-    {
-        if ($path !== null && $path !== '') {
-            Storage::disk('public')->delete($path);
-        }
     }
 
     /**
@@ -99,13 +54,11 @@ class SubscriptionSettingsService
                 continue;
             }
 
-            $changes[] = in_array($key, self::PlainLogged, true)
-                ? "{$key} ".($before[$key] ?? 'none').' -> '.($value ?? 'none')
-                : $key;
+            $changes[] = "{$key} ".($before[$key] ?? 'none').' -> '.($value ?? 'none');
         }
 
         $summary = $changes === [] ? 'no changes' : implode(', ', $changes);
 
-        $this->activityLogger->log('subscription_settings.updated', "Updated subscription & payment settings: {$summary}");
+        $this->activityLogger->log('subscription_settings.updated', "Updated trial settings: {$summary}");
     }
 }

@@ -986,16 +986,20 @@ button.sfp-btn-link {
     margin-bottom: 16px;
 }
 
-.sub-toggle button {
+.sub-toggle button,
+.sub-toggle a {
     border: none;
     background: transparent;
     border-radius: 999px;
     padding: 8px 20px;
     font-size: 13.5px;
     cursor: pointer;
+    text-decoration: none;
+    color: inherit;
 }
 
-.sub-toggle button.active {
+.sub-toggle button.active,
+.sub-toggle a.active {
     background: #9F005D;
     color: #fff;
 }

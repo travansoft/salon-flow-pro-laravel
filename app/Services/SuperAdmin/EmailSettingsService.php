@@ -2,6 +2,7 @@
 
 namespace App\Services\SuperAdmin;
 
+use App\Services\AdminNotificationService;
 use App\Services\MailSettingsService;
 use App\Services\PlatformSettingsService;
 
@@ -22,7 +23,24 @@ class EmailSettingsService
     public function __construct(
         private MailSettingsService $mailSettings,
         private SuperAdminActivityLogger $activityLogger,
+        private AdminNotificationService $notifications,
     ) {}
+
+    /** @return array<int, string> */
+    public function notificationEmails(): array
+    {
+        return $this->notifications->recipients();
+    }
+
+    /** @param array<int, string> $emails */
+    public function saveNotificationEmails(array $emails): void
+    {
+        $this->notifications->save($emails);
+
+        $count = count($emails);
+
+        $this->activityLogger->log('email_settings.notifications_updated', "Updated admin notification emails: {$count} recipient(s)");
+    }
 
     /** @return array<string, mixed> */
     public function current(): array
@@ -49,6 +67,7 @@ class EmailSettingsService
             'graph_active' => $mailer === MailSettingsService::MailerGraph,
             'smtp_configured' => filled($current['host']),
             'graph_configured' => filled($current['graph_tenant_id']) && filled($current['graph_client_id']) && $current['graph_secret_saved'],
+            'notification_emails' => $this->notifications->recipients(),
         ];
     }
 

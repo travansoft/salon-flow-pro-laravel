@@ -13,10 +13,12 @@ use App\Repositories\Contracts\ClientRepositoryInterface;
 use App\Repositories\Contracts\DesignationRepositoryInterface;
 use App\Repositories\Contracts\ExpenseCategoryRepositoryInterface;
 use App\Repositories\Contracts\ExpenseRepositoryInterface;
+use App\Repositories\Contracts\GatewayTransactionRepositoryInterface;
 use App\Repositories\Contracts\IncentiveSettingRepositoryInterface;
 use App\Repositories\Contracts\IncentiveSlabRepositoryInterface;
 use App\Repositories\Contracts\InventoryCategoryRepositoryInterface;
 use App\Repositories\Contracts\MainDomainRepositoryInterface;
+use App\Repositories\Contracts\PaymentGatewayRepositoryInterface;
 use App\Repositories\Contracts\PlanRepositoryInterface;
 use App\Repositories\Contracts\PlatformAdminRepositoryInterface;
 use App\Repositories\Contracts\PlatformSettingRepositoryInterface;
@@ -47,10 +49,12 @@ use App\Repositories\Eloquent\ClientRepository;
 use App\Repositories\Eloquent\DesignationRepository;
 use App\Repositories\Eloquent\ExpenseCategoryRepository;
 use App\Repositories\Eloquent\ExpenseRepository;
+use App\Repositories\Eloquent\GatewayTransactionRepository;
 use App\Repositories\Eloquent\IncentiveSettingRepository;
 use App\Repositories\Eloquent\IncentiveSlabRepository;
 use App\Repositories\Eloquent\InventoryCategoryRepository;
 use App\Repositories\Eloquent\MainDomainRepository;
+use App\Repositories\Eloquent\PaymentGatewayRepository;
 use App\Repositories\Eloquent\PlanRepository;
 use App\Repositories\Eloquent\PlatformAdminRepository;
 use App\Repositories\Eloquent\PlatformSettingRepository;
@@ -103,6 +107,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PlanRepositoryInterface::class, PlanRepository::class);
         $this->app->bind(PlatformSettingRepositoryInterface::class, PlatformSettingRepository::class);
         $this->app->bind(SubscriptionRepositoryInterface::class, SubscriptionRepository::class);
+        $this->app->bind(PaymentGatewayRepositoryInterface::class, PaymentGatewayRepository::class);
+        $this->app->bind(GatewayTransactionRepositoryInterface::class, GatewayTransactionRepository::class);
         $this->app->bind(MainDomainRepositoryInterface::class, MainDomainRepository::class);
         $this->app->bind(StaffProfileRepositoryInterface::class, StaffProfileRepository::class);
         $this->app->bind(DesignationRepositoryInterface::class, DesignationRepository::class);
@@ -162,10 +168,6 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('layouts.public', function ($view): void {
             $view->with('navTrialDays', $this->app->make(PlatformSettingsService::class)->trialDays());
-        });
-
-        View::composer('layouts.super-admin', function ($view): void {
-            $view->with('pendingPaymentRequestCount', $this->app->make(SubscriptionRepositoryInterface::class)->pendingPaymentRequestCount());
         });
 
         View::composer('*', function ($view): void {

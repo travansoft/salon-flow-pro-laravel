@@ -2,15 +2,11 @@
 
 namespace Tests\Integration\SuperAdmin;
 
-use App\Mail\PaymentApprovedMail;
-use App\Mail\PaymentRejectedMail;
-use App\Models\PaymentRequest;
 use App\Models\Plan;
 use App\Models\PlatformAdmin;
 use App\Models\SuperAdminActivityLog;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Mail;
 use Tests\Concerns\ActsAsSuperAdmin;
 use Tests\TestCase;
 
@@ -98,50 +94,5 @@ class SubscriptionManagementTest extends TestCase
 
         $log = SuperAdminActivityLog::where('action', 'subscription_settings.updated')->firstOrFail();
         $this->assertStringContainsString('trial_days 14 -> 30', $log->description);
-    }
-
-    public function test_approval_queues_a_mail_to_the_tenant_owner_and_logs_it(): void
-    {
-        Mail::fake();
-        $tenant = Tenant::factory()->create(['owner_email' => 'owner@glow.test', 'subscription_status' => 'trialing', 'trial_ends_at' => now()->addDay()]);
-        $request = PaymentRequest::factory()->create(['tenant_id' => $tenant->id]);
-
-        $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin("/payment-requests/{$request->id}/approve");
-
-        Mail::assertQueued(PaymentApprovedMail::class, fn ($mail) => $mail->hasTo('owner@glow.test'));
-        $this->assertDatabaseHas('subscription_payments', ['payment_request_id' => $request->id, 'tenant_id' => $tenant->id]);
-        $this->assertDatabaseHas('super_admin_activity_logs', ['action' => 'payment_request.approved']);
-        $this->assertDatabaseHas('payment_requests', ['id' => $request->id, 'status' => 'approved', 'reviewed_by' => $this->admin->id]);
-    }
-
-    public function test_rejection_queues_a_mail_with_the_reason(): void
-    {
-        Mail::fake();
-        $tenant = Tenant::factory()->create(['owner_email' => 'owner@glow.test']);
-        $request = PaymentRequest::factory()->create(['tenant_id' => $tenant->id]);
-
-        $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin("/payment-requests/{$request->id}/reject", ['reason' => 'Amount mismatch']);
-
-        Mail::assertQueued(PaymentRejectedMail::class, fn ($mail) => $mail->hasTo('owner@glow.test') && $mail->paymentRequest->reject_reason === 'Amount mismatch');
-        $this->assertDatabaseHas('super_admin_activity_logs', ['action' => 'payment_request.rejected']);
-    }
-
-    public function test_review_works_without_owner_email_and_with_the_log_mailer(): void
-    {
-        $tenant = Tenant::factory()->create(['owner_email' => null]);
-        $request = PaymentRequest::factory()->create(['tenant_id' => $tenant->id]);
-
-        $response = $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin("/payment-requests/{$request->id}/reject", ['reason' => 'x']);
-
-        $response->assertRedirect();
-        $this->assertSame('rejected', $request->refresh()->status);
-    }
-
-    public function test_mail_bodies_render(): void
-    {
-        $request = PaymentRequest::factory()->rejected()->create();
-
-        $this->assertStringContainsString('UTR not found', (new PaymentRejectedMail($request))->render());
-        $this->assertStringContainsString((string) $request->utr, (new PaymentApprovedMail($request))->render());
     }
 }

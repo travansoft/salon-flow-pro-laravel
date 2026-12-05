@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'tenant_id',
     'plan_id',
-    'payment_request_id',
     'amount',
     'gst_amount',
     'method',
@@ -55,11 +54,5 @@ class SubscriptionPayment extends Model
     public function plan(): BelongsTo
     {
         return $this->belongsTo(Plan::class);
-    }
-
-    /** @return BelongsTo<PaymentRequest, $this> */
-    public function paymentRequest(): BelongsTo
-    {
-        return $this->belongsTo(PaymentRequest::class);
     }
 }

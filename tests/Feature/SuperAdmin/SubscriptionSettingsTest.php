@@ -6,8 +6,6 @@ use App\Models\Plan;
 use App\Models\PlatformAdmin;
 use App\Services\PlatformSettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\ActsAsSuperAdmin;
 use Tests\TestCase;
 
@@ -84,57 +82,6 @@ class SubscriptionSettingsTest extends TestCase
         $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/subscription-settings', $this->validSettings(['trial_plan_slug' => 'dormant']));
 
         $response->assertSessionHasErrors('trial_plan_slug');
-    }
-
-    public function test_upi_id_is_required_when_upi_is_enabled(): void
-    {
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/subscription-settings', $this->validSettings(['upi_id' => '']));
-
-        $response->assertSessionHasErrors('upi_id');
-    }
-
-    public function test_bank_details_are_required_when_bank_is_enabled(): void
-    {
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/subscription-settings', $this->validSettings(['bank_holder' => '', 'bank_ifsc' => '']));
-
-        $response->assertSessionHasErrors(['bank_holder', 'bank_ifsc']);
-    }
-
-    public function test_qr_image_is_stored_on_the_public_disk(): void
-    {
-        Storage::fake('public');
-
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/subscription-settings', $this->validSettings([
-            'upi_qr' => UploadedFile::fake()->image('qr.png', 200, 200)->size(200),
-        ]));
-
-        $response->assertSessionHasNoErrors();
-        $path = app(PlatformSettingsService::class)->paymentInstructions()['upi']['qr_path'];
-        $this->assertNotNull($path);
-        $this->assertStringStartsWith('platform/', $path);
-        Storage::disk('public')->assertExists($path);
-    }
-
-    public function test_qr_image_larger_than_one_megabyte_is_rejected(): void
-    {
-        Storage::fake('public');
-
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/subscription-settings', $this->validSettings([
-            'upi_qr' => UploadedFile::fake()->image('qr.png')->size(1500),
-        ]));
-
-        $response->assertSessionHasErrors('upi_qr');
-    }
-
-    public function test_qr_image_must_be_jpg_or_png(): void
-    {
-        Storage::fake('public');
-
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/subscription-settings', $this->validSettings([
-            'upi_qr' => UploadedFile::fake()->create('qr.pdf', 50, 'application/pdf'),
-        ]));
-
-        $response->assertSessionHasErrors('upi_qr');
     }
 
     public function test_guest_is_redirected_to_login_for_settings(): void

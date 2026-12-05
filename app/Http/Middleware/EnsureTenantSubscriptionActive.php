@@ -21,7 +21,9 @@ class EnsureTenantSubscriptionActive
         'password.update',
         'impersonation.stop',
         'branchSwitcher.update',
-        'subscription.paymentRequests.store',
+        'subscription.checkout',
+        'subscription.callback',
+        'subscription.transactions.refresh',
         'api.auth.login',
         'api.auth.logout',
     ];

@@ -3,10 +3,8 @@
 namespace Tests\Feature\Subscriptions;
 
 use App\Enums\SubscriptionStatus;
-use App\Models\Plan;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
-use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\ActsAsTenant;
 use Tests\Concerns\MakesApiRequests;
@@ -79,24 +77,6 @@ class SubscriptionEnforcementTest extends TestCase
         $this->actingAs($this->owner)->getFromTenant('/subscription')
             ->assertOk()
             ->assertSee('Your subscription has expired');
-    }
-
-    public function test_locked_tenant_can_submit_payment_request(): void
-    {
-        $this->lockTenant();
-
-        $this->seed(PlanSeeder::class);
-
-        $response = $this->actingAs($this->owner)->postToTenant('/subscription/payment-requests', [
-            'plan_id' => Plan::query()->where('slug', 'growth')->value('id'),
-            'period' => 'monthly',
-            'paid_on' => now()->toDateString(),
-            'mode' => 'upi',
-            'utr' => 'UTR123456789',
-        ]);
-
-        $response->assertRedirect($this->tenantUrl('/subscription'));
-        $this->assertDatabaseHas('payment_requests', ['tenant_id' => $this->tenant->id, 'utr' => 'UTR123456789']);
     }
 
     public function test_locked_tenant_can_log_in_and_log_out_on_web(): void

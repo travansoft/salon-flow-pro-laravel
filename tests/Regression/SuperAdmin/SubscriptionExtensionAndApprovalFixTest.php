@@ -2,7 +2,6 @@
 
 namespace Tests\Regression\SuperAdmin;
 
-use App\Models\PaymentRequest;
 use App\Models\Plan;
 use App\Models\PlatformAdmin;
 use App\Models\SubscriptionPayment;
@@ -38,31 +37,6 @@ class SubscriptionExtensionAndApprovalFixTest extends TestCase
         $this->assertNotSame('locked', $tenant->subscription_status->value);
         $this->assertSame(now()->addDays(10)->toDateString(), $tenant->trial_ends_at->toDateString());
         $this->assertDatabaseHas('subscription_events', ['tenant_id' => $tenant->id, 'type' => 'unlocked']);
-    }
-
-    public function test_approving_a_payment_request_twice_does_not_extend_validity_twice(): void
-    {
-        $tenant = Tenant::factory()->create(['subscription_status' => 'active', 'subscription_ends_at' => now()->addDays(5)]);
-        $request = PaymentRequest::factory()->create(['tenant_id' => $tenant->id, 'months' => 1]);
-
-        $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin("/payment-requests/{$request->id}/approve");
-        $endsAfterFirst = $tenant->refresh()->subscription_ends_at->copy();
-
-        $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin("/payment-requests/{$request->id}/approve");
-
-        $this->assertTrue($endsAfterFirst->equalTo($tenant->refresh()->subscription_ends_at));
-        $this->assertSame(1, SubscriptionPayment::where('payment_request_id', $request->id)->count());
-        $this->assertSame(1, $tenant->refresh()->subscription_ends_at->isFuture() ? 1 : 0);
-    }
-
-    public function test_approving_then_rejecting_does_not_flip_an_approved_request(): void
-    {
-        $request = PaymentRequest::factory()->create();
-
-        $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin("/payment-requests/{$request->id}/approve");
-        $this->actingAs($this->admin, 'super_admin')->postToSuperAdmin("/payment-requests/{$request->id}/reject", ['reason' => 'changed my mind']);
-
-        $this->assertSame('approved', $request->refresh()->status);
     }
 
     public function test_changing_a_plan_price_does_not_alter_existing_payments(): void

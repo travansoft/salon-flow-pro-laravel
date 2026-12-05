@@ -44,6 +44,20 @@ class SalonSubscriptionServiceTest extends TestCase
         $this->assertSame('locked', $this->service()->banner($tenant)['kind']);
     }
 
+    public function test_page_data_selected_quote_matches_the_selected_plan_and_period(): void
+    {
+        $plan = Plan::factory()->create(['slug' => 'growth', 'price_monthly' => 1000, 'price_yearly' => 10000, 'is_active' => true]);
+        $tenant = Tenant::factory()->create(['plan_id' => $plan->id]);
+
+        $monthly = $this->service()->pageData($tenant, 'growth', 'monthly');
+        $yearly = $this->service()->pageData($tenant, 'growth', 'yearly');
+
+        $this->assertSame(1000.0, $monthly['selected_quote']['base']);
+        $this->assertSame('monthly', $monthly['selected_quote']['period']);
+        $this->assertSame(10000.0, $yearly['selected_quote']['base']);
+        $this->assertSame('yearly', $yearly['selected_quote']['period']);
+    }
+
     public function test_monthly_price_prefers_custom_price_over_plan(): void
     {
         $plan = Plan::factory()->create(['price_monthly' => 999]);

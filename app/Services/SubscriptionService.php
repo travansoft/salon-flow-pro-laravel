@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\SubscriptionStatus;
-use App\Models\PaymentRequest;
 use App\Models\PlatformAdmin;
 use App\Models\SubscriptionPayment;
 use App\Models\Tenant;
@@ -125,7 +124,7 @@ class SubscriptionService
      * Records a payment (manual or approved request) and extends validity by
      * the paid months, starting from today or the current end date if later.
      *
-     * @param  array{amount: float|int|string, method: string, reference?: ?string, months: int, gst_amount?: float|int|string, notes?: ?string, plan_id?: ?int, payment_request_id?: ?int}  $data
+     * @param  array{amount: float|int|string, method: string, reference?: ?string, months: int, gst_amount?: float|int|string, notes?: ?string, plan_id?: ?int, gateway_payment_id?: ?string}  $data
      */
     public function recordPayment(Tenant $tenant, array $data, ?PlatformAdmin $admin = null): SubscriptionPayment
     {
@@ -137,7 +136,6 @@ class SubscriptionService
             $payment = $this->subscriptions->createPayment([
                 'tenant_id' => $tenant->id,
                 'plan_id' => $data['plan_id'] ?? $tenant->plan_id,
-                'payment_request_id' => $data['payment_request_id'] ?? null,
                 'amount' => $data['amount'],
                 'gst_amount' => $data['gst_amount'] ?? 0,
                 'method' => $data['method'],
@@ -145,6 +143,7 @@ class SubscriptionService
                 'period_start' => $start->toDateString(),
                 'period_end' => $end->toDateString(),
                 'recorded_by' => $admin?->id,
+                'gateway_payment_id' => $data['gateway_payment_id'] ?? null,
                 'notes' => $data['notes'] ?? null,
             ]);
 
@@ -158,38 +157,6 @@ class SubscriptionService
 
             return $payment;
         });
-    }
-
-    public function approvePaymentRequest(PaymentRequest $request, ?PlatformAdmin $admin = null): SubscriptionPayment
-    {
-        return DB::transaction(function () use ($request, $admin): SubscriptionPayment {
-            $payment = $this->recordPayment($request->tenant, [
-                'amount' => $request->amount,
-                'method' => $request->mode === 'upi' ? 'upi' : 'bank',
-                'reference' => $request->utr,
-                'months' => $request->months,
-                'plan_id' => $request->plan_id,
-                'payment_request_id' => $request->id,
-            ], $admin);
-
-            $this->subscriptions->updatePaymentRequest($request, [
-                'status' => 'approved',
-                'reviewed_by' => $admin?->id,
-                'reviewed_at' => now(),
-            ]);
-
-            return $payment;
-        });
-    }
-
-    public function rejectPaymentRequest(PaymentRequest $request, string $reason, ?PlatformAdmin $admin = null): PaymentRequest
-    {
-        return $this->subscriptions->updatePaymentRequest($request, [
-            'status' => 'rejected',
-            'reject_reason' => $reason,
-            'reviewed_by' => $admin?->id,
-            'reviewed_at' => now(),
-        ]);
     }
 
     /** @return int number of tenants locked */

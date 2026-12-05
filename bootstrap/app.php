@@ -28,6 +28,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
 
+        $middleware->validateCsrfTokens(except: [
+            'payments/*/webhook',
+            'subscription/payment/*/callback',
+            '*/subscription/payment/*/callback',
+        ]);
+
         $middleware->web(prepend: [
             ResolveTenant::class,
         ]);

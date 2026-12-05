@@ -28,8 +28,10 @@ class TenantUrl
             return route($name.'.bySlug', ['slug' => $tenant->slug, ...$parameters]);
         }
 
-        $path = parse_url(route($name, $parameters), PHP_URL_PATH);
+        $url = route($name, $parameters);
+        $query = parse_url($url, PHP_URL_QUERY);
+        $queryString = $query === null ? '' : "?{$query}";
 
-        return request()->getScheme().'://'.request()->getHost().$path;
+        return request()->getScheme().'://'.request()->getHost().parse_url($url, PHP_URL_PATH).$queryString;
     }
 }
