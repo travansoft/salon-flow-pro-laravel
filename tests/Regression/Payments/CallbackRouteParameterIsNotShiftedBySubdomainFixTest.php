@@ -23,7 +23,7 @@ class CallbackRouteParameterIsNotShiftedBySubdomainFixTest extends TestCase
         $transaction = $this->pendingTransaction();
         $this->fakePaytmStatus('TXN_SUCCESS');
 
-        $this->postToTenant('/subscription/payment/paytm/callback', $this->paytmCallbackPayload($transaction))->assertRedirect();
+        $this->postToTenant('/subscription/payment/paytm/callback', $this->paytmCallbackPayload($transaction))->assertOk();
 
         $this->assertSame(GatewayTransactionStatus::Success, $transaction->refresh()->status);
     }

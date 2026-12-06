@@ -33,6 +33,7 @@ class SubscriptionController extends Controller
             ...$this->subscriptions->pageData($tenant, $request->string('plan')->value() ?: null, $request->string('period')->value() ?: null),
             'gateways' => $this->payments->availableGateways(),
             'returned_transaction' => $orderId === '' ? null : $this->payments->findOwned($tenant, $orderId),
+            'unconfirmed' => $request->boolean('unconfirmed'),
         ]);
     }
 
@@ -61,7 +62,7 @@ class SubscriptionController extends Controller
         ]);
     }
 
-    public function callback(Request $request): RedirectResponse
+    public function callback(Request $request): View
     {
         $tenant = $this->tenantContext->get();
 
@@ -72,12 +73,15 @@ class SubscriptionController extends Controller
         } catch (GatewayException $exception) {
             report($exception);
 
-            return redirect($this->tenantUrl->route('subscription.show'))
-                ->with('error', 'We could not confirm your payment yet. It will be updated shortly; you can also check its status below.');
+            return view('admin.subscription.returning', [
+                'url' => $this->tenantUrl->route('subscription.show', ['unconfirmed' => 1]),
+            ]);
         }
 
         abort_unless($transaction->tenant_id === $tenant->id, 404);
 
-        return redirect($this->tenantUrl->route('subscription.show', ['txn' => $transaction->order_id]));
+        return view('admin.subscription.returning', [
+            'url' => $this->tenantUrl->route('subscription.show', ['txn' => $transaction->order_id]),
+        ]);
     }
 }

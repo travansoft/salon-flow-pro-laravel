@@ -197,7 +197,7 @@ class SubscriptionCheckoutTest extends TestCase
 
         $response = $this->postToTenant('/subscription/payment/paytm/callback', $this->paytmCallbackPayload($transaction));
 
-        $response->assertRedirect($this->tenantUrl("/subscription?txn={$transaction->order_id}"));
+        $response->assertOk()->assertSee($this->tenantUrl("/subscription?txn={$transaction->order_id}"), false);
         $this->assertSame(GatewayTransactionStatus::Success, $transaction->refresh()->status);
         $this->assertDatabaseHas('subscription_payments', ['tenant_id' => $this->tenant->id, 'method' => 'paytm']);
         $this->assertTrue($this->tenant->refresh()->subscription_ends_at->isFuture());
@@ -209,7 +209,7 @@ class SubscriptionCheckoutTest extends TestCase
         $transaction = $this->pendingTransaction();
         $this->fakePaytmStatus('TXN_SUCCESS');
 
-        $this->post($this->bySlugUrl('/subscription/payment/paytm/callback'), $this->paytmCallbackPayload($transaction))->assertRedirect();
+        $this->post($this->bySlugUrl('/subscription/payment/paytm/callback'), $this->paytmCallbackPayload($transaction))->assertOk();
 
         $this->assertSame(GatewayTransactionStatus::Success, $transaction->refresh()->status);
     }
@@ -242,8 +242,8 @@ class SubscriptionCheckoutTest extends TestCase
         Http::fake(['*' => Http::response('down', 502)]);
 
         $this->postToTenant('/subscription/payment/paytm/callback', $this->paytmCallbackPayload($transaction))
-            ->assertRedirect($this->tenantUrl('/subscription'))
-            ->assertSessionHas('error');
+            ->assertOk()
+            ->assertSee('unconfirmed=1', false);
         $this->assertSame(GatewayTransactionStatus::Pending, $transaction->refresh()->status);
     }
 

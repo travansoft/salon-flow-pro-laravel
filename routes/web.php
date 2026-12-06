@@ -65,7 +65,11 @@ use App\Http\Controllers\TenantSettingsController;
 use App\Http\Controllers\TimeSlotsController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\WalkInsController;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 $mainDomain = config('tenancy.main_domain');
 
@@ -82,7 +86,9 @@ $registerTenantRoutes = function (string $nameSuffix = ''): void {
     Route::post('/login', [LoginController::class, 'store'])->name("login.store{$nameSuffix}");
     Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name("logout{$nameSuffix}");
 
-    Route::post('/subscription/payment/{gateway}/callback', [SubscriptionController::class, 'callback'])->name("subscription.callback{$nameSuffix}");
+    Route::post('/subscription/payment/{gateway}/callback', [SubscriptionController::class, 'callback'])
+        ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class, PreventRequestForgery::class])
+        ->name("subscription.callback{$nameSuffix}");
 
     Route::middleware('auth')->group(function () use ($nameSuffix): void {
         Route::get('/dashboard', [TenantDashboardController::class, 'index'])->name("tenant.dashboard{$nameSuffix}");

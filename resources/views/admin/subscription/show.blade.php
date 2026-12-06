@@ -14,6 +14,10 @@
         </div>
     </div>
 
+    @if($unconfirmed)
+        <div class="sfp-alert-success" style="background:#FFF6E0;color:#7A5200">We could not confirm your payment yet. It will be updated shortly; check the <a href="{{ $tenantUrl->route('subscription.transactions.index') }}">Online transactions</a> page in a moment.</div>
+    @endif
+
     @if($returned_transaction)
         @if($returned_transaction->status === \App\Enums\GatewayTransactionStatus::Success)
             <div class="sfp-alert-success">Payment of &#8377;{{ number_format($returned_transaction->amount, 2) }} received. Your validity has been extended. Order {{ $returned_transaction->order_id }}.</div>
