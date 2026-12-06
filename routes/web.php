@@ -574,7 +574,10 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
         Route::put('/admins/{platformAdmin}', [PlatformAdminsController::class, 'update'])->name("superAdmin.platformAdmins.update{$nameSuffix}");
         Route::delete('/admins/{platformAdmin}', [PlatformAdminsController::class, 'destroy'])->name("superAdmin.platformAdmins.destroy{$nameSuffix}");
 
-        Route::get('/profile', [SuperAdminProfileController::class, 'edit'])->name("superAdmin.profile.edit{$nameSuffix}");
+        Route::get('/profile', [SuperAdminProfileController::class, 'show'])->name("superAdmin.profile.show{$nameSuffix}");
+        Route::get('/profile/edit', [SuperAdminProfileController::class, 'edit'])->name("superAdmin.profile.edit{$nameSuffix}");
+        Route::get('/profile/password', [SuperAdminProfileController::class, 'password'])->name("superAdmin.profile.password{$nameSuffix}");
+        Route::put('/profile/password', [SuperAdminProfileController::class, 'updatePassword'])->name("superAdmin.profile.password.update{$nameSuffix}");
         Route::put('/profile', [SuperAdminProfileController::class, 'update'])->name("superAdmin.profile.update{$nameSuffix}");
 
         Route::get('/activity', [SuperAdminActivityLogsController::class, 'index'])->name("superAdmin.activity.index{$nameSuffix}");

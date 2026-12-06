@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SuperAdmin\UpdateSuperAdminPasswordRequest;
 use App\Http\Requests\SuperAdmin\UpdateSuperAdminProfileRequest;
+use App\Repositories\Contracts\SuperAdminActivityLogRepositoryInterface;
 use App\Services\SuperAdmin\SuperAdminActivityLogger;
+use App\Services\SuperAdminUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -12,11 +15,30 @@ use Illuminate\View\View;
 
 class SuperAdminProfileController extends Controller
 {
-    public function __construct(private SuperAdminActivityLogger $activityLogger) {}
+    public function __construct(
+        private SuperAdminActivityLogger $activityLogger,
+        private SuperAdminActivityLogRepositoryInterface $activityLogs,
+        private SuperAdminUrl $superAdminUrl,
+    ) {}
+
+    public function show(): View
+    {
+        $platformAdmin = Auth::guard('super_admin')->user();
+
+        return view('super-admin.profile.show', [
+            'platformAdmin' => $platformAdmin,
+            'recentActivity' => $this->activityLogs->recentFor($platformAdmin->id),
+        ]);
+    }
 
     public function edit(): View
     {
         return view('super-admin.profile.edit', ['platformAdmin' => Auth::guard('super_admin')->user()]);
+    }
+
+    public function password(): View
+    {
+        return view('super-admin.profile.password');
     }
 
     public function update(UpdateSuperAdminProfileRequest $request): RedirectResponse
@@ -42,6 +64,17 @@ class SuperAdminProfileController extends Controller
 
         $this->activityLogger->log('platform_admin.profile_updated', 'Updated their own profile', $platformAdmin);
 
-        return back()->with('status', 'Profile updated.');
+        return redirect($this->superAdminUrl->route('superAdmin.profile.show'))->with('status', 'Profile updated.');
+    }
+
+    public function updatePassword(UpdateSuperAdminPasswordRequest $request): RedirectResponse
+    {
+        $platformAdmin = Auth::guard('super_admin')->user();
+
+        $platformAdmin->update(['password' => Hash::make($request->validated('password'))]);
+
+        $this->activityLogger->log('platform_admin.password_changed', 'Changed their own password', $platformAdmin);
+
+        return redirect($this->superAdminUrl->route('superAdmin.profile.show'))->with('status', 'Password changed.');
     }
 }
