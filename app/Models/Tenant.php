@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\SubscriptionStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Tenant extends Model
@@ -30,12 +32,21 @@ class Tenant extends Model
         'ui_logo',
         'max_users',
         'max_branches',
+        'plan_id',
+        'custom_price',
+        'subscription_status',
+        'trial_ends_at',
+        'subscription_ends_at',
+        'owner_email',
+        'signup_mode',
+        'billing_period',
     ];
 
     /** @var array<string, mixed> */
     protected $attributes = [
         'gst_inclusive' => true,
         'check_staff_availability' => false,
+        'subscription_status' => 'active',
     ];
 
     /** @return array<string, string> */
@@ -46,17 +57,27 @@ class Tenant extends Model
             'default_gst_rate' => 'decimal:2',
             'gst_inclusive' => 'boolean',
             'check_staff_availability' => 'boolean',
+            'custom_price' => 'decimal:2',
+            'trial_ends_at' => 'datetime',
+            'subscription_ends_at' => 'datetime',
+            'subscription_status' => SubscriptionStatus::class,
         ];
     }
 
     public function userLimit(): int
     {
-        return $this->max_users ?? config('tenancy.limits.max_users');
+        return $this->max_users ?? $this->plan?->max_users ?? config('tenancy.limits.max_users');
     }
 
     public function branchLimit(): int
     {
-        return $this->max_branches ?? config('tenancy.limits.max_branches');
+        return $this->max_branches ?? $this->plan?->max_branches ?? config('tenancy.limits.max_branches');
+    }
+
+    /** @return BelongsTo<Plan, $this> */
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class);
     }
 
     /** @return HasMany<User, $this> */

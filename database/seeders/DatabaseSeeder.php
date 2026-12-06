@@ -16,5 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(PermissionSeeder::class);
         $this->call(PlatformAdminSeeder::class);
+        $this->call(PlanSeeder::class);
+        $this->call(PaymentGatewaySeeder::class);
     }
 }

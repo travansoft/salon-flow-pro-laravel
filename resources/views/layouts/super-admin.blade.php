@@ -43,6 +43,26 @@
                         <span class="sfp-nav-bar"></span>Tenants
                     </a>
 
+                    <a href="{{ $superAdminUrl->route('superAdmin.plans.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.plans.*') ? 'active' : '' }}">
+                        <span class="sfp-nav-bar"></span>Plans &amp; pricing
+                    </a>
+
+                    <a href="{{ $superAdminUrl->route('superAdmin.paymentTransactions.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.paymentTransactions.*') ? 'active' : '' }}">
+                        <span class="sfp-nav-bar"></span>Online payments
+                    </a>
+
+                    <a href="{{ $superAdminUrl->route('superAdmin.paymentGateways.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.paymentGateways.*') ? 'active' : '' }}">
+                        <span class="sfp-nav-bar"></span>Payment gateways
+                    </a>
+
+                    <a href="{{ $superAdminUrl->route('superAdmin.subscriptionSettings.edit') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.subscriptionSettings.*') ? 'active' : '' }}">
+                        <span class="sfp-nav-bar"></span>Trial settings
+                    </a>
+
+                    <a href="{{ $superAdminUrl->route('superAdmin.emailSettings.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.emailSettings.*') ? 'active' : '' }}">
+                        <span class="sfp-nav-bar"></span>Email settings
+                    </a>
+
                     <a href="{{ $superAdminUrl->route('superAdmin.roles.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.roles.*') ? 'active' : '' }}">
                         <span class="sfp-nav-bar"></span>Roles
                     </a>
@@ -68,6 +88,12 @@
                     @if (session('status'))
                         <div class="sfp-alert-success">{{ session('status') }}</div>
                     @endif
+
+                    @foreach (['subscription', 'plan', 'payment_gateway', 'payment_transaction'] as $errorKey)
+                        @error($errorKey)
+                            <div class="sfp-alert-error">{{ $message }}</div>
+                        @enderror
+                    @endforeach
 
                     @yield('content')
                 </main>

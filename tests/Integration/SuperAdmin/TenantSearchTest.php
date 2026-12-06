@@ -13,7 +13,7 @@ class TenantSearchTest extends TestCase
 
     public function test_search_matches_by_name_slug_or_subdomain_case_insensitively(): void
     {
-        $target = Tenant::factory()->create(['name' => 'Glow Studio', 'slug' => 'glow-studio', 'subdomain' => 'glow-studio']);
+        $target = Tenant::factory()->create(['name' => 'Glow Studio', 'slug' => 'glowstudio', 'subdomain' => 'glowstudio']);
         Tenant::factory()->create(['name' => 'Shine Salon', 'slug' => 'shine-salon', 'subdomain' => 'shine-salon']);
 
         $repository = new TenantRepository(new Tenant);

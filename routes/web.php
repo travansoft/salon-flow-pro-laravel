@@ -15,11 +15,15 @@ use App\Http\Controllers\ExpensesController;
 use App\Http\Controllers\IncentiveProgressController;
 use App\Http\Controllers\IncentiveSettingsController;
 use App\Http\Controllers\InventoryCategoriesController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LowStockReportController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\PaymentWebhooksController;
+use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ProductsController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\RolesController;
 use App\Http\Controllers\ServiceCategoriesController;
@@ -34,11 +38,25 @@ use App\Http\Controllers\StockAdjustmentsController;
 use App\Http\Controllers\StockCountsController;
 use App\Http\Controllers\StockPurchasesController;
 use App\Http\Controllers\StopImpersonationController;
+use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\SubscriptionPaymentsController;
+use App\Http\Controllers\SubscriptionPlansController;
+use App\Http\Controllers\SubscriptionTransactionsController;
+use App\Http\Controllers\SuperAdmin\EmailSenderSettingsController;
+use App\Http\Controllers\SuperAdmin\EmailSettingsController;
+use App\Http\Controllers\SuperAdmin\GraphSettingsController;
+use App\Http\Controllers\SuperAdmin\NotificationEmailsController;
+use App\Http\Controllers\SuperAdmin\PaymentGatewaysController;
+use App\Http\Controllers\SuperAdmin\PaymentTransactionsController;
+use App\Http\Controllers\SuperAdmin\PlansController;
 use App\Http\Controllers\SuperAdmin\PlatformAdminsController;
 use App\Http\Controllers\SuperAdmin\RolesController as SuperAdminRolesController;
+use App\Http\Controllers\SuperAdmin\SmtpSettingsController;
+use App\Http\Controllers\SuperAdmin\SubscriptionSettingsController;
 use App\Http\Controllers\SuperAdmin\SuperAdminActivityLogsController;
 use App\Http\Controllers\SuperAdmin\SuperAdminProfileController;
 use App\Http\Controllers\SuperAdmin\TenantsController;
+use App\Http\Controllers\SuperAdmin\TenantSubscriptionController;
 use App\Http\Controllers\SuperAdmin\TenantUserImpersonationController;
 use App\Http\Controllers\SuperAdmin\TenantUsersController;
 use App\Http\Controllers\SuperAdminDashboardController;
@@ -48,7 +66,11 @@ use App\Http\Controllers\TenantSettingsController;
 use App\Http\Controllers\TimeSlotsController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\WalkInsController;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 $mainDomain = config('tenancy.main_domain');
 
@@ -65,6 +87,10 @@ $registerTenantRoutes = function (string $nameSuffix = ''): void {
     Route::post('/login', [LoginController::class, 'store'])->name("login.store{$nameSuffix}");
     Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name("logout{$nameSuffix}");
 
+    Route::post('/subscription/payment/{gateway}/callback', [SubscriptionController::class, 'callback'])
+        ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class, PreventRequestForgery::class])
+        ->name("subscription.callback{$nameSuffix}");
+
     Route::middleware('auth')->group(function () use ($nameSuffix): void {
         Route::get('/dashboard', [TenantDashboardController::class, 'index'])->name("tenant.dashboard{$nameSuffix}");
 
@@ -73,6 +99,18 @@ $registerTenantRoutes = function (string $nameSuffix = ''): void {
         Route::put('/change-password', [PasswordController::class, 'update'])->name("password.update{$nameSuffix}");
 
         Route::delete('/impersonation', [StopImpersonationController::class, 'destroy'])->name("impersonation.stop{$nameSuffix}");
+
+        Route::middleware('permission:subscription.view')->group(function () use ($nameSuffix): void {
+            Route::get('/subscription', [SubscriptionController::class, 'show'])->name("subscription.show{$nameSuffix}");
+            Route::get('/subscription/plans', [SubscriptionPlansController::class, 'index'])->name("subscription.plans{$nameSuffix}");
+            Route::get('/subscription/transactions', [SubscriptionTransactionsController::class, 'index'])->name("subscription.transactions.index{$nameSuffix}");
+            Route::get('/subscription/payments', [SubscriptionPaymentsController::class, 'index'])->name("subscription.payments.index{$nameSuffix}");
+        });
+
+        Route::middleware('permission:subscription.manage')->group(function () use ($nameSuffix): void {
+            Route::post('/subscription/checkout', [SubscriptionController::class, 'checkout'])->middleware('throttle:10,1')->name("subscription.checkout{$nameSuffix}");
+            Route::post('/subscription/transactions/{transactionId}/refresh', [SubscriptionTransactionsController::class, 'refresh'])->whereNumber('transactionId')->middleware('throttle:20,1')->name("subscription.transactions.refresh{$nameSuffix}");
+        });
 
         Route::middleware('permission:staff.view')->group(function () use ($nameSuffix): void {
             Route::get('/staff', [StaffsController::class, 'index'])->name("staff.index{$nameSuffix}");
@@ -476,6 +514,49 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
         Route::put('/tenants/{tenant}/users/{tenantUser}', [TenantUsersController::class, 'update'])->name("superAdmin.tenants.users.update{$nameSuffix}");
         Route::put('/tenants/{tenant}/users/{tenantUser}/toggle-login', [TenantUsersController::class, 'destroy'])->name("superAdmin.tenants.users.toggleLogin{$nameSuffix}");
 
+        Route::post('/tenants/{tenant}/subscription/extend', [TenantSubscriptionController::class, 'extend'])->name("superAdmin.tenants.subscription.extend{$nameSuffix}");
+        Route::post('/tenants/{tenant}/subscription/valid-until', [TenantSubscriptionController::class, 'setValidUntil'])->name("superAdmin.tenants.subscription.validUntil{$nameSuffix}");
+        Route::post('/tenants/{tenant}/subscription/plan', [TenantSubscriptionController::class, 'changePlan'])->name("superAdmin.tenants.subscription.plan{$nameSuffix}");
+        Route::post('/tenants/{tenant}/subscription/lock', [TenantSubscriptionController::class, 'lock'])->name("superAdmin.tenants.subscription.lock{$nameSuffix}");
+        Route::post('/tenants/{tenant}/subscription/unlock', [TenantSubscriptionController::class, 'unlock'])->name("superAdmin.tenants.subscription.unlock{$nameSuffix}");
+        Route::post('/tenants/{tenant}/subscription/payment', [TenantSubscriptionController::class, 'recordPayment'])->name("superAdmin.tenants.subscription.payment{$nameSuffix}");
+
+        Route::get('/plans', [PlansController::class, 'index'])->name("superAdmin.plans.index{$nameSuffix}");
+        Route::get('/plans/create', [PlansController::class, 'create'])->name("superAdmin.plans.create{$nameSuffix}");
+        Route::post('/plans', [PlansController::class, 'store'])->name("superAdmin.plans.store{$nameSuffix}");
+        Route::get('/plans/{plan}/edit', [PlansController::class, 'edit'])->name("superAdmin.plans.edit{$nameSuffix}");
+        Route::put('/plans/{plan}', [PlansController::class, 'update'])->name("superAdmin.plans.update{$nameSuffix}");
+        Route::put('/plans/{plan}/toggle', [PlansController::class, 'toggle'])->name("superAdmin.plans.toggle{$nameSuffix}");
+        Route::delete('/plans/{plan}', [PlansController::class, 'destroy'])->name("superAdmin.plans.destroy{$nameSuffix}");
+
+        Route::get('/payment-gateways', [PaymentGatewaysController::class, 'index'])->name("superAdmin.paymentGateways.index{$nameSuffix}");
+        Route::get('/payment-gateways/{gateway}/edit', [PaymentGatewaysController::class, 'edit'])->name("superAdmin.paymentGateways.edit{$nameSuffix}");
+        Route::put('/payment-gateways/{gateway}', [PaymentGatewaysController::class, 'update'])->name("superAdmin.paymentGateways.update{$nameSuffix}");
+        Route::put('/payment-gateways/{gateway}/toggle', [PaymentGatewaysController::class, 'toggle'])->name("superAdmin.paymentGateways.toggle{$nameSuffix}");
+
+        Route::get('/payment-transactions', [PaymentTransactionsController::class, 'index'])->name("superAdmin.paymentTransactions.index{$nameSuffix}");
+        Route::get('/payment-transactions/{transaction}', [PaymentTransactionsController::class, 'show'])->name("superAdmin.paymentTransactions.show{$nameSuffix}");
+        Route::post('/payment-transactions/{transaction}/refresh', [PaymentTransactionsController::class, 'refresh'])->middleware('throttle:30,1')->name("superAdmin.paymentTransactions.refresh{$nameSuffix}");
+        Route::post('/payment-transactions/{transaction}/refund', [PaymentTransactionsController::class, 'refund'])->middleware('throttle:10,1')->name("superAdmin.paymentTransactions.refund{$nameSuffix}");
+
+        Route::get('/subscription-settings', [SubscriptionSettingsController::class, 'edit'])->name("superAdmin.subscriptionSettings.edit{$nameSuffix}");
+        Route::put('/subscription-settings', [SubscriptionSettingsController::class, 'update'])->name("superAdmin.subscriptionSettings.update{$nameSuffix}");
+
+        Route::get('/email-settings', [EmailSettingsController::class, 'index'])->name("superAdmin.emailSettings.index{$nameSuffix}");
+        Route::post('/email-settings/test', [EmailSettingsController::class, 'test'])->middleware('throttle:10,1')->name("superAdmin.emailSettings.test{$nameSuffix}");
+
+        Route::get('/email-settings/sender/edit', [EmailSenderSettingsController::class, 'edit'])->name("superAdmin.emailSettings.sender.edit{$nameSuffix}");
+        Route::put('/email-settings/sender', [EmailSenderSettingsController::class, 'update'])->name("superAdmin.emailSettings.sender.update{$nameSuffix}");
+
+        Route::get('/email-settings/smtp/edit', [SmtpSettingsController::class, 'edit'])->name("superAdmin.emailSettings.smtp.edit{$nameSuffix}");
+        Route::put('/email-settings/smtp', [SmtpSettingsController::class, 'update'])->name("superAdmin.emailSettings.smtp.update{$nameSuffix}");
+
+        Route::get('/email-settings/notifications/edit', [NotificationEmailsController::class, 'edit'])->name("superAdmin.emailSettings.notifications.edit{$nameSuffix}");
+        Route::put('/email-settings/notifications', [NotificationEmailsController::class, 'update'])->name("superAdmin.emailSettings.notifications.update{$nameSuffix}");
+
+        Route::get('/email-settings/graph/edit', [GraphSettingsController::class, 'edit'])->name("superAdmin.emailSettings.graph.edit{$nameSuffix}");
+        Route::put('/email-settings/graph', [GraphSettingsController::class, 'update'])->name("superAdmin.emailSettings.graph.update{$nameSuffix}");
+
         Route::get('/roles', [SuperAdminRolesController::class, 'index'])->name("superAdmin.roles.index{$nameSuffix}");
         Route::get('/roles/create', [SuperAdminRolesController::class, 'create'])->name("superAdmin.roles.create{$nameSuffix}");
         Route::post('/roles', [SuperAdminRolesController::class, 'store'])->name("superAdmin.roles.store{$nameSuffix}");
@@ -503,7 +584,7 @@ Route::domain('admin.'.$mainDomain)->middleware('super_admin.only')->group(funct
     $registerSuperAdminRoutes();
 });
 
-Route::domain('{subdomain}.'.$mainDomain)->middleware('tenant.only')->group(function () use ($registerTenantRoutes): void {
+Route::domain('{subdomain}.'.$mainDomain)->middleware(['tenant.only', 'subscription.active'])->group(function () use ($registerTenantRoutes): void {
     Route::get('/', function () {
         $destination = auth()->check() ? '/dashboard' : '/login';
 
@@ -518,13 +599,24 @@ Route::domain($mainDomain)->group(function () use ($registerTenantRoutes, $regis
         $registerSuperAdminRoutes('.byPath');
     });
 
-    Route::middleware('tenant.only')->prefix('/{slug}')->where(['slug' => '(?!admin$|login$|register$)[a-z0-9-]+'])->group(function () use ($registerTenantRoutes): void {
+    Route::get('/', [LandingController::class, 'show'])->name('landing');
+    Route::get('/pricing', [PricingController::class, 'show'])->name('pricing');
+    Route::post('/payments/{gateway}/webhook', [PaymentWebhooksController::class, 'handle'])->middleware('throttle:120,1')->name('payments.webhook');
+    Route::view('/about', 'public.about')->name('about');
+    Route::view('/disclaimer', 'public.legal.disclaimer')->name('disclaimer');
+    Route::view('/terms-and-conditions', 'public.legal.terms')->name('terms');
+    Route::view('/privacy-policy', 'public.legal.privacy')->name('privacy');
+    Route::view('/cancellation-and-refund-policy', 'public.legal.refundPolicy')->name('refundPolicy');
+
+    Route::get('/register', [RegistrationController::class, 'create'])->name('registration.create');
+    Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:5,1')->name('registration.store');
+    Route::get('/register/sent', [RegistrationController::class, 'sent'])->name('registration.sent');
+    Route::get('/register/verify/{tenantId}', [RegistrationController::class, 'verify'])->whereNumber('tenantId')->name('registration.verify');
+    Route::post('/register/resend', [RegistrationController::class, 'resend'])->middleware('throttle:3,1')->name('registration.resend');
+
+    Route::middleware(['tenant.only', 'subscription.active'])->prefix('/{slug}')->where(['slug' => '(?!admin$|login$|register$|payments$)[a-z0-9-]+'])->group(function () use ($registerTenantRoutes): void {
         Route::middleware('auth')->get('/', [TenantDashboardController::class, 'index'])->name('tenant.dashboard.bySlugRoot');
 
         $registerTenantRoutes('.bySlug');
     });
-
-    Route::get('/', function () {
-        return view('welcome');
-    })->name('landing');
 });

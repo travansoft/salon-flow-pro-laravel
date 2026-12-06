@@ -15,6 +15,10 @@ interface TenantRepositoryInterface
 
     public function findActiveBySlug(string $slug): ?Tenant;
 
+    public function identifierTaken(string $identifier): bool;
+
+    public function findPendingByOwnerEmail(string $email): ?Tenant;
+
     /** @return Collection<int, Tenant> */
     public function getAllActive(): Collection;
 
@@ -23,6 +27,9 @@ interface TenantRepositoryInterface
 
     /** @return Collection<int, Tenant> */
     public function search(string $term): Collection;
+
+    /** @return Collection<int, Tenant> */
+    public function getFiltered(?string $search, ?string $subscriptionFilter): Collection;
 
     /** @param array<string, mixed> $data */
     public function create(array $data): Tenant;

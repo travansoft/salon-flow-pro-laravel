@@ -25,22 +25,16 @@
 
             <div class="sfp-split-2">
                 <div class="sfp-field">
-                    <label class="sfp-label">Slug *</label>
-                    <input type="text" name="slug" class="sfp-input" value="{{ old('slug', $tenant->slug) }}">
-                    @error('slug')
-                        <span class="sfp-invalid-feedback">{{ $message }}</span>
-                    @enderror
+                    <label class="sfp-label">Salon ID (slug)</label>
+                    <input type="text" class="sfp-input" value="{{ $tenant->slug }}" readonly disabled>
                 </div>
 
                 <div class="sfp-field">
-                    <label class="sfp-label">Subdomain *</label>
-                    <input type="text" name="subdomain" class="sfp-input" value="{{ old('subdomain', $tenant->subdomain) }}">
-                    @error('subdomain')
-                        <span class="sfp-invalid-feedback">{{ $message }}</span>
-                    @enderror
+                    <label class="sfp-label">Subdomain</label>
+                    <input type="text" class="sfp-input" value="{{ $tenant->subdomain }}" readonly disabled>
                 </div>
             </div>
-            <p style="color: #66736F; font-size: 13px; margin-top: -8px;">Changing these updates this tenant's login URL — existing bookmarks and links using the old values will stop working.</p>
+            <p style="color: #66736F; font-size: 13px; margin-top: -8px;">Salon ID cannot be changed.</p>
 
             <div class="sfp-field">
                 <label class="sfp-label">Custom domain</label>
@@ -53,6 +47,19 @@
             <div class="sfp-field form-check">
                 <input type="checkbox" name="is_active" value="1" class="form-check-input" @checked(old('is_active', $tenant->is_active))>
                 <label class="form-check-label sfp-label" style="display: inline; text-transform: none; letter-spacing: normal;">Active</label>
+            </div>
+
+            <div class="sfp-field">
+                <label class="sfp-label">Subscription plan</label>
+                <select name="plan_id" class="sfp-select">
+                    <option value="">None</option>
+                    @foreach ($plans as $plan)
+                        <option value="{{ $plan->id }}" @selected((int) old('plan_id', $tenant->plan_id) === $plan->id)>{{ $plan->name }}</option>
+                    @endforeach
+                </select>
+                @error('plan_id')
+                    <span class="sfp-invalid-feedback">{{ $message }}</span>
+                @enderror
             </div>
 
             <div class="sfp-card-title" style="margin-top: 24px;">Plan limits</div>

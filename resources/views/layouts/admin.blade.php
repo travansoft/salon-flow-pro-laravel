@@ -131,8 +131,13 @@
                         </a>
                     @endcan
 
-                    @canany(['settings.view', 'users.view', 'roles.view'])
-                        <x-nav-group label="Administration" :active="request()->routeIs('settings.*', 'users.*', 'roles.*')">
+                    @canany(['settings.view', 'users.view', 'roles.view', 'subscription.view'])
+                        <x-nav-group label="Administration" :active="request()->routeIs('settings.*', 'users.*', 'roles.*', 'subscription.*')">
+                            @can('subscription.view')
+                                <a href="{{ $tenantUrl->route('subscription.show') }}" class="sfp-nav-item sfp-nav-child {{ request()->routeIs('subscription.*') ? 'active' : '' }}">
+                                    Subscription
+                                </a>
+                            @endcan
                             @can('settings.view')
                                 <a href="{{ $tenantUrl->route('settings.edit') }}" class="sfp-nav-item sfp-nav-child {{ request()->routeIs('settings.*') ? 'active' : '' }}">
                                     Settings
@@ -166,6 +171,28 @@
                                 <button type="submit" class="sfp-btn-outline">Return to admin</button>
                             </form>
                         </div>
+                    @endif
+
+                    @if ($subscriptionBanner ?? null)
+                        @if ($subscriptionBanner['kind'] === 'locked')
+                            <div class="sfp-alert-error" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                                <span>Your subscription has expired. Your data is read-only until you renew.</span>
+                                @can('subscription.view')
+                                    <a href="{{ $tenantUrl->route('subscription.show') }}" class="sfp-btn-outline">Renew now</a>
+                                @endcan
+                            </div>
+                        @else
+                            <div class="sfp-alert-success" style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:#FFF6E0;color:#7A5200;">
+                                <span>{{ $subscriptionBanner['kind'] === 'trial' ? 'Free trial' : 'Subscription' }}: {{ $subscriptionBanner['days_left'] }} {{ $subscriptionBanner['days_left'] === 1 ? 'day' : 'days' }} left.</span>
+                                @can('subscription.view')
+                                    <a href="{{ $tenantUrl->route('subscription.show') }}" class="sfp-btn-outline">View plan</a>
+                                @endcan
+                            </div>
+                        @endif
+                    @endif
+
+                    @if (session('error'))
+                        <div class="sfp-alert-error">{{ session('error') }}</div>
                     @endif
 
                     @if (session('status'))
