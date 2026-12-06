@@ -68,7 +68,8 @@ class TenantRepository implements TenantRepositoryInterface
     }
 
     /** @return Collection<int, Tenant> */
-    public function getFiltered(?string $search, ?string $subscriptionFilter): Collection
+    /** @param array{plan?: ?int, signup_mode?: ?string, from?: ?string, to?: ?string, paid?: ?bool} $extra */
+    public function getFiltered(?string $search, ?string $subscriptionFilter, array $extra = []): Collection
     {
         $now = now();
         $soon = $now->copy()->addDays(7);
@@ -81,6 +82,11 @@ class TenantRepository implements TenantRepositoryInterface
                     ->orWhere(fn (Builder $q) => $q->whereIn('subscription_status', ['active', 'past_due'])->whereBetween('subscription_ends_at', [$now, $soon]));
             }))
             ->when($subscriptionFilter !== null && $subscriptionFilter !== 'expiring', fn (Builder $query) => $query->where('subscription_status', $subscriptionFilter))
+            ->when($extra['plan'] ?? null, fn (Builder $query, int $planId) => $query->where('plan_id', $planId))
+            ->when($extra['signup_mode'] ?? null, fn (Builder $query, string $mode) => $query->where('signup_mode', $mode))
+            ->when($extra['from'] ?? null, fn (Builder $query, string $from) => $query->whereDate('created_at', '>=', $from))
+            ->when($extra['to'] ?? null, fn (Builder $query, string $to) => $query->whereDate('created_at', '<=', $to))
+            ->when($extra['paid'] ?? null, fn (Builder $query) => $query->whereHas('subscriptionPayments'))
             ->orderBy('name')
             ->get();
     }

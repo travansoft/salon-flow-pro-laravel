@@ -28,8 +28,11 @@ interface TenantRepositoryInterface
     /** @return Collection<int, Tenant> */
     public function search(string $term): Collection;
 
-    /** @return Collection<int, Tenant> */
-    public function getFiltered(?string $search, ?string $subscriptionFilter): Collection;
+    /**
+     * @param  array{plan?: ?int, signup_mode?: ?string, from?: ?string, to?: ?string, paid?: ?bool}  $extra
+     * @return Collection<int, Tenant>
+     */
+    public function getFiltered(?string $search, ?string $subscriptionFilter, array $extra = []): Collection;
 
     /** @param array<string, mixed> $data */
     public function create(array $data): Tenant;

@@ -50,6 +50,7 @@ use App\Http\Controllers\SuperAdmin\PaymentGatewaysController;
 use App\Http\Controllers\SuperAdmin\PaymentTransactionsController;
 use App\Http\Controllers\SuperAdmin\PlansController;
 use App\Http\Controllers\SuperAdmin\PlatformAdminsController;
+use App\Http\Controllers\SuperAdmin\RevenueController;
 use App\Http\Controllers\SuperAdmin\RolesController as SuperAdminRolesController;
 use App\Http\Controllers\SuperAdmin\SmtpSettingsController;
 use App\Http\Controllers\SuperAdmin\SubscriptionSettingsController;
@@ -498,6 +499,8 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
 
     Route::middleware('auth:super_admin')->group(function () use ($nameSuffix): void {
         Route::get('/', [SuperAdminDashboardController::class, 'index'])->name("superAdmin.dashboard{$nameSuffix}");
+
+        Route::get('/revenue', [RevenueController::class, 'index'])->name("superAdmin.revenue.index{$nameSuffix}");
 
         Route::get('/tenants', [TenantsController::class, 'index'])->name("superAdmin.tenants.index{$nameSuffix}");
         Route::get('/tenants/create', [TenantsController::class, 'create'])->name("superAdmin.tenants.create{$nameSuffix}");

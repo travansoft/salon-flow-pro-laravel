@@ -23,6 +23,17 @@ enum SubscriptionStatus: string
         };
     }
 
+    public function pill(): string
+    {
+        return match ($this) {
+            self::Active => 'sfp-pill-green',
+            self::Trialing => 'sfp-pill-blue',
+            self::PastDue => 'sfp-pill-amber',
+            self::Locked, self::Canceled => 'sfp-pill-red',
+            self::PendingVerification => 'sfp-pill-neutral',
+        };
+    }
+
     public function allowsWrites(): bool
     {
         return in_array($this, [self::Trialing, self::Active, self::PastDue], true);
