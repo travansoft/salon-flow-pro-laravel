@@ -75,7 +75,7 @@
                         <span class="sfp-nav-bar"></span>Activity log
                     </a>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.profile.edit') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.profile.*') ? 'active' : '' }}">
+                    <a href="{{ $superAdminUrl->route('superAdmin.profile.show') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.profile.*') ? 'active' : '' }}">
                         <span class="sfp-nav-bar"></span>My profile
                     </a>
 
