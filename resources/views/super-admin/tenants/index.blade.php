@@ -27,6 +27,16 @@
         </select>
     </form>
 
+    @if (count($activeFilters) > 0)
+        <div style="margin-bottom: 12px; font-size: 13px; color: #66736F;">
+            Drill-down filters:
+            @foreach ($activeFilters as $key => $value)
+                <span class="sfp-pill sfp-pill-purple">{{ str_replace('_', ' ', $key) }}: {{ $value }}</span>
+            @endforeach
+            <a href="{{ $superAdminUrl->route('superAdmin.tenants.index') }}" class="sfp-action-link">Clear</a>
+        </div>
+    @endif
+
     <div class="sfp-table-wrap">
         <div class="sfp-table-head-row" style="grid-template-columns: 2fr 1.2fr 1fr 1.2fr 1.2fr 1.5fr;">
             <div>Name</div>

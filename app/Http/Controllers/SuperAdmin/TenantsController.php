@@ -42,12 +42,20 @@ class TenantsController extends Controller
         $search = $request->query('search');
         $filter = $request->query('subscription');
         $filter = in_array($filter, self::SubscriptionFilters, true) ? $filter : null;
-        $tenants = $this->tenantRepository->getFiltered($search ?: null, $filter);
+        $extra = $request->validate([
+            'plan' => ['nullable', 'integer'],
+            'signup_mode' => ['nullable', 'in:trial,pay_now'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date'],
+            'paid' => ['nullable', 'boolean'],
+        ]);
+        $tenants = $this->tenantRepository->getFiltered($search ?: null, $filter, $extra);
 
         return view('super-admin.tenants.index', [
             'tenants' => $tenants,
             'search' => $search,
             'filter' => $filter,
+            'activeFilters' => $extra,
             'validUntil' => $tenants->mapWithKeys(fn (Tenant $tenant): array => [$tenant->id => $this->subscriptionService->validUntil($tenant)]),
         ]);
     }

@@ -86,6 +86,12 @@ class Tenant extends Model
         return $this->hasMany(User::class);
     }
 
+    /** @return HasMany<SubscriptionPayment, $this> */
+    public function subscriptionPayments(): HasMany
+    {
+        return $this->hasMany(SubscriptionPayment::class);
+    }
+
     /** @param Builder<Tenant> $query */
     public function scopeActive(Builder $query): Builder
     {
