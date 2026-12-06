@@ -18,6 +18,16 @@ class SubscriptionSettingsController extends Controller
         private SuperAdminUrl $superAdminUrl,
     ) {}
 
+    public function show(): View
+    {
+        $settings = $this->settingsService->current();
+
+        return view('super-admin.subscription-settings.show', [
+            'settings' => $settings,
+            'trialPlan' => $this->planRepository->getActive()->firstWhere('slug', $settings['trial_plan_slug']),
+        ]);
+    }
+
     public function edit(): View
     {
         return view('super-admin.subscription-settings.edit', [
@@ -30,6 +40,6 @@ class SubscriptionSettingsController extends Controller
     {
         $this->settingsService->save($request->settingValues());
 
-        return redirect($this->superAdminUrl->route('superAdmin.subscriptionSettings.edit'))->with('status', 'Settings saved.');
+        return redirect($this->superAdminUrl->route('superAdmin.subscriptionSettings.show'))->with('status', 'Settings saved.');
     }
 }

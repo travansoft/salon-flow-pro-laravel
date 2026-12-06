@@ -24,10 +24,7 @@
                     </div>
                 </div>
                 <div class="sfp-topbar-actions">
-                    <form action="{{ $superAdminUrl->route('superAdmin.logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="sfp-avatar-btn" title="Sign out">{{ strtoupper(substr(auth('super_admin')->user()->name ?? 'A', 0, 1)) }}</button>
-                    </form>
+                    <x-super-admin-user-menu />
                 </div>
             </div>
 
@@ -55,7 +52,7 @@
                         <span class="sfp-nav-bar"></span>Payment gateways
                     </a>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.subscriptionSettings.edit') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.subscriptionSettings.*') ? 'active' : '' }}">
+                    <a href="{{ $superAdminUrl->route('superAdmin.subscriptionSettings.show') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.subscriptionSettings.*') ? 'active' : '' }}">
                         <span class="sfp-nav-bar"></span>Trial settings
                     </a>
 
