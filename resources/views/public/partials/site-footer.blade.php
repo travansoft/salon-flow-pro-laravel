@@ -20,7 +20,7 @@
         max-width: 1080px;
         margin: 0 auto;
         display: grid;
-        grid-template-columns: 1.4fr 1fr 1fr;
+        grid-template-columns: 1.4fr 1fr 1fr 1fr;
         gap: 32px;
     }
 
@@ -89,6 +89,15 @@
                 <li><a href="{{ route('pricing') }}">Pricing</a></li>
                 <li><a href="{{ route('registration.create') }}">{{ $navTrialDays > 0 ? 'Start free trial' : 'Get started' }}</a></li>
                 <li><a href="{{ route('about') }}">About</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Legal</h4>
+            <ul>
+                <li><a href="{{ route('disclaimer') }}">Disclaimer</a></li>
+                <li><a href="{{ route('terms') }}">Terms &amp; Conditions</a></li>
+                <li><a href="{{ route('privacy') }}">Privacy Policy</a></li>
+                <li><a href="{{ route('refundPolicy') }}">Cancellation &amp; Refund Policy</a></li>
             </ul>
         </div>
         <div>

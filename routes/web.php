@@ -603,6 +603,10 @@ Route::domain($mainDomain)->group(function () use ($registerTenantRoutes, $regis
     Route::get('/pricing', [PricingController::class, 'show'])->name('pricing');
     Route::post('/payments/{gateway}/webhook', [PaymentWebhooksController::class, 'handle'])->middleware('throttle:120,1')->name('payments.webhook');
     Route::view('/about', 'public.about')->name('about');
+    Route::view('/disclaimer', 'public.legal.disclaimer')->name('disclaimer');
+    Route::view('/terms-and-conditions', 'public.legal.terms')->name('terms');
+    Route::view('/privacy-policy', 'public.legal.privacy')->name('privacy');
+    Route::view('/cancellation-and-refund-policy', 'public.legal.refundPolicy')->name('refundPolicy');
 
     Route::get('/register', [RegistrationController::class, 'create'])->name('registration.create');
     Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:5,1')->name('registration.store');
