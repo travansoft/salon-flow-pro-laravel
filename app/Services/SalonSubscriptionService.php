@@ -3,11 +3,14 @@
 namespace App\Services;
 
 use App\Enums\SubscriptionStatus;
+use App\Models\GatewayTransaction;
 use App\Models\Plan;
+use App\Models\SubscriptionPayment;
 use App\Models\Tenant;
 use App\Repositories\Contracts\GatewayTransactionRepositoryInterface;
 use App\Repositories\Contracts\PlanRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
 
 class SalonSubscriptionService
 {
@@ -148,8 +151,18 @@ class SalonSubscriptionService
             'quote' => $this->tenantQuote($tenant),
             'yearly_available' => $plans->contains(fn (Plan $plan): bool => $this->pricing->supportsYearly($plan)),
             'gst_percent' => self::GstRatePercent,
-            'payments' => $this->subscriptionRepository->paymentsFor($tenant->id),
-            'transactions' => $this->gatewayTransactions->forTenant($tenant->id),
         ];
+    }
+
+    /** @return Collection<int, GatewayTransaction> */
+    public function onlineTransactions(Tenant $tenant): Collection
+    {
+        return $this->gatewayTransactions->forTenant($tenant->id, 100);
+    }
+
+    /** @return Collection<int, SubscriptionPayment> */
+    public function paymentHistory(Tenant $tenant): Collection
+    {
+        return $this->subscriptionRepository->paymentsFor($tenant->id);
     }
 }

@@ -55,9 +55,8 @@ class PaytmGatewayTest extends TestCase
 
         $session = $this->driver()->initiate($this->gateway(), $this->transaction(), 'https://x.test/callback', 'T1U1');
 
-        $this->assertSame('tok-1', $session->data['token']);
-        $this->assertSame('1178.82', $session->data['amount']);
-        $this->assertStringContainsString('securestage.paytmpayments.com/merchantpgpui/checkoutjs/merchants/TESTMID0000000000001.js', $session->data['script_url']);
+        $this->assertSame(['mid' => 'TESTMID0000000000001', 'orderId' => 'SFP1ORDER', 'txnToken' => 'tok-1'], $session->data['fields']);
+        $this->assertStringStartsWith('https://securestage.paytmpayments.com/theia/api/v1/showPaymentPage?', $session->data['action']);
 
         Http::assertSent(function (Request $request): bool {
             $body = $request['body'];

@@ -8,6 +8,10 @@
             <h1 class="sfp-page-title">Subscription</h1>
             <p class="sfp-page-subtitle">Your plan, validity and payments. Choose a plan and pay online to renew instantly.</p>
         </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="{{ $tenantUrl->route('subscription.transactions.index') }}" class="sfp-btn-outline"><i class="bi bi-credit-card"></i> Online transactions</a>
+            <a href="{{ $tenantUrl->route('subscription.payments.index') }}" class="sfp-btn-outline"><i class="bi bi-receipt"></i> Payment history</a>
+        </div>
     </div>
 
     @if($returned_transaction)
@@ -16,7 +20,7 @@
         @elseif($returned_transaction->status === \App\Enums\GatewayTransactionStatus::Failed)
             <div class="sfp-alert-error">Payment failed{{ $returned_transaction->response_message ? ': '.$returned_transaction->response_message : '' }}. Nothing was charged to you for order {{ $returned_transaction->order_id }}; please try again.</div>
         @else
-            <div class="sfp-alert-success" style="background:#FFF6E0;color:#7A5200">Your payment (order {{ $returned_transaction->order_id }}) is still being confirmed. Use "Check status" in the list below in a moment.</div>
+            <div class="sfp-alert-success" style="background:#FFF6E0;color:#7A5200">Your payment (order {{ $returned_transaction->order_id }}) is still being confirmed. Check its status on the <a href="{{ $tenantUrl->route('subscription.transactions.index') }}">Online transactions</a> page in a moment.</div>
         @endif
     @endif
 
@@ -134,69 +138,5 @@
                 @endif
             </div>
         </aside>
-    </div>
-
-    <h2 class="sfp-card-title" style="margin-top:28px">Online payments</h2>
-    <div class="sfp-table-wrap">
-        <div class="sfp-table-head-row" style="grid-template-columns:1.2fr 1.6fr 1fr 1fr 1fr 1.2fr">
-            <span>Date</span>
-            <span>Order</span>
-            <span>Amount</span>
-            <span>Mode</span>
-            <span>Status</span>
-            <span></span>
-        </div>
-        @forelse($transactions as $transaction)
-            <div class="sfp-table-row" style="grid-template-columns:1.2fr 1.6fr 1fr 1fr 1fr 1.2fr">
-                <span style="font-size:13.5px">{{ $transaction->created_at->format('d M Y, H:i') }}</span>
-                <span class="sfp-mono" style="font-size:12.5px">{{ $transaction->order_id }}</span>
-                <span style="font-size:13.5px">&#8377;{{ number_format($transaction->amount, 2) }}<br><small class="text-muted">{{ $transaction->plan?->name }} / {{ $transaction->months }} {{ $transaction->months === 1 ? 'month' : 'months' }}</small></span>
-                <span style="font-size:13.5px">{{ $transaction->payment_mode ?? '—' }}</span>
-                <span>
-                    <span class="sfp-pill {{ $transaction->status->pill() }}">{{ $transaction->status->label() }}</span>
-                    @if((float) $transaction->refunded_amount > 0)
-                        <br><small class="text-muted">Refunded &#8377;{{ number_format($transaction->refunded_amount, 2) }}</small>
-                    @endif
-                </span>
-                <span>
-                    @can('subscription.manage')
-                        @if(! $transaction->isSuccessful())
-                            <form action="{{ $tenantUrl->route('subscription.transactions.refresh', ['transactionId' => $transaction->id]) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="sfp-btn-outline">Check status</button>
-                            </form>
-                        @endif
-                    @endcan
-                </span>
-            </div>
-        @empty
-            <div class="sfp-table-row" style="grid-template-columns:1fr">
-                <span style="color:#94A19D;font-size:13.5px">No online payments yet.</span>
-            </div>
-        @endforelse
-    </div>
-
-    <h2 class="sfp-card-title" style="margin-top:28px">Payment history</h2>
-    <div class="sfp-table-wrap">
-        <div class="sfp-table-head-row" style="grid-template-columns:1fr 1fr 1fr 1.5fr 1.5fr">
-            <span>Recorded</span>
-            <span>Amount</span>
-            <span>Method</span>
-            <span>Reference</span>
-            <span>Period</span>
-        </div>
-        @forelse($payments as $payment)
-            <div class="sfp-table-row" style="grid-template-columns:1fr 1fr 1fr 1.5fr 1.5fr">
-                <span style="font-size:13.5px">{{ $payment->created_at->format('d M Y') }}</span>
-                <span style="font-size:13.5px">&#8377;{{ number_format($payment->amount, 2) }}</span>
-                <span style="font-size:13.5px">{{ strtoupper($payment->method) }}</span>
-                <span class="sfp-mono" style="font-size:13px">{{ $payment->reference ?? '—' }}</span>
-                <span style="font-size:13px">{{ $payment->period_start?->format('d M Y') }} to {{ $payment->period_end?->format('d M Y') }}</span>
-            </div>
-        @empty
-            <div class="sfp-table-row" style="grid-template-columns:1fr">
-                <span style="color:#94A19D;font-size:13.5px">No confirmed payments yet.</span>
-            </div>
-        @endforelse
     </div>
 @endsection

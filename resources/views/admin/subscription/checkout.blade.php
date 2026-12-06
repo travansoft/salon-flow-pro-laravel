@@ -10,9 +10,5 @@
         </div>
     </div>
 
-    <form id="return-form" action="{{ $tenantUrl->route('subscription.transactions.refresh', ['transactionId' => $transaction->id]) }}" method="POST">
-        @csrf
-    </form>
-
     @include($session->view, $session->data)
 @endsection

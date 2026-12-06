@@ -85,11 +85,8 @@ class PaytmGateway implements PaymentGatewayDriver
         }
 
         return new CheckoutSession('admin.subscription.gateways.paytm', [
-            'script_url' => "{$this->host($gateway)}/merchantpgpui/checkoutjs/merchants/{$mid}.js",
-            'order_id' => $transaction->order_id,
-            'token' => $token,
-            'amount' => number_format((float) $transaction->amount, 2, '.', ''),
-            'mid' => $mid,
+            'action' => $this->host($gateway).'/theia/api/v1/showPaymentPage?'.http_build_query(['mid' => $mid, 'orderId' => $transaction->order_id]),
+            'fields' => ['mid' => $mid, 'orderId' => $transaction->order_id, 'txnToken' => $token],
         ]);
     }
 

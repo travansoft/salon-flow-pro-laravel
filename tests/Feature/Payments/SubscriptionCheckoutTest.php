@@ -6,6 +6,7 @@ use App\Enums\GatewayTransactionStatus;
 use App\Models\GatewayTransaction;
 use App\Models\PaymentGateway;
 use App\Models\Plan;
+use App\Models\SubscriptionPayment;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -81,7 +82,7 @@ class SubscriptionCheckoutTest extends TestCase
         $response = $this->actingAs($this->owner)->postToTenant('/subscription/checkout', $this->checkoutPayload());
 
         $transaction = GatewayTransaction::query()->firstOrFail();
-        $response->assertOk()->assertSee('tok-abc')->assertSee($transaction->order_id)->assertSee('Paytm.CheckoutJS', false);
+        $response->assertOk()->assertSee('tok-abc')->assertSee($transaction->order_id)->assertSee('showPaymentPage', false)->assertDontSee('CheckoutJS', false);
         $this->assertSame($this->tenant->id, $transaction->tenant_id);
         $this->assertSame('1178.82', $transaction->amount);
         $this->assertSame(1, $transaction->months);
@@ -293,7 +294,7 @@ class SubscriptionCheckoutTest extends TestCase
         $this->pendingTransaction(['order_id' => 'SFPPENDING1']);
         $this->pendingTransaction(['order_id' => 'SFPSUCCESS1', 'status' => GatewayTransactionStatus::Success]);
 
-        $this->actingAs($this->owner)->getFromTenant('/subscription')
+        $this->actingAs($this->owner)->getFromTenant('/subscription/transactions')
             ->assertSee('SFPPENDING1')
             ->assertSee('SFPSUCCESS1')
             ->assertSee('Check status');
@@ -304,6 +305,47 @@ class SubscriptionCheckoutTest extends TestCase
         $this->enablePaytm();
         GatewayTransaction::factory()->create(['order_id' => 'SFPOTHERTENANT']);
 
-        $this->actingAs($this->owner)->getFromTenant('/subscription')->assertDontSee('SFPOTHERTENANT');
+        $this->actingAs($this->owner)->getFromTenant('/subscription/transactions')->assertDontSee('SFPOTHERTENANT');
+    }
+
+    public function test_subscription_page_links_to_the_transactions_and_payment_history_pages(): void
+    {
+        $this->pendingTransaction(['order_id' => 'SFPNOTONMAINPAGE']);
+
+        $this->actingAs($this->owner)->getFromTenant('/subscription')
+            ->assertOk()
+            ->assertSee('Online transactions')
+            ->assertSee('Payment history')
+            ->assertSee('/subscription/transactions')
+            ->assertSee('/subscription/payments')
+            ->assertDontSee('SFPNOTONMAINPAGE');
+    }
+
+    public function test_payment_history_page_lists_this_tenants_confirmed_payments_only(): void
+    {
+        SubscriptionPayment::factory()->create(['tenant_id' => $this->tenant->id, 'reference' => 'MY-REF-1']);
+        SubscriptionPayment::factory()->create(['reference' => 'OTHER-REF-2']);
+
+        $this->actingAs($this->owner)->getFromTenant('/subscription/payments')
+            ->assertOk()
+            ->assertSee('MY-REF-1')
+            ->assertDontSee('OTHER-REF-2');
+    }
+
+    public function test_guest_is_redirected_from_the_new_subscription_pages(): void
+    {
+        $this->getFromTenant('/subscription/transactions')->assertRedirect();
+        $this->getFromTenant('/subscription/payments')->assertRedirect();
+    }
+
+    public function test_refresh_from_the_transactions_page_returns_to_it(): void
+    {
+        $this->enablePaytm();
+        $transaction = $this->pendingTransaction();
+        Http::fake(['*' => Http::response(['body' => ['resultInfo' => ['resultStatus' => 'PENDING', 'resultCode' => '400', 'resultMsg' => 'Txn Pending'], 'txnId' => null, 'orderId' => $transaction->order_id]])]);
+
+        $this->actingAs($this->owner)->postToTenant("/subscription/transactions/{$transaction->id}/refresh", ['from' => 'transactions'])
+            ->assertRedirect()
+            ->assertSessionHas('status');
     }
 }

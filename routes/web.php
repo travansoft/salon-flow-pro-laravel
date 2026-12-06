@@ -39,6 +39,8 @@ use App\Http\Controllers\StockCountsController;
 use App\Http\Controllers\StockPurchasesController;
 use App\Http\Controllers\StopImpersonationController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\SubscriptionPaymentsController;
+use App\Http\Controllers\SubscriptionTransactionsController;
 use App\Http\Controllers\SuperAdmin\EmailSenderSettingsController;
 use App\Http\Controllers\SuperAdmin\EmailSettingsController;
 use App\Http\Controllers\SuperAdmin\GraphSettingsController;
@@ -93,11 +95,13 @@ $registerTenantRoutes = function (string $nameSuffix = ''): void {
 
         Route::middleware('permission:subscription.view')->group(function () use ($nameSuffix): void {
             Route::get('/subscription', [SubscriptionController::class, 'show'])->name("subscription.show{$nameSuffix}");
+            Route::get('/subscription/transactions', [SubscriptionTransactionsController::class, 'index'])->name("subscription.transactions.index{$nameSuffix}");
+            Route::get('/subscription/payments', [SubscriptionPaymentsController::class, 'index'])->name("subscription.payments.index{$nameSuffix}");
         });
 
         Route::middleware('permission:subscription.manage')->group(function () use ($nameSuffix): void {
             Route::post('/subscription/checkout', [SubscriptionController::class, 'checkout'])->middleware('throttle:10,1')->name("subscription.checkout{$nameSuffix}");
-            Route::post('/subscription/transactions/{transactionId}/refresh', [SubscriptionController::class, 'refreshTransaction'])->whereNumber('transactionId')->middleware('throttle:20,1')->name("subscription.transactions.refresh{$nameSuffix}");
+            Route::post('/subscription/transactions/{transactionId}/refresh', [SubscriptionTransactionsController::class, 'refresh'])->whereNumber('transactionId')->middleware('throttle:20,1')->name("subscription.transactions.refresh{$nameSuffix}");
         });
 
         Route::middleware('permission:staff.view')->group(function () use ($nameSuffix): void {

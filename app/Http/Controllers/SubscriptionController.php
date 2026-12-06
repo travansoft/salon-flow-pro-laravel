@@ -80,21 +80,4 @@ class SubscriptionController extends Controller
 
         return redirect($this->tenantUrl->route('subscription.show', ['txn' => $transaction->order_id]));
     }
-
-    public function refreshTransaction(Request $request): RedirectResponse
-    {
-        abort_unless(auth()->user()->can('subscription.manage'), 403);
-
-        $transaction = $this->payments->findOwnedById($this->tenantContext->get(), (int) $request->route('transactionId'));
-
-        abort_if($transaction === null, 404);
-
-        try {
-            $transaction = $this->payments->refreshStatus($transaction);
-        } catch (GatewayException) {
-            return redirect($this->tenantUrl->route('subscription.show'))->with('error', 'Could not reach the payment gateway. Please try again in a moment.');
-        }
-
-        return redirect($this->tenantUrl->route('subscription.show', ['txn' => $transaction->order_id]));
-    }
 }
