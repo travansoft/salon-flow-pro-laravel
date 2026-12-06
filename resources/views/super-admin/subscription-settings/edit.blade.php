@@ -5,7 +5,7 @@
 @section('content')
     <div class="sfp-page-header">
         <div>
-            <h1 class="sfp-page-title">Trial settings</h1>
+            <h1 class="sfp-page-title">Edit trial settings</h1>
             <p class="sfp-page-subtitle">How long new salons get to try the product. Online payment gateways are managed under Payment gateways.</p>
         </div>
     </div>
@@ -41,6 +41,7 @@
 
             <div class="sfp-form-actions">
                 <button type="submit" class="sfp-btn-primary">Save</button>
+                <a href="{{ $superAdminUrl->route('superAdmin.subscriptionSettings.show') }}" class="sfp-btn-outline">Cancel</a>
             </div>
         </form>
     </div>

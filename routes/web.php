@@ -542,7 +542,8 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
         Route::post('/payment-transactions/{transaction}/refresh', [PaymentTransactionsController::class, 'refresh'])->middleware('throttle:30,1')->name("superAdmin.paymentTransactions.refresh{$nameSuffix}");
         Route::post('/payment-transactions/{transaction}/refund', [PaymentTransactionsController::class, 'refund'])->middleware('throttle:10,1')->name("superAdmin.paymentTransactions.refund{$nameSuffix}");
 
-        Route::get('/subscription-settings', [SubscriptionSettingsController::class, 'edit'])->name("superAdmin.subscriptionSettings.edit{$nameSuffix}");
+        Route::get('/subscription-settings', [SubscriptionSettingsController::class, 'show'])->name("superAdmin.subscriptionSettings.show{$nameSuffix}");
+        Route::get('/subscription-settings/edit', [SubscriptionSettingsController::class, 'edit'])->name("superAdmin.subscriptionSettings.edit{$nameSuffix}");
         Route::put('/subscription-settings', [SubscriptionSettingsController::class, 'update'])->name("superAdmin.subscriptionSettings.update{$nameSuffix}");
 
         Route::get('/email-settings', [EmailSettingsController::class, 'index'])->name("superAdmin.emailSettings.index{$nameSuffix}");
