@@ -66,7 +66,7 @@ class SubscriptionPageTest extends TestCase
 
     public function test_owner_sees_plan_validity_amount_due_and_gst_total(): void
     {
-        $response = $this->actingAs($this->owner)->getFromTenant('/subscription');
+        $response = $this->actingAs($this->owner)->getFromTenant('/subscription/plans');
 
         $response->assertOk()
             ->assertSee('Growth')
@@ -82,7 +82,7 @@ class SubscriptionPageTest extends TestCase
     {
         $this->tenant->update(['custom_price' => 750]);
 
-        $response = $this->actingAs($this->owner)->getFromTenant('/subscription');
+        $response = $this->actingAs($this->owner)->getFromTenant('/subscription/plans');
 
         $response->assertSee('750.00')->assertSee('135.00')->assertSee('885.00');
     }
@@ -101,7 +101,7 @@ class SubscriptionPageTest extends TestCase
 
     public function test_guest_is_redirected_to_login(): void
     {
-        $this->getFromTenant('/subscription')->assertRedirect();
+        $this->getFromTenant('/subscription/plans')->assertRedirect();
         $this->assertGuest();
     }
 }

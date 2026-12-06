@@ -44,7 +44,7 @@ class SubscriptionPlanSelectTest extends TestCase
     {
         $this->tenant->update(['custom_price' => 400]);
 
-        $response = $this->actingAs($this->owner)->getFromTenant('/subscription?plan=pro');
+        $response = $this->actingAs($this->owner)->getFromTenant('/subscription/plans?plan=pro');
 
         $response->assertSee('400.00')->assertSee('72.00')->assertSee('472.00');
     }

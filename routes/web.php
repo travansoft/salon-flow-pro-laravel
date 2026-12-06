@@ -40,6 +40,7 @@ use App\Http\Controllers\StockPurchasesController;
 use App\Http\Controllers\StopImpersonationController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\SubscriptionPaymentsController;
+use App\Http\Controllers\SubscriptionPlansController;
 use App\Http\Controllers\SubscriptionTransactionsController;
 use App\Http\Controllers\SuperAdmin\EmailSenderSettingsController;
 use App\Http\Controllers\SuperAdmin\EmailSettingsController;
@@ -101,6 +102,7 @@ $registerTenantRoutes = function (string $nameSuffix = ''): void {
 
         Route::middleware('permission:subscription.view')->group(function () use ($nameSuffix): void {
             Route::get('/subscription', [SubscriptionController::class, 'show'])->name("subscription.show{$nameSuffix}");
+            Route::get('/subscription/plans', [SubscriptionPlansController::class, 'index'])->name("subscription.plans{$nameSuffix}");
             Route::get('/subscription/transactions', [SubscriptionTransactionsController::class, 'index'])->name("subscription.transactions.index{$nameSuffix}");
             Route::get('/subscription/payments', [SubscriptionPaymentsController::class, 'index'])->name("subscription.payments.index{$nameSuffix}");
         });

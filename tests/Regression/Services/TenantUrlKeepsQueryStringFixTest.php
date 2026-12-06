@@ -23,8 +23,8 @@ class TenantUrlKeepsQueryStringFixTest extends TestCase
         $owner->assignRole('Owner');
         $this->assignToBranch($owner);
 
-        $response = $this->actingAs($owner)->getFromTenant('/subscription');
+        $response = $this->actingAs($owner)->getFromTenant('/subscription/plans');
 
-        $response->assertSee('/subscription?plan=starter&amp;period=monthly', false);
+        $response->assertSee('/subscription/plans?plan=starter&amp;period=monthly', false);
     }
 }

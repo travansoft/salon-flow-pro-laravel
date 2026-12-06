@@ -31,7 +31,6 @@ class SubscriptionController extends Controller
 
         return view('admin.subscription.show', [
             ...$this->subscriptions->pageData($tenant, $request->string('plan')->value() ?: null, $request->string('period')->value() ?: null),
-            'gateways' => $this->payments->availableGateways(),
             'returned_transaction' => $orderId === '' ? null : $this->payments->findOwned($tenant, $orderId),
             'unconfirmed' => $request->boolean('unconfirmed'),
         ]);
@@ -53,7 +52,7 @@ class SubscriptionController extends Controller
                 $this->tenantUrl->route('subscription.callback', ['gateway' => $gatewayCode]),
             );
         } catch (DomainException|GatewayException $exception) {
-            return redirect($this->tenantUrl->route('subscription.show'))->with('error', $exception->getMessage());
+            return redirect($this->tenantUrl->route('subscription.plans'))->with('error', $exception->getMessage());
         }
 
         return view('admin.subscription.checkout', [

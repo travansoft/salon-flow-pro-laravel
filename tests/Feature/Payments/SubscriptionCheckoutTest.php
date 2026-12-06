@@ -33,11 +33,11 @@ class SubscriptionCheckoutTest extends TestCase
         return array_merge(['plan_id' => $this->growthPlanId(), 'period' => 'monthly', 'gateway' => 'paytm'], $overrides);
     }
 
-    public function test_subscription_page_offers_pay_button_with_gst_total_when_a_gateway_is_on(): void
+    public function test_plans_page_offers_pay_button_with_gst_total_when_a_gateway_is_on(): void
     {
         $this->enablePaytm();
 
-        $this->actingAs($this->owner)->getFromTenant('/subscription')
+        $this->actingAs($this->owner)->getFromTenant('/subscription/plans')
             ->assertOk()
             ->assertSee('Pay online')
             ->assertSee('1,178.82')
@@ -46,11 +46,11 @@ class SubscriptionCheckoutTest extends TestCase
             ->assertDontSee('Bank transfer');
     }
 
-    public function test_subscription_page_says_online_payment_is_unavailable_when_no_gateway_is_on(): void
+    public function test_plans_page_says_online_payment_is_unavailable_when_no_gateway_is_on(): void
     {
         $this->enablePaytm(false);
 
-        $this->actingAs($this->owner)->getFromTenant('/subscription')
+        $this->actingAs($this->owner)->getFromTenant('/subscription/plans')
             ->assertOk()
             ->assertSee('Online payment is not available right now')
             ->assertDontSee('name="gateway"', false);
@@ -60,14 +60,14 @@ class SubscriptionCheckoutTest extends TestCase
     {
         PaymentGateway::factory()->create(['code' => 'paytm', 'is_enabled' => true, 'credentials' => null]);
 
-        $this->actingAs($this->owner)->getFromTenant('/subscription')->assertSee('Online payment is not available right now');
+        $this->actingAs($this->owner)->getFromTenant('/subscription/plans')->assertSee('Online payment is not available right now');
     }
 
     public function test_selecting_a_plan_and_yearly_period_shows_the_yearly_total(): void
     {
         $this->enablePaytm();
 
-        $this->actingAs($this->owner)->getFromTenant('/subscription?plan=growth&period=yearly')
+        $this->actingAs($this->owner)->getFromTenant('/subscription/plans?plan=growth&period=yearly')
             ->assertOk()
             ->assertSee('Yearly (12 months)')
             ->assertSee('11,788.20')
@@ -117,7 +117,7 @@ class SubscriptionCheckoutTest extends TestCase
         $this->enablePaytm(false);
 
         $this->actingAs($this->owner)->postToTenant('/subscription/checkout', $this->checkoutPayload())
-            ->assertRedirect($this->tenantUrl('/subscription'))
+            ->assertRedirect($this->tenantUrl('/subscription/plans'))
             ->assertSessionHas('error');
         $this->assertSame(0, GatewayTransaction::query()->count());
     }
@@ -138,7 +138,7 @@ class SubscriptionCheckoutTest extends TestCase
         Http::fake(['*' => Http::response(['body' => ['resultInfo' => ['resultStatus' => 'F', 'resultMsg' => 'Invalid MID']]])]);
 
         $this->actingAs($this->owner)->postToTenant('/subscription/checkout', $this->checkoutPayload())
-            ->assertRedirect($this->tenantUrl('/subscription'))
+            ->assertRedirect($this->tenantUrl('/subscription/plans'))
             ->assertSessionHas('error', 'Invalid MID');
         $this->assertSame(GatewayTransactionStatus::Failed, GatewayTransaction::query()->firstOrFail()->status);
     }
@@ -306,6 +306,19 @@ class SubscriptionCheckoutTest extends TestCase
         GatewayTransaction::factory()->create(['order_id' => 'SFPOTHERTENANT']);
 
         $this->actingAs($this->owner)->getFromTenant('/subscription/transactions')->assertDontSee('SFPOTHERTENANT');
+    }
+
+    public function test_subscription_page_shows_info_and_a_renew_button_instead_of_the_payment_form(): void
+    {
+        $this->enablePaytm();
+
+        $this->actingAs($this->owner)->getFromTenant('/subscription')
+            ->assertOk()
+            ->assertSee('Valid until')
+            ->assertSee('Renew subscription')
+            ->assertSee('/subscription/plans')
+            ->assertDontSee('name="gateway"', false)
+            ->assertDontSee('Total payable');
     }
 
     public function test_subscription_page_links_to_the_transactions_and_payment_history_pages(): void
