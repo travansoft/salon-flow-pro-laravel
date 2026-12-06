@@ -3,7 +3,6 @@
     <button type="button" id="reopen-checkout" class="sfp-btn-primary" style="display:none">Open payment window</button>
 </div>
 
-    <script src="{{ $script_url }}" crossorigin="anonymous" onload="startPaytmCheckout()"></script>
     <script>
         function startPaytmCheckout() {
             var status = document.getElementById('checkout-status');
@@ -45,3 +44,4 @@
             window.Paytm.CheckoutJS.onLoad(open);
         }
     </script>
+    <script src="{{ $script_url }}" crossorigin="anonymous" onload="startPaytmCheckout()"></script>
