@@ -148,6 +148,7 @@ class ServiceCatalogServiceTest extends TestCase
             'name' => 'Haircut',
             'price' => 499,
             'duration_minutes' => 45,
+            'restrict_staff' => true,
             'staff_ids' => [$staffProfile->id],
         ], changedBy: $owner->id);
 
@@ -175,7 +176,7 @@ class ServiceCatalogServiceTest extends TestCase
             });
 
         $service = new ServiceCatalogService($repository, $tenantContext, $branchContext, Mockery::mock(ServiceComboItemRepositoryInterface::class));
-        $service->update($existingService, ['staff_ids' => [$staffProfile->id]], changedBy: $owner->id);
+        $service->update($existingService, ['restrict_staff' => true, 'staff_ids' => [$staffProfile->id]], changedBy: $owner->id);
 
         $this->assertTrue($existingService->fresh()->staff->contains($staffProfile));
     }
@@ -202,7 +203,7 @@ class ServiceCatalogServiceTest extends TestCase
             });
 
         $service = new ServiceCatalogService($repository, $tenantContext, $branchContext, Mockery::mock(ServiceComboItemRepositoryInterface::class));
-        $service->update($existingService, ['staff_ids' => []], changedBy: $owner->id);
+        $service->update($existingService, ['restrict_staff' => true, 'staff_ids' => []], changedBy: $owner->id);
 
         $this->assertCount(0, $existingService->fresh()->staff);
     }

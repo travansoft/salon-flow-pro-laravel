@@ -34,7 +34,7 @@ class StaffsController extends Controller
     {
         abort_unless($request->user()->can('staff.view'), 403);
 
-        $staff = $this->staffProfileRepository->getActive();
+        $staff = $this->staffProfileRepository->getActive($request->user()->can('billing.assignOwner'));
 
         return view('admin.staff.index', ['staff' => $staff]);
     }

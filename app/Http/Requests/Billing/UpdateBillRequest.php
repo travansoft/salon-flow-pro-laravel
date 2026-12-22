@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Billing;
 
 use App\Models\Bill;
+use App\Rules\StaffEligibleForItem;
 use App\Services\TenantContext;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -31,7 +32,10 @@ class UpdateBillRequest extends FormRequest
         return [
             'client_id' => ['nullable', 'integer', 'exists:clients,id'],
             'client_name' => ['nullable', 'string', 'max:255'],
-            'client_phone' => ['nullable', 'string', 'max:20'],
+            'client_phone' => [
+                Rule::requiredIf(fn (): bool => filled($this->input('client_name')) && blank($this->input('client_id'))),
+                'nullable', 'string', 'max:20',
+            ],
             'client_gst_number' => ['nullable', 'string', 'max:20'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'bill_date' => ['nullable', 'date', 'before_or_equal:today'],
@@ -46,7 +50,7 @@ class UpdateBillRequest extends FormRequest
                 },
             ],
             'items.*.staff_profile_id' => [
-                'nullable', 'integer',
+                'required', 'integer',
                 Rule::exists('staff_profiles', 'id')->where('tenant_id', $tenantId)->whereNull('deleted_at'),
                 function (string $attribute, mixed $value, Closure $fail): void {
                     $lineItem = $this->bill()->lineItems()->find(explode('.', $attribute)[1]);
@@ -55,11 +59,7 @@ class UpdateBillRequest extends FormRequest
                         return;
                     }
 
-                    $isEligible = $lineItem->service?->staff()->where('staff_profiles.id', $value)->exists();
-
-                    if (! $isEligible) {
-                        $fail('The selected staff member is not eligible to perform this service.');
-                    }
+                    (new StaffEligibleForItem(fn (): ?int => $lineItem->service_id))->validate($attribute, $value, $fail);
                 },
             ],
             'items.*.referred_by_staff_profile_id' => [
@@ -101,6 +101,14 @@ class UpdateBillRequest extends FormRequest
         }
 
         $this->merge(['combo_split' => $comboSplit, 'items' => $items]);
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'items.*.staff_profile_id.required' => 'Staff is required for every line.',
+        ];
     }
 
     private function bill(): Bill

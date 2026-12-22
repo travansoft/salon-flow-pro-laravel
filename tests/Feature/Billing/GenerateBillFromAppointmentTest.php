@@ -64,7 +64,7 @@ class GenerateBillFromAppointmentTest extends TestCase
 
         $response = $this->actingAs($frontDesk)->postToTenant("/appointments/{$appointment->id}/bill", [
             'manual_items' => [
-                ['description' => 'Retail shampoo', 'unit_price' => 350],
+                ['description' => 'Retail shampoo', 'unit_price' => 350, 'staff_profile_id' => $staffProfile->id],
             ],
         ]);
 

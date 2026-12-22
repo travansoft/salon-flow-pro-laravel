@@ -158,7 +158,7 @@ class CreateBridalEngagementTest extends TestCase
         $this->assertDatabaseHas('bill_line_items', ['bill_id' => $bill->id, 'staff_profile_id' => $staffB->id, 'target_amount' => '5000.00']);
     }
 
-    public function test_create_bill_without_staff_makes_a_single_staffless_paid_bill(): void
+    public function test_create_bill_without_staff_is_rejected(): void
     {
         $engagement = BridalEngagement::factory()->create(['tenant_id' => $this->tenant->id]);
 
@@ -169,11 +169,8 @@ class CreateBridalEngagementTest extends TestCase
             'staff' => [['staff_profile_id' => '', 'amount' => '']],
         ]);
 
-        $response->assertRedirect();
-        $bill = Bill::where('bridal_engagement_id', $engagement->id)->firstOrFail();
-        $this->assertSame(Bill::StatusPaid, $bill->status);
-        $this->assertDatabaseCount('bill_line_items', 1);
-        $this->assertDatabaseHas('bill_line_items', ['bill_id' => $bill->id, 'staff_profile_id' => null, 'target_amount' => null]);
+        $response->assertSessionHasErrors('bill');
+        $this->assertDatabaseCount('bills', 0);
     }
 
     public function test_create_bill_validates_date_amount_and_payment_mode(): void

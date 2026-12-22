@@ -25,14 +25,66 @@
                 @endif
             </div>
         </div>
-        @can('clients.edit')
-            <a href="{{ $tenantUrl->route('clients.edit', $client) }}" class="sfp-btn-outline">Edit client</a>
-        @endcan
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+            @can('memberships.create')
+                <a href="{{ $tenantUrl->route('memberships.create') }}?client={{ $client->id }}" class="sfp-btn-outline">Assign membership</a>
+            @endcan
+            @can('clients.edit')
+                <a href="{{ $tenantUrl->route('clients.edit', $client) }}" class="sfp-btn-outline">Edit client</a>
+            @endcan
+        </div>
     </div>
 
     @if ($client->is_frequent_no_show)
         <div class="sfp-alert-error" style="margin-bottom:20px">Flagged: frequent no-shows &mdash; confirm before booking.</div>
     @endif
+
+    @if ($activeMembership)
+        <div class="sfp-alert-success" style="margin-bottom:20px">
+            Active membership: {{ $activeMembership->plan->name }} &mdash; {{ rtrim(rtrim((string) $activeMembership->plan->discount_percent, '0'), '.') }}% off, expires {{ $activeMembership->ends_on->format('d M Y') }}
+        </div>
+    @endif
+
+    @if ($favourites->isNotEmpty())
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:20px">
+            <span style="font-size:13px;color:#66736F">Frequent:</span>
+            @foreach ($favourites as $favourite)
+                <span class="sfp-pill sfp-pill-green">{{ $favourite['name'] }} &times;{{ $favourite['count'] }}</span>
+            @endforeach
+        </div>
+    @endif
+
+    <div class="sfp-card-title">Billing history</div>
+    <div class="sfp-table-wrap" style="margin-bottom:24px">
+        <div class="sfp-table-head-row" style="grid-template-columns:110px 130px 1.4fr 1fr 150px">
+            <span>Date</span>
+            <span>Bill no.</span>
+            <span>Service</span>
+            <span>Staff</span>
+            <span>Price</span>
+        </div>
+
+        @forelse ($history as $row)
+            <div class="sfp-table-row" style="grid-template-columns:110px 130px 1.4fr 1fr 150px">
+                <span class="sfp-mono" style="font-size:13px;color:#66736F">{{ \Illuminate\Support\Carbon::parse($row['date'])->format('d M Y') }}</span>
+                <span class="sfp-mono" style="font-size:13px">{{ $row['bill_no'] }}</span>
+                <span style="font-size:14px">{{ $row['service_name'] }}</span>
+                <span style="font-size:14px;color:#66736F">{{ $row['staff_name'] ?? '—' }}</span>
+                <span class="sfp-mono">
+                    ₹{{ number_format($row['unit_price'], 2) }}
+                    @if ($row['price_change'] === 'up')
+                        <span style="color:#C0392B" title="Was ₹{{ number_format($row['previous_price'], 2) }}"><i class="bi bi-arrow-up"></i> was ₹{{ number_format($row['previous_price'], 2) }}</span>
+                    @elseif ($row['price_change'] === 'down')
+                        <span style="color:#2E7D5B" title="Was ₹{{ number_format($row['previous_price'], 2) }}"><i class="bi bi-arrow-down"></i> was ₹{{ number_format($row['previous_price'], 2) }}</span>
+                    @endif
+                </span>
+            </div>
+        @empty
+            <div class="sfp-table-row" style="grid-template-columns:1fr">
+                <p style="color:#66736F;margin:0">No billed services yet.</p>
+            </div>
+        @endforelse
+    </div>
 
     <div class="sfp-split-2" style="grid-template-columns: 1.4fr 1fr; align-items:start">
         <div>

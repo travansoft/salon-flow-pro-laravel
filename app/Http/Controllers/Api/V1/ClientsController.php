@@ -8,6 +8,7 @@ use App\Http\Requests\Clients\UpdateClientRequest;
 use App\Http\Resources\Api\V1\ClientResource;
 use App\Models\Client;
 use App\Repositories\Contracts\ClientRepositoryInterface;
+use App\Services\ClientHistoryService;
 use App\Services\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -47,11 +48,15 @@ class ClientsController extends Controller
         return $this->createClient($request);
     }
 
-    public function show(Request $request, string $subdomain, Client $client): ClientResource
+    public function show(Request $request, string $subdomain, Client $client, ClientHistoryService $historyService): ClientResource
     {
         abort_unless($request->user()->can('clients.view'), 403);
 
         $client->load(['appointments' => fn ($query) => $query->latest('start_at')->with('services')]);
+
+        $history = $historyService->historyFor($client, $request->user());
+        $client->setRelation('history', $history);
+        $client->setRelation('favouriteServices', $historyService->favouritesFrom($history));
 
         return new ClientResource($client);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Eloquent;
 
+use App\Actions\NormalizePhone;
 use App\Models\Client;
 use App\Repositories\Contracts\ClientRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -18,7 +19,13 @@ class ClientRepository implements ClientRepositoryInterface
 
     public function findByPhone(string $phone): ?Client
     {
-        return $this->model->where('phone', $phone)->first();
+        $normalized = app(NormalizePhone::class)->handle($phone);
+
+        if ($normalized === '') {
+            return null;
+        }
+
+        return $this->model->where('phone', $normalized)->first();
     }
 
     /** @return Collection<int, Client> */

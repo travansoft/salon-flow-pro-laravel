@@ -47,6 +47,7 @@ class IncentiveProgressController extends Controller
             'settings' => [
                 'servicing_share_percent' => (float) $settings->servicing_share_percent,
                 'referring_share_percent' => (float) $settings->referring_share_percent,
+                'product_incentive_percent' => (float) $settings->product_incentive_percent,
             ],
         ]);
     }

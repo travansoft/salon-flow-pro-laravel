@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CatalogItemType;
 use App\Http\Requests\Incentive\IncentiveMonthRequest;
 use App\Models\StaffProfile;
+use App\Models\User;
 use App\Services\IncentiveService;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class IncentiveProgressController extends Controller
@@ -19,15 +23,7 @@ class IncentiveProgressController extends Controller
 
         $month = $request->month();
         $type = $request->type();
-        $progress = $this->incentiveService->progressForAll($month, $type);
-
-        if (! $user->can('incentives.create') && ! $user->can('incentives.edit')) {
-            $ownStaffProfile = $user->staffProfile;
-
-            abort_unless($ownStaffProfile !== null, 403);
-
-            $progress = $progress->only([$ownStaffProfile->id]);
-        }
+        $progress = $this->visibleProgress($user, $month, $type);
 
         $slabs = $this->incentiveService->getSlabs();
 
@@ -35,6 +31,8 @@ class IncentiveProgressController extends Controller
             'progress' => $progress,
             'month' => $month,
             'type' => $type,
+            'serviceProgress' => $this->visibleProgress($user, $month, CatalogItemType::Service),
+            'productProgress' => $this->visibleProgress($user, $month, CatalogItemType::Product),
             'slabs' => $slabs,
             'scalePercent' => max(100, (float) $slabs->max('min_achievement_percent')),
             'settings' => $this->incentiveService->getSettings(),
@@ -64,5 +62,21 @@ class IncentiveProgressController extends Controller
             'creditLines' => $this->incentiveService->creditLinesFor($staffProfile, $month, $type),
             'progress' => $this->incentiveService->progressForAll($month, $type)->get($staffProfile->id),
         ]);
+    }
+
+    /** @return Collection<int, array<string, mixed>> */
+    private function visibleProgress(User $user, Carbon $month, CatalogItemType $type): Collection
+    {
+        $progress = $this->incentiveService->progressForAll($month, $type);
+
+        if ($user->can('incentives.create') || $user->can('incentives.edit')) {
+            return $progress;
+        }
+
+        $ownStaffProfile = $user->staffProfile;
+
+        abort_unless($ownStaffProfile !== null, 403);
+
+        return $progress->only([$ownStaffProfile->id]);
     }
 }

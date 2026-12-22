@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['tenant_id', 'servicing_share_percent', 'referring_share_percent'])]
+#[Fillable(['tenant_id', 'servicing_share_percent', 'referring_share_percent', 'product_incentive_percent'])]
 #[ScopedBy([TenantScope::class])]
 class IncentiveSetting extends Model
 {
@@ -23,6 +23,7 @@ class IncentiveSetting extends Model
         return [
             'servicing_share_percent' => 'decimal:2',
             'referring_share_percent' => 'decimal:2',
+            'product_incentive_percent' => 'decimal:2',
         ];
     }
 

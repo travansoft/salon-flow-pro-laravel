@@ -36,6 +36,7 @@ class ServiceCatalogService
                 'category_id' => $data['category_id'] ?? null,
                 'price' => $price,
                 'is_combo' => $isCombo,
+                'restrict_staff' => ! $isCombo && (bool) ($data['restrict_staff'] ?? false),
                 'requires_rate_confirmation' => $data['requires_rate_confirmation'] ?? false,
                 'duration_minutes' => $data['duration_minutes'] ?? 0,
                 'is_active' => $data['is_active'] ?? true,
@@ -51,7 +52,7 @@ class ServiceCatalogService
                 return $service;
             }
 
-            if (! empty($data['staff_ids'])) {
+            if ($service->restrict_staff && ! empty($data['staff_ids'])) {
                 $service->staff()->sync($data['staff_ids']);
             }
 
@@ -82,6 +83,7 @@ class ServiceCatalogService
                 'category_id' => array_key_exists('category_id', $data) ? $data['category_id'] : $service->category_id,
                 'price' => $data['price'] ?? $service->price,
                 'is_combo' => $isCombo,
+                'restrict_staff' => ! $isCombo && (bool) ($data['restrict_staff'] ?? $service->restrict_staff),
                 'requires_rate_confirmation' => $data['requires_rate_confirmation'] ?? $service->requires_rate_confirmation,
                 'duration_minutes' => $data['duration_minutes'] ?? $service->duration_minutes,
                 'is_active' => $data['is_active'] ?? $service->is_active,
@@ -97,7 +99,7 @@ class ServiceCatalogService
                 $this->comboItemRepository->syncForCombo($service, $comboItems);
             }
 
-            if (! $isCombo && ! $service->isProduct() && array_key_exists('staff_ids', $data)) {
+            if (! $isCombo && array_key_exists('staff_ids', $data) && ($data['restrict_staff'] ?? $service->restrict_staff)) {
                 $service->staff()->sync($data['staff_ids']);
             }
 

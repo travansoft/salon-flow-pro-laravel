@@ -56,6 +56,7 @@ class IncentiveService
                 'tenant_id' => $tenantId,
                 'servicing_share_percent' => 70,
                 'referring_share_percent' => 30,
+                'product_incentive_percent' => 4,
             ]);
         });
     }
@@ -237,7 +238,7 @@ class IncentiveService
                 '0.00'
             ));
 
-        return $this->staffProfileRepository->getActive()->mapWithKeys(function (StaffProfile $staff) use ($targets, $credits, $bonuses, $slabs, $type): array {
+        return $this->staffProfileRepository->getActive()->mapWithKeys(function (StaffProfile $staff) use ($targets, $credits, $bonuses, $slabs, $type, $setting): array {
             $credit = $credits->get($staff->id, ['servicing' => '0.00', 'referral' => '0.00', 'count' => 0]);
 
             return [$staff->id => $this->buildProgress(
@@ -247,6 +248,7 @@ class IncentiveService
                 (string) $bonuses->get($staff->id, '0.00'),
                 $slabs,
                 $type,
+                (string) $setting->product_incentive_percent,
             )];
         });
     }
@@ -345,7 +347,7 @@ class IncentiveService
      * @param  EloquentCollection<int, IncentiveSlab>  $slabs
      * @return array<string, mixed>
      */
-    private function buildProgress(StaffProfile $staff, ?string $target, array $credit, string $bonus, EloquentCollection $slabs, CatalogItemType $type = CatalogItemType::Service): array
+    private function buildProgress(StaffProfile $staff, ?string $target, array $credit, string $bonus, EloquentCollection $slabs, CatalogItemType $type = CatalogItemType::Service, string $productIncentivePercent = '0'): array
     {
         $achieved = bcadd($credit['servicing'], $credit['referral'], 2);
         $hasTarget = $target !== null && bccomp($target, '0', 2) > 0;
@@ -355,6 +357,10 @@ class IncentiveService
         $nextSlab = null;
         $amountToNextSlab = null;
         $incentive = '0.00';
+
+        if ($type === CatalogItemType::Product) {
+            $incentive = bcmul($achieved, bcdiv($productIncentivePercent, '100', 4), 2);
+        }
 
         if ($hasTarget && $type === CatalogItemType::Service) {
             $slab = $slabs->last(fn (IncentiveSlab $candidate) => bccomp((string) $candidate->min_achievement_percent, $achievementPercent, 2) <= 0);

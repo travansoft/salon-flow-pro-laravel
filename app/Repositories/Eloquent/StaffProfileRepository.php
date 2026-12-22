@@ -16,15 +16,17 @@ class StaffProfileRepository implements StaffProfileRepositoryInterface
     }
 
     /** @return Collection<int, StaffProfile> */
-    public function getActive(): Collection
+    public function getActive(bool $includeOwner = false): Collection
     {
-        return $this->model->active()->get();
+        return $this->model->active()
+            ->when(! $includeOwner, fn ($query) => $query->where('is_owner', false))
+            ->get();
     }
 
     /** @return Collection<int, StaffProfile> */
     public function getByService(int $serviceId): Collection
     {
-        return $this->model->active()->whereHas('services', function ($query) use ($serviceId): void {
+        return $this->model->active()->where('is_owner', false)->whereHas('services', function ($query) use ($serviceId): void {
             $query->where('services.id', $serviceId);
         })->get();
     }

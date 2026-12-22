@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Clients;
 
+use App\Actions\NormalizePhone;
 use App\Services\TenantContext;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,6 +16,21 @@ class UpdateClientRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('phone')) {
+            $this->merge(['phone' => app(NormalizePhone::class)->handle((string) $this->input('phone'))]);
+        }
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'phone.unique' => 'A client with this mobile number already exists.',
+        ];
     }
 
     /**
@@ -31,7 +47,7 @@ class UpdateClientRequest extends FormRequest
             'name' => ['sometimes', 'string', 'max:255'],
             'phone' => [
                 'sometimes', 'string', 'max:30',
-                Rule::unique('clients', 'phone')->where('tenant_id', $tenantId)->ignore($client),
+                Rule::unique('clients', 'phone')->where('tenant_id', $tenantId)->whereNull('deleted_at')->ignore($client),
             ],
             'email' => ['nullable', 'email', 'max:255'],
             'family_link' => ['nullable', 'string', 'max:255'],

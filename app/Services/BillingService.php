@@ -12,7 +12,9 @@ use App\Models\Client;
 use App\Models\Service;
 use App\Repositories\Contracts\BillLineItemRepositoryInterface;
 use App\Repositories\Contracts\BillRepositoryInterface;
+use App\Repositories\Contracts\ClientMembershipRepositoryInterface;
 use App\Repositories\Contracts\StaffProfileRepositoryInterface;
+use App\Rules\StaffEligibleForItem;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -28,6 +30,7 @@ class BillingService
         private BranchContext $branchContext,
         private ExpandCombo $expandCombo,
         private StockUsageService $stockUsageService,
+        private ClientMembershipRepositoryInterface $clientMembershipRepository,
     ) {}
 
     /**
@@ -46,7 +49,15 @@ class BillingService
             'tax_rate' => (float) ($service->tax_rate ?? $tenant->default_gst_rate),
         ])->all();
 
-        return $this->createBill($appointment->client_id, $createdBy, [...$lineItems, ...$manualLineItems], $appointment->id, $discountPercent);
+        $allLineItems = [...$lineItems, ...$manualLineItems];
+
+        foreach ($allLineItems as $item) {
+            if (empty($item['staff_profile_id'])) {
+                throw new InvalidArgumentException('Staff is required for every line.');
+            }
+        }
+
+        return $this->createBill($appointment->client_id, $createdBy, $allLineItems, $appointment->id, $discountPercent);
     }
 
     /**
@@ -92,8 +103,9 @@ class BillingService
         $discountAmountInput = $discountAmount !== null ? (string) $discountAmount : null;
         $discountPercentInput = (string) $discountPercent;
         $pricesIncludeGst = (bool) $tenant->gst_inclusive;
+        $membershipDiscount = $this->membershipDiscountFor($clientId, $lineItems, $billDate, $discountPercent > 0 || $discountAmount !== null);
 
-        return DB::transaction(function () use ($tenant, $branch, $clientId, $createdBy, $lineItems, $appointmentId, $isIntraState, $pricesIncludeGst, $discountPercentInput, $discountAmountInput, $billDate, $notes): Bill {
+        return DB::transaction(function () use ($tenant, $branch, $clientId, $createdBy, $lineItems, $appointmentId, $isIntraState, $pricesIncludeGst, $discountPercentInput, $discountAmountInput, $billDate, $notes, $membershipDiscount): Bill {
             $subtotal = '0';
             $subtotalDiscountBase = '0';
             $lineIntermediates = [];
@@ -168,6 +180,15 @@ class BillingService
                     $lineDiscount = bcmul($lineDiscountBase, bcdiv($discountPercentInput, '100', 4), 2);
                 }
 
+                if ($membershipDiscount !== null && in_array($index, $membershipDiscount['lineIndexes'], true)) {
+                    $memberDiscount = bcmul($lineDiscountBase, bcdiv($membershipDiscount['percent'], '100', 4), 2);
+                    $lineDiscount = bcadd($lineDiscount, $memberDiscount, 2);
+
+                    if (bccomp($lineDiscount, $lineDiscountBase, 2) > 0) {
+                        $lineDiscount = $lineDiscountBase;
+                    }
+                }
+
                 $taxableAmount = bcsub($lineTotal, $lineDiscount, 2);
 
                 // Inclusive pricing applies the discount to the GST-inclusive amount
@@ -213,7 +234,7 @@ class BillingService
             // from the final discount_amount, never fed back into the per-line
             // math above, so it can't introduce the rounding drift a stored
             // percent would if it were round-tripped through tax calculations.
-            $discountRate = $discountAmountInput !== null
+            $discountRate = $discountAmountInput !== null || $membershipDiscount !== null
                 ? (bccomp($subtotalDiscountBase, '0', 2) === 0 ? '0' : bcmul(bcdiv($discountAmount, $subtotalDiscountBase, 6), '100', 4))
                 : $discountPercentInput;
 
@@ -256,6 +277,52 @@ class BillingService
 
             return $bill;
         });
+    }
+
+    /**
+     * The active membership's discount for the lines it covers: product lines
+     * only when the plan says so, and never alongside a manual discount unless
+     * the plan is stackable.
+     *
+     * @param  array<int, array<string, mixed>>  $lineItems
+     * @return array{percent: string, lineIndexes: array<int, int>}|null
+     */
+    private function membershipDiscountFor(int $clientId, array $lineItems, ?CarbonInterface $billDate, bool $hasManualDiscount): ?array
+    {
+        $date = ($billDate ?? now())->toDateString();
+        $plan = $this->clientMembershipRepository->findActiveForClient($clientId, $date)?->plan;
+
+        if (! $plan || bccomp((string) $plan->discount_percent, '0', 2) <= 0) {
+            return null;
+        }
+
+        if ($hasManualDiscount && ! $plan->stackable) {
+            return null;
+        }
+
+        $serviceIds = array_filter(array_column($lineItems, 'service_id'));
+        $products = Service::query()->whereIn('id', $serviceIds)->get()->keyBy('id');
+        $lineIndexes = [];
+
+        foreach (array_values($lineItems) as $index => $item) {
+            if (! empty($item['skip_membership_discount'])) {
+                continue;
+            }
+
+            $isProduct = ! empty($item['service_id']) && $products->get($item['service_id'])?->isProduct();
+
+            if ($isProduct && ! $plan->applies_to_products) {
+                continue;
+            }
+
+            $lineIndexes[] = $index;
+        }
+
+        if ($lineIndexes === []) {
+            return null;
+        }
+
+        return ['percent' => (string) $plan->discount_percent, 'lineIndexes' => $lineIndexes];
     }
 
     /**
@@ -572,7 +639,11 @@ class BillingService
             $component = $comboItem->component;
             $staffProfileId = $staffByComponent[$comboItem->component_service_id] ?? null;
 
-            if ($staffProfileId !== null && ! $component->staff->contains('id', $staffProfileId)) {
+            if ($staffProfileId === null) {
+                throw new InvalidArgumentException('Staff is required for every line.');
+            }
+
+            if (! StaffEligibleForItem::permits($component, $staffProfileId)) {
                 throw new InvalidArgumentException("The selected staff member is not eligible to perform \"{$component->name}\".");
             }
 

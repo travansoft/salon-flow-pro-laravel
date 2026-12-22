@@ -137,6 +137,23 @@
         @endif
     </div>
 
+    @can('memberships.view')
+        <div class="sfp-card" style="margin-top:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <div class="sfp-card-title" style="margin:0">Memberships expiring in {{ $membershipExpiryDays }} days</div>
+                <a href="{{ $tenantUrl->route('memberships.index') }}" class="sfp-action-link">Manage</a>
+            </div>
+            @forelse ($expiringMemberships as $membership)
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #F0E9EE;font-size:14px">
+                    <span>{{ $membership->client?->name }} <span style="color:#66736F">({{ $membership->client?->phone }})</span> &middot; {{ $membership->plan?->name }}</span>
+                    <span class="sfp-mono">{{ $membership->ends_on->format('d M Y') }}</span>
+                </div>
+            @empty
+                <p style="color:#66736F;font-size:13.5px;margin:0">No memberships expiring soon.</p>
+            @endforelse
+        </div>
+    @endcan
+
     <div style="margin-top:16px">
         @include('admin.bills.partials.drafts', ['drafts' => $drafts])
     </div>

@@ -93,7 +93,7 @@ class StoreManualBillTest extends TestCase
         $frontDesk = User::factory()->for($this->tenant)->create();
         $frontDesk->assignRole('FrontDesk');
         $client = Client::factory()->create(['tenant_id' => $this->tenant->id]);
-        $service = Service::factory()->create(['tenant_id' => $this->tenant->id, 'price' => 500]);
+        $service = Service::factory()->create(['tenant_id' => $this->tenant->id, 'price' => 500, 'restrict_staff' => true]);
         $ineligibleStaffProfile = StaffProfile::factory()->create(['tenant_id' => $this->tenant->id]);
 
         $response = $this->actingAs($frontDesk)->postJson($this->tenantUrl('/bills/settle'), [
@@ -112,7 +112,7 @@ class StoreManualBillTest extends TestCase
         $response->assertJsonValidationErrors('items.0.staff_profile_id');
     }
 
-    public function test_manual_line_item_without_a_service_does_not_require_staff(): void
+    public function test_manual_line_item_without_a_service_requires_staff(): void
     {
         $frontDesk = User::factory()->for($this->tenant)->create();
         $frontDesk->assignRole('FrontDesk');
@@ -126,11 +126,8 @@ class StoreManualBillTest extends TestCase
             'payment_method' => 'upi',
         ]);
 
-        $response->assertOk();
-        $this->assertDatabaseHas('bill_line_items', [
-            'description' => 'Retail shampoo',
-            'staff_profile_id' => null,
-        ]);
+        $response->assertJsonValidationErrors('items.0.staff_profile_id');
+        $this->assertDatabaseMissing('bill_line_items', ['description' => 'Retail shampoo']);
     }
 
     public function test_leaving_every_client_field_blank_bills_the_walk_in_customer(): void
@@ -140,7 +137,7 @@ class StoreManualBillTest extends TestCase
 
         $response = $this->actingAs($frontDesk)->postJson($this->tenantUrl('/bills/settle'), [
             'items' => [
-                ['description' => 'Retail shampoo', 'unit_price' => 350],
+                ['description' => 'Retail shampoo', 'unit_price' => 350, 'staff_profile_id' => $this->anyStaffId()],
             ],
             'payment_method' => 'upi',
         ]);
@@ -162,7 +159,7 @@ class StoreManualBillTest extends TestCase
             'client_phone' => '9876543210',
             'client_gst_number' => '32AAAAA0000A1Z5',
             'items' => [
-                ['description' => 'Retail shampoo', 'unit_price' => 350],
+                ['description' => 'Retail shampoo', 'unit_price' => 350, 'staff_profile_id' => $this->anyStaffId()],
             ],
             'payment_method' => 'upi',
         ]);
@@ -186,7 +183,7 @@ class StoreManualBillTest extends TestCase
             'client_name' => 'Priya Nair',
             'client_phone' => '9876543210',
             'items' => [
-                ['description' => 'Retail shampoo', 'unit_price' => 350],
+                ['description' => 'Retail shampoo', 'unit_price' => 350, 'staff_profile_id' => $this->anyStaffId()],
             ],
             'payment_method' => 'upi',
         ]);
@@ -206,7 +203,7 @@ class StoreManualBillTest extends TestCase
             'client_id' => $client->id,
             'discount_percent' => 10,
             'items' => [
-                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18],
+                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18, 'staff_profile_id' => $this->anyStaffId()],
             ],
             'payment_method' => 'upi',
         ]);
@@ -230,7 +227,7 @@ class StoreManualBillTest extends TestCase
             'client_id' => $client->id,
             'discount_percent' => 150,
             'items' => [
-                ['description' => 'Hair Color', 'unit_price' => 1000],
+                ['description' => 'Hair Color', 'unit_price' => 1000, 'staff_profile_id' => $this->anyStaffId()],
             ],
             'payment_method' => 'upi',
         ]);
@@ -248,7 +245,7 @@ class StoreManualBillTest extends TestCase
             'client_id' => $client->id,
             'discount_amount' => 84.74,
             'items' => [
-                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18],
+                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18, 'staff_profile_id' => $this->anyStaffId()],
             ],
             'payment_method' => 'upi',
         ]);
@@ -272,7 +269,7 @@ class StoreManualBillTest extends TestCase
             'discount_percent' => 10,
             'discount_amount' => 84.74,
             'items' => [
-                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18],
+                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18, 'staff_profile_id' => $this->anyStaffId()],
             ],
             'payment_method' => 'upi',
         ]);
@@ -290,7 +287,7 @@ class StoreManualBillTest extends TestCase
             'client_id' => $client->id,
             'discount_amount' => 1100,
             'items' => [
-                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18],
+                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18, 'staff_profile_id' => $this->anyStaffId()],
             ],
             'payment_method' => 'upi',
         ]);

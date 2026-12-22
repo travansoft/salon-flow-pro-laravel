@@ -36,6 +36,14 @@
                 </div>
             </div>
 
+            <div class="sfp-field">
+                <label class="sfp-label">Product incentive (% of billed product value)</label>
+                <input type="number" step="0.01" min="0" max="100" name="product_incentive_percent" class="sfp-input" value="{{ old('product_incentive_percent', $settings->product_incentive_percent) }}">
+                @error('product_incentive_percent')
+                    <span class="sfp-invalid-feedback">{{ $message }}</span>
+                @enderror
+            </div>
+
             <div class="sfp-form-actions">
                 <button type="submit" class="sfp-btn-primary">Save split</button>
             </div>

@@ -78,6 +78,15 @@ class StoreStaffRequest extends FormRequest
 
             'government_id_number' => ['nullable', 'string', 'max:100'],
 
+            'is_owner' => [
+                'sometimes', 'boolean',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (filter_var($value, FILTER_VALIDATE_BOOLEAN) && ! $this->user()->can('billing.assignOwner')) {
+                        $fail('You are not allowed to mark a profile as the owner.');
+                    }
+                },
+            ],
+
             'service_ids' => ['sometimes', 'array'],
             'service_ids.*' => [
                 'integer',

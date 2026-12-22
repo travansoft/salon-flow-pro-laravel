@@ -31,6 +31,26 @@ class BranchContext
      * Explicitly bypass branch scoping for a deliberate, cross-branch context
      * such as consolidated reports or super-admin.
      */
+    /**
+     * Runs a callback across every branch, then restores the previous scoping.
+     *
+     * @template T
+     *
+     * @param  \Closure(): T  $callback
+     * @return T
+     */
+    public function withoutBranchScope(\Closure $callback): mixed
+    {
+        $wasBypassed = $this->bypassed;
+        $this->bypassed = true;
+
+        try {
+            return $callback();
+        } finally {
+            $this->bypassed = $wasBypassed;
+        }
+    }
+
     public function isBypassed(): bool
     {
         return $this->bypassed;

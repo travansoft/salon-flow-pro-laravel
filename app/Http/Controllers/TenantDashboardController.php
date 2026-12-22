@@ -6,6 +6,7 @@ use App\Http\Requests\Dashboard\DashboardRangeRequest;
 use App\Repositories\Contracts\ProductRepositoryInterface;
 use App\Services\BillDraftService;
 use App\Services\DashboardService;
+use App\Services\MembershipService;
 use App\Services\ReportService;
 use App\Services\SalesInsightsService;
 use Illuminate\View\View;
@@ -18,6 +19,7 @@ class TenantDashboardController extends Controller
         private BillDraftService $billDraftService,
         private ReportService $reportService,
         private SalesInsightsService $salesInsightsService,
+        private MembershipService $membershipService,
     ) {}
 
     public function index(DashboardRangeRequest $request): View
@@ -47,6 +49,10 @@ class TenantDashboardController extends Controller
             'revenueChange' => $insights['revenueChange'],
             'paymentMix' => $this->reportService->reportFor($from, $to)['paymentMix'],
             'lowStockCount' => $this->productRepository->getLowStock()->count(),
+            'expiringMemberships' => $request->user()->can('memberships.view')
+                ? $this->membershipService->expiring()
+                : collect(),
+            'membershipExpiryDays' => $this->membershipService->expiryAlertDays(),
             'drafts' => $request->user()->can('billing.create')
                 ? $this->billDraftService->listForUser($request->user())
                 : collect(),

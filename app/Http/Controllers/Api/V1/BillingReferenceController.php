@@ -9,6 +9,7 @@ use App\Models\StaffProfile;
 use App\Repositories\Contracts\ClientRepositoryInterface;
 use App\Repositories\Contracts\ServiceRepositoryInterface;
 use App\Repositories\Contracts\StaffProfileRepositoryInterface;
+use App\Services\MembershipService;
 use App\Services\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class BillingReferenceController extends Controller
         private StaffProfileRepositoryInterface $staffProfileRepository,
         private ClientRepositoryInterface $clientRepository,
         private TenantContext $tenantContext,
+        private MembershipService $membershipService,
     ) {}
 
     public function catalog(Request $request): JsonResponse
@@ -60,12 +62,15 @@ class BillingReferenceController extends Controller
     {
         abort_unless($request->user()->can('billing.create'), 403);
 
-        $staff = $this->staffProfileRepository->getActive()->load('services:id')->sortBy('name');
+        $staff = $this->staffProfileRepository->getActive($request->user()->can('billing.assignOwner'))
+            ->load(['services' => fn ($services) => $services->where('services.restrict_staff', true)->select('services.id')])
+            ->sortBy(fn (StaffProfile $member): array => [(int) $member->is_owner, $member->name]);
 
         return response()->json([
             'data' => $staff->map(fn (StaffProfile $member): array => [
                 'id' => $member->id,
                 'name' => $member->name,
+                'is_owner' => (bool) $member->is_owner,
                 'service_ids' => $member->services->pluck('id')->values(),
             ])->values(),
         ]);
@@ -81,12 +86,15 @@ class BillingReferenceController extends Controller
             ? collect()
             : $this->clientRepository->search($term)->take(20);
 
+        $memberships = $this->membershipService->activeForMany($clients->pluck('id')->all());
+
         return response()->json([
             'data' => $clients->map(fn (Client $client): array => [
                 'id' => $client->id,
                 'name' => $client->name,
                 'phone' => $client->phone,
                 'gst_number' => $client->gst_number,
+                'membership' => $this->membershipService->summaryFor($memberships->get($client->id)),
             ])->values(),
         ]);
     }
@@ -106,6 +114,7 @@ class BillingReferenceController extends Controller
             'duration_minutes' => (int) $service->duration_minutes,
             'requires_rate_confirmation' => (bool) $service->requires_rate_confirmation,
             'is_combo' => (bool) $service->is_combo,
+            'restrict_staff' => (bool) $service->restrict_staff,
             'components' => $service->is_combo
                 ? $service->comboItems->map(fn ($comboItem): array => [
                     'id' => $comboItem->component_service_id,

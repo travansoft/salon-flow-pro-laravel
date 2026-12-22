@@ -238,7 +238,7 @@
 (function () {
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
     const eligibleStaffUrlTemplate = '{{ $tenantUrl->route('services.eligibleStaff', '__SERVICE_ID__') }}';
-    const referrers = @json($referrers->map(fn ($member) => ['id' => $member->id, 'name' => $member->name])->values());
+    const referrers = @json($referrers->map(fn ($member) => ['id' => $member->id, 'name' => $member->name, 'is_owner' => (bool) $member->is_owner])->values());
 
     const clientSearch = document.getElementById('bill-client-search');
     const clientIdInput = document.getElementById('bill-client-id');
@@ -358,7 +358,9 @@
         clientSearch.value = client.name;
         clientPhoneInput.value = client.phone || '';
         clientGstInput.value = client.gst_number || '';
-        clientFeedback.textContent = '';
+        clientFeedback.textContent = client.membership
+            ? `Active membership: ${client.membership.plan_name} - ${client.membership.discount_percent}% off, expires ${client.membership.ends_on}`
+            : '';
         hideSuggestions(clientSuggestions);
         hideSuggestions(clientPhoneSuggestions);
     }
@@ -423,7 +425,7 @@
 
     setupClientSearchField(clientSearch, clientSuggestions, (client) => `
         <span class="sfp-suggestion-main">${client.name}</span>
-        <small>${client.phone || ''}</small>
+        <small>${client.phone || ''}${client.membership ? ` &middot; Member ${client.membership.discount_percent}% off` : ''}</small>
     `);
 
     setupClientSearchField(clientPhoneInput, clientPhoneSuggestions, (client) => `
@@ -558,23 +560,24 @@
     }
 
     async function loadStaffOptions(serviceId, selectedStaffId, select) {
-        if (!serviceId) {
-            select.innerHTML = '<option value="">No staff assigned</option>';
-            return;
+        let staff = referrers;
+
+        if (serviceId) {
+            select.innerHTML = '<option value="">Loading&hellip;</option>';
+
+            const response = await fetch(eligibleStaffUrlTemplate.replace('__SERVICE_ID__', encodeURIComponent(serviceId)), {
+                headers: { 'Accept': 'application/json' },
+            });
+
+            const data = response.ok ? await response.json() : { staff: [] };
+            staff = data.staff || [];
         }
 
-        select.innerHTML = '<option value="">Loading&hellip;</option>';
+        const option = (member) => `<option value="${member.id}" ${String(member.id) === String(selectedStaffId || '') ? 'selected' : ''}>${member.name}</option>`;
+        const regular = staff.filter((member) => !member.is_owner).map(option).join('');
+        const owner = staff.filter((member) => member.is_owner).map(option).join('');
 
-        const response = await fetch(eligibleStaffUrlTemplate.replace('__SERVICE_ID__', encodeURIComponent(serviceId)), {
-            headers: { 'Accept': 'application/json' },
-        });
-
-        const data = response.ok ? await response.json() : { staff: [] };
-        const staff = data.staff || [];
-
-        select.innerHTML = '<option value="">Select staff&hellip;</option>' + staff.map((member) =>
-            `<option value="${member.id}" ${String(member.id) === String(selectedStaffId || '') ? 'selected' : ''}>${member.name}</option>`
-        ).join('');
+        select.innerHTML = '<option value="">Select staff&hellip;</option>' + regular + (owner ? `<optgroup label="Owner">${owner}</optgroup>` : '');
     }
 
     function renderLines() {
@@ -801,6 +804,15 @@
     function validateLines() {
         if (lines.length === 0) {
             setFeedback('Add at least one item before creating the bill.', true);
+            return false;
+        }
+
+        const missingStaff = lines.find((line) => line.isCombo
+            ? line.components.some((component) => !component.staffProfileId)
+            : !line.staffProfileId);
+
+        if (missingStaff) {
+            setFeedback(`Select staff for ${missingStaff.description} before billing.`, true);
             return false;
         }
 

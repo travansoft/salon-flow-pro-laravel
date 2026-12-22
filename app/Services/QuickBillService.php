@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Actions\NormalizePhone;
 use App\Models\Bill;
 use App\Models\Client;
 use App\Models\Service;
+use App\Rules\StaffEligibleForItem;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -24,7 +26,13 @@ class QuickBillService
 
     public function findClientByPhone(string $phone): ?Client
     {
-        return Client::query()->where('phone', $phone)->first();
+        $normalized = app(NormalizePhone::class)->handle($phone);
+
+        if ($normalized === '') {
+            return null;
+        }
+
+        return Client::query()->where('phone', $normalized)->first();
     }
 
     public function walkInClient(): Client
@@ -49,7 +57,7 @@ class QuickBillService
         }
 
         $name = trim((string) ($details['name'] ?? ''));
-        $phone = trim((string) ($details['phone'] ?? ''));
+        $phone = app(NormalizePhone::class)->handle((string) ($details['phone'] ?? ''));
         $gstNumber = trim((string) ($details['gst_number'] ?? ''));
 
         if ($name === '' && $phone === '' && $gstNumber === '') {
@@ -145,7 +153,11 @@ class QuickBillService
                     continue;
                 }
 
-                if ($staffProfileId && ! $service->staff()->where('staff_profiles.id', $staffProfileId)->exists()) {
+                if (! $staffProfileId) {
+                    throw new InvalidArgumentException('Staff is required for every line.');
+                }
+
+                if (! StaffEligibleForItem::permits($service, (int) $staffProfileId)) {
                     throw new InvalidArgumentException("The selected staff member is not eligible to perform \"{$service->name}\".");
                 }
 
@@ -160,6 +172,10 @@ class QuickBillService
                 ];
 
                 continue;
+            }
+
+            if (! $staffProfileId) {
+                throw new InvalidArgumentException('Staff is required for every line.');
             }
 
             $lineItems[] = [

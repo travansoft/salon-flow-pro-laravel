@@ -31,10 +31,9 @@ class ServicingStaffOptionalOnNewBillFixTest extends TestCase
     }
 
     /**
-     * Change: servicing staff is no longer mandatory when billing; the bill
-     * is flagged as incomplete instead.
+     * Change: servicing staff is mandatory again on every line of a final bill.
      */
-    public function test_a_bill_can_be_settled_without_the_servicing_staff(): void
+    public function test_a_bill_cannot_be_settled_without_the_servicing_staff(): void
     {
         $frontDesk = User::factory()->for($this->tenant)->create();
         $frontDesk->assignRole('FrontDesk');
@@ -45,11 +44,11 @@ class ServicingStaffOptionalOnNewBillFixTest extends TestCase
             'payment_method' => 'cash',
         ]);
 
-        $response->assertOk();
-        $this->assertDatabaseHas('bill_line_items', ['bill_id' => $response->json('bill_id'), 'staff_profile_id' => null]);
+        $response->assertJsonValidationErrors('items.0.staff_profile_id');
+        $this->assertDatabaseCount('bills', 0);
     }
 
-    public function test_a_backdated_bill_can_be_saved_without_the_servicing_staff(): void
+    public function test_a_backdated_bill_cannot_be_saved_without_the_servicing_staff(): void
     {
         $owner = User::factory()->for($this->tenant)->create();
         $owner->assignRole('Owner');
@@ -61,11 +60,11 @@ class ServicingStaffOptionalOnNewBillFixTest extends TestCase
             'payment_method' => 'cash',
         ]);
 
-        $response->assertOk();
-        $this->assertDatabaseCount('bills', 1);
+        $response->assertJsonValidationErrors('items.0.staff_profile_id');
+        $this->assertDatabaseCount('bills', 0);
     }
 
-    public function test_a_bill_with_staff_on_only_some_service_lines_is_accepted(): void
+    public function test_a_bill_with_staff_on_only_some_service_lines_is_rejected(): void
     {
         $frontDesk = User::factory()->for($this->tenant)->create();
         $frontDesk->assignRole('FrontDesk');
@@ -80,8 +79,8 @@ class ServicingStaffOptionalOnNewBillFixTest extends TestCase
             'payment_method' => 'cash',
         ]);
 
-        $response->assertOk();
-        $this->assertDatabaseHas('bill_line_items', ['bill_id' => $response->json('bill_id'), 'service_id' => $secondService->id, 'staff_profile_id' => null]);
+        $response->assertJsonValidationErrors('items.1.staff_profile_id');
+        $this->assertDatabaseCount('bills', 0);
     }
 
     public function test_a_bill_with_servicing_staff_on_every_service_line_is_accepted(): void

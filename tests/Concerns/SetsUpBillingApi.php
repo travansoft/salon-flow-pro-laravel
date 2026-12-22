@@ -31,7 +31,7 @@ trait SetsUpBillingApi
     /** @return array{0: Service, 1: StaffProfile} */
     protected function serviceWithStaff(float $price = 500): array
     {
-        $service = Service::factory()->create(['tenant_id' => $this->tenant->id, 'branch_id' => $this->branch->id, 'price' => $price]);
+        $service = Service::factory()->create(['tenant_id' => $this->tenant->id, 'branch_id' => $this->branch->id, 'price' => $price, 'restrict_staff' => true]);
         $staff = StaffProfile::factory()->create(['tenant_id' => $this->tenant->id]);
         $service->staff()->attach($staff->id);
 

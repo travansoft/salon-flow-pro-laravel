@@ -5,6 +5,7 @@ namespace Tests\Regression\Billing;
 use App\Models\Branch;
 use App\Models\Client;
 use App\Models\Service;
+use App\Models\StaffProfile;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\BillingService;
@@ -56,7 +57,7 @@ class InclusivePriceNoLongerLosesAPaisaFixTest extends TestCase
         $service = Service::factory()->create(['tenant_id' => $tenant->id, 'price' => 250, 'tax_rate' => null]);
 
         $bill = app(QuickBillService::class)->createAndSettle(
-            [['service_id' => $service->id, 'quantity' => 1]],
+            [['service_id' => $service->id, 'quantity' => 1, 'staff_profile_id' => StaffProfile::factory()->create(['tenant_id' => $tenant->id])->id]],
             ['client_id' => $client->id],
             'cash',
             $user->id,

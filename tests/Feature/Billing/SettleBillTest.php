@@ -118,7 +118,7 @@ class SettleBillTest extends TestCase
             'client_id' => $client->id,
             'discount_percent' => 10,
             'items' => [
-                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18],
+                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18, 'staff_profile_id' => $this->anyStaffId()],
             ],
             'payment_method' => 'cash',
         ]);
@@ -143,7 +143,7 @@ class SettleBillTest extends TestCase
             'client_id' => $client->id,
             'discount_amount' => 84.74,
             'items' => [
-                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18],
+                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18, 'staff_profile_id' => $this->anyStaffId()],
             ],
             'payment_method' => 'cash',
         ]);
@@ -169,7 +169,7 @@ class SettleBillTest extends TestCase
             'discount_percent' => 10,
             'discount_amount' => 84.74,
             'items' => [
-                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18],
+                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18, 'staff_profile_id' => $this->anyStaffId()],
             ],
             'payment_method' => 'cash',
         ]);
@@ -187,7 +187,7 @@ class SettleBillTest extends TestCase
             'client_id' => $client->id,
             'discount_amount' => 1100,
             'items' => [
-                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18],
+                ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18, 'staff_profile_id' => $this->anyStaffId()],
             ],
             'payment_method' => 'cash',
         ]);

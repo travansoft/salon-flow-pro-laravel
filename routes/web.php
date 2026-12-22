@@ -18,6 +18,8 @@ use App\Http\Controllers\InventoryCategoriesController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LowStockReportController;
+use App\Http\Controllers\MembershipPlansController;
+use App\Http\Controllers\MembershipsController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PaymentWebhooksController;
 use App\Http\Controllers\PricingController;
@@ -248,6 +250,28 @@ $registerTenantRoutes = function (string $nameSuffix = ''): void {
 
         Route::middleware('permission:appointments.view')->group(function () use ($nameSuffix): void {
             Route::get('/appointments/{appointment}', [AppointmentsController::class, 'show'])->name("appointments.show{$nameSuffix}");
+        });
+
+        Route::middleware('permission:memberships.view')->group(function () use ($nameSuffix): void {
+            Route::get('/memberships', [MembershipsController::class, 'index'])->name("memberships.index{$nameSuffix}");
+            Route::get('/memberships/plans', [MembershipPlansController::class, 'index'])->name("membershipPlans.index{$nameSuffix}");
+        });
+
+        Route::middleware('permission:memberships.create')->group(function () use ($nameSuffix): void {
+            Route::get('/memberships/assign', [MembershipsController::class, 'create'])->name("memberships.create{$nameSuffix}");
+            Route::post('/memberships', [MembershipsController::class, 'store'])->name("memberships.store{$nameSuffix}");
+            Route::get('/memberships/plans/create', [MembershipPlansController::class, 'create'])->name("membershipPlans.create{$nameSuffix}");
+            Route::post('/memberships/plans', [MembershipPlansController::class, 'store'])->name("membershipPlans.store{$nameSuffix}");
+        });
+
+        Route::middleware('permission:memberships.edit')->group(function () use ($nameSuffix): void {
+            Route::put('/memberships/settings', [MembershipsController::class, 'updateSettings'])->name("memberships.updateSettings{$nameSuffix}");
+            Route::get('/memberships/plans/{membershipPlan}/edit', [MembershipPlansController::class, 'edit'])->name("membershipPlans.edit{$nameSuffix}");
+            Route::put('/memberships/plans/{membershipPlan}', [MembershipPlansController::class, 'update'])->name("membershipPlans.update{$nameSuffix}");
+        });
+
+        Route::middleware('permission:memberships.delete')->group(function () use ($nameSuffix): void {
+            Route::delete('/memberships/plans/{membershipPlan}', [MembershipPlansController::class, 'destroy'])->name("membershipPlans.destroy{$nameSuffix}");
         });
 
         Route::middleware('permission:clients.view')->group(function () use ($nameSuffix): void {

@@ -78,16 +78,16 @@ class ExpandComboTest extends TestCase
         $this->assertSame([$referrer->id, $referrer->id], array_column($lines, 'referred_by_staff_profile_id'));
     }
 
-    public function test_component_without_staff_is_left_unassigned(): void
+    public function test_component_without_staff_is_rejected(): void
     {
         $combo = $this->comboWith([500, 300]);
         $components = $this->eligibleComponentStaff($combo);
         $components[1]['staff_profile_id'] = null;
 
-        $lines = app(ExpandCombo::class)->execute(['service_id' => $combo->id, 'components' => $components]);
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Staff is required for every line.');
 
-        $this->assertSame($components[0]['staff_profile_id'], $lines[0]['staff_profile_id']);
-        $this->assertNull($lines[1]['staff_profile_id']);
+        app(ExpandCombo::class)->execute(['service_id' => $combo->id, 'components' => $components]);
     }
 
     public function test_component_that_is_not_part_of_the_combo_is_rejected(): void
@@ -106,6 +106,7 @@ class ExpandComboTest extends TestCase
     {
         $combo = $this->comboWith([500, 300]);
         $components = $this->eligibleComponentStaff($combo);
+        $combo->comboItems[0]->component->update(['restrict_staff' => true]);
         $components[0]['staff_profile_id'] = StaffProfile::factory()->create(['tenant_id' => $this->tenant->id])->id;
 
         $this->expectException(InvalidArgumentException::class);

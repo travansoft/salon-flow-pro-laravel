@@ -277,7 +277,7 @@ class IncentiveServiceTest extends TestCase
         $this->settingRepository->shouldReceive('findForTenant')->once()->andReturn(null);
         $this->slabRepository->shouldReceive('create')->times(3);
         $this->settingRepository->shouldReceive('create')->once()
-            ->with(['tenant_id' => 7, 'servicing_share_percent' => 70, 'referring_share_percent' => 30])
+            ->with(['tenant_id' => 7, 'servicing_share_percent' => 70, 'referring_share_percent' => 30, 'product_incentive_percent' => 4])
             ->andReturn($this->settings());
 
         $settings = $this->service()->getSettings();
