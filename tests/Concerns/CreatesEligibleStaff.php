@@ -15,4 +15,9 @@ trait CreatesEligibleStaff
 
         return $staff;
     }
+
+    protected function anyStaffId(): int
+    {
+        return StaffProfile::factory()->create(['tenant_id' => $this->tenant->id])->id;
+    }
 }

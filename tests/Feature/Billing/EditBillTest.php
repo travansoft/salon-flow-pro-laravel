@@ -41,6 +41,7 @@ class EditBillTest extends TestCase
 
         $response = $this->actingAs($owner)->putToTenant("/bills/{$bill->id}", [
             'client_name' => 'Acme Traders',
+            'client_phone' => '9876501234',
             'client_gst_number' => '32AAAAA0000A1Z5',
             'notes' => 'Requested GST invoice',
         ]);
@@ -104,6 +105,7 @@ class EditBillTest extends TestCase
 
         $this->actingAs($owner)->putToTenant("/bills/{$bill->id}", [
             'client_name' => 'Acme Traders',
+            'client_phone' => '9876501234',
         ]);
 
         $response = $this->actingAs($owner)->getFromTenant("/bills/{$bill->id}");
@@ -121,6 +123,7 @@ class EditBillTest extends TestCase
 
         $response = $this->actingAs($manager)->putToTenant("/bills/{$bill->id}", [
             'client_name' => 'Acme Traders',
+            'client_phone' => '9876501234',
         ]);
 
         $response->assertForbidden();

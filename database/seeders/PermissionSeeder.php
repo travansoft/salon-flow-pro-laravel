@@ -23,6 +23,7 @@ class PermissionSeeder extends Seeder
         'branches',
         'users',
         'roles',
+        'memberships',
     ];
 
     /** @var array<int, string> */
@@ -46,6 +47,7 @@ class PermissionSeeder extends Seeder
         $permissions[] = 'billing.editBill';
         $permissions[] = 'billing.cancel';
         $permissions[] = 'billing.correctGst';
+        $permissions[] = 'billing.assignOwner';
         $permissions[] = 'subscription.view';
         $permissions[] = 'subscription.manage';
 
@@ -65,7 +67,7 @@ class PermissionSeeder extends Seeder
 
         $this->seedRole('Manager', 'Runs the salon day to day; cannot manage users or roles.', array_diff(
             $permissions,
-            ['billing.editBill', 'billing.cancel', 'billing.correctGst', 'subscription.view', 'subscription.manage'],
+            ['billing.editBill', 'billing.cancel', 'billing.correctGst', 'billing.assignOwner', 'subscription.view', 'subscription.manage'],
             $accessManagement,
         ));
 

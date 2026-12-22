@@ -111,7 +111,7 @@ class BillsController extends Controller
         }
 
         return view('admin.bills.create', [
-            'referrers' => $staffProfileRepository->getActive(),
+            'referrers' => $staffProfileRepository->getActive($request->user()->can('billing.assignOwner')),
             'draft' => $draft,
             'pricesIncludeGst' => (bool) $tenantContext->get()->gst_inclusive,
         ]);
@@ -122,7 +122,7 @@ class BillsController extends Controller
         abort_unless($request->user()->can('billing.backfill'), 403);
 
         return view('admin.bills.backfill', [
-            'referrers' => $staffProfileRepository->getActive(),
+            'referrers' => $staffProfileRepository->getActive($request->user()->can('billing.assignOwner')),
             'pricesIncludeGst' => (bool) $tenantContext->get()->gst_inclusive,
         ]);
     }
@@ -170,11 +170,15 @@ class BillsController extends Controller
     {
         abort_unless($request->user()->can('billing.create'), 403);
 
-        $bill = $this->billingService->generateFromAppointment(
-            $appointment,
-            $request->user()->id,
-            $request->validated()['manual_items'] ?? [],
-        );
+        try {
+            $bill = $this->billingService->generateFromAppointment(
+                $appointment,
+                $request->user()->id,
+                $request->validated()['manual_items'] ?? [],
+            );
+        } catch (InvalidArgumentException $exception) {
+            return back()->withErrors(['staff' => $exception->getMessage()]);
+        }
 
         return redirect($this->tenantUrl->route('bills.show', ['bill' => $bill]))->with('status', 'Bill generated.');
     }
@@ -276,10 +280,10 @@ class BillsController extends Controller
         abort_if($bill->status === Bill::StatusVoid, 403, 'A cancelled bill cannot be edited.');
 
         $bill->load(['client', 'lineItems.service.staff', 'lineItems.service.comboItems.component.staff']);
-        $activeStaff = $staffProfileRepository->getActive();
+        $activeStaff = $staffProfileRepository->getActive($request->user()->can('billing.assignOwner'));
 
         $servicingOptions = $bill->lineItems->mapWithKeys(fn ($lineItem) => [
-            $lineItem->id => (($lineItem->service?->is_combo ? null : $lineItem->service?->staff) ?? $activeStaff)
+            $lineItem->id => ((! $lineItem->service?->is_combo && $lineItem->service?->restrict_staff ? $lineItem->service->staff : null) ?? $activeStaff)
                 ->filter(fn ($member) => $member->is_active || $member->id === $lineItem->staff_profile_id)
                 ->values(),
         ]);

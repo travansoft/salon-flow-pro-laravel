@@ -52,12 +52,15 @@
             </div>
         @endif
 
-        <div class="sfp-card-title" style="margin-top: 20px;">Services</div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            @foreach ($staff->services as $service)
-                <span class="sfp-pill sfp-pill-sage">{{ $service->name }}</span>
-            @endforeach
-        </div>
+        @php($restrictedServices = $staff->services->where('restrict_staff', true))
+        @if ($restrictedServices->isNotEmpty())
+            <div class="sfp-card-title" style="margin-top: 20px;">Restricted services</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                @foreach ($restrictedServices as $service)
+                    <span class="sfp-pill sfp-pill-sage">{{ $service->name }}</span>
+                @endforeach
+            </div>
+        @endif
 
         @if ($staff->employee_code || $staff->date_of_joining || $staff->employment_type || $staff->reportingManager)
             <div class="sfp-card-title" style="margin-top: 20px;">Employment</div>

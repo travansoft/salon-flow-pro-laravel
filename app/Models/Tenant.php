@@ -40,6 +40,7 @@ class Tenant extends Model
         'owner_email',
         'signup_mode',
         'billing_period',
+        'membership_expiry_alert_days',
     ];
 
     /** @var array<string, mixed> */

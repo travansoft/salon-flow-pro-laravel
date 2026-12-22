@@ -31,7 +31,7 @@ class QuickBillServiceTest extends TestCase
         $staff = User::factory()->for($tenant)->create();
 
         $bill = app(QuickBillService::class)->createAndSettle(
-            [['service_id' => $service->id, 'quantity' => 1]],
+            [['staff_profile_id' => $this->staffId(), 'service_id' => $service->id, 'quantity' => 1]],
             ['client_id' => $client->id],
             'cash',
             $staff->id,
@@ -53,7 +53,7 @@ class QuickBillServiceTest extends TestCase
         $staff = User::factory()->for($tenant)->create();
 
         $bill = app(QuickBillService::class)->createAndSettle(
-            [['service_id' => $service->id]],
+            [['staff_profile_id' => $this->staffId(), 'service_id' => $service->id]],
             [],
             'cash',
             $staff->id,
@@ -71,8 +71,8 @@ class QuickBillServiceTest extends TestCase
         $service = Service::factory()->create(['tenant_id' => $tenant->id]);
         $staff = User::factory()->for($tenant)->create();
 
-        $first = app(QuickBillService::class)->createAndSettle([['service_id' => $service->id]], [], 'cash', $staff->id);
-        $second = app(QuickBillService::class)->createAndSettle([['service_id' => $service->id]], [], 'upi', $staff->id);
+        $first = app(QuickBillService::class)->createAndSettle([['staff_profile_id' => $this->staffId(), 'service_id' => $service->id]], [], 'cash', $staff->id);
+        $second = app(QuickBillService::class)->createAndSettle([['staff_profile_id' => $this->staffId(), 'service_id' => $service->id]], [], 'upi', $staff->id);
 
         $this->assertSame($first->client_id, $second->client_id);
     }
@@ -88,7 +88,7 @@ class QuickBillServiceTest extends TestCase
         $staff = User::factory()->for($tenant)->create();
 
         $bill = app(QuickBillService::class)->createAndSettle(
-            [['service_id' => $service->id, 'quantity' => 3]],
+            [['staff_profile_id' => $this->staffId(), 'service_id' => $service->id, 'quantity' => 3]],
             ['client_id' => $client->id],
             'cash',
             $staff->id,
@@ -107,7 +107,7 @@ class QuickBillServiceTest extends TestCase
         $staff = User::factory()->for($tenant)->create();
 
         $bill = app(QuickBillService::class)->createAndSettle(
-            [['description' => 'Retail shampoo', 'unit_price' => 350]],
+            [['staff_profile_id' => $this->staffId(), 'description' => 'Retail shampoo', 'unit_price' => 350]],
             ['client_id' => $client->id],
             'cash',
             $staff->id,
@@ -173,7 +173,7 @@ class QuickBillServiceTest extends TestCase
         app(TenantContext::class)->set($tenant);
         $branch = Branch::factory()->create(['tenant_id' => $tenant->id]);
         app(BranchContext::class)->set($branch);
-        $service = Service::factory()->create(['tenant_id' => $tenant->id]);
+        $service = Service::factory()->create(['tenant_id' => $tenant->id, 'restrict_staff' => true]);
         $client = Client::factory()->create(['tenant_id' => $tenant->id]);
         $ineligibleStaffProfile = StaffProfile::factory()->create(['tenant_id' => $tenant->id]);
         $user = User::factory()->for($tenant)->create();
@@ -266,7 +266,7 @@ class QuickBillServiceTest extends TestCase
         $staff = User::factory()->for($tenant)->create();
 
         $bill = app(QuickBillService::class)->createAndSettle(
-            [['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18]],
+            [['staff_profile_id' => $this->staffId(), 'description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18]],
             ['client_id' => $client->id],
             'cash',
             $staff->id,
@@ -289,7 +289,7 @@ class QuickBillServiceTest extends TestCase
         $staff = User::factory()->for($tenant)->create();
 
         $bill = app(QuickBillService::class)->createAndSettle(
-            [['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18]],
+            [['staff_profile_id' => $this->staffId(), 'description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18]],
             ['client_id' => $client->id],
             'cash',
             $staff->id,
@@ -301,5 +301,10 @@ class QuickBillServiceTest extends TestCase
         $this->assertSame('915.26', (string) $bill->total);
         $this->assertSame('915.26', (string) $bill->amount_paid);
         $this->assertSame(Bill::StatusPaid, $bill->status);
+    }
+
+    private function staffId(): int
+    {
+        return StaffProfile::factory()->create(['tenant_id' => app(TenantContext::class)->get()->id])->id;
     }
 }

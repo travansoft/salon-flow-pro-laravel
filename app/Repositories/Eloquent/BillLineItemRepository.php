@@ -28,6 +28,25 @@ class BillLineItemRepository implements BillLineItemRepositoryInterface
             ->get();
     }
 
+    /**
+     * @param  array<int, int>  $branchIds
+     * @return Collection<int, BillLineItem>
+     */
+    public function getHistoryForClient(int $clientId, array $branchIds): Collection
+    {
+        return $this->model
+            ->whereIn('branch_id', $branchIds)
+            ->whereHas('bill', fn (Builder $bill) => $bill->where('client_id', $clientId)->where('status', '!=', Bill::StatusVoid))
+            ->with([
+                'bill',
+                'service' => fn ($service) => $service->withTrashed(),
+                'staffProfile' => fn ($staff) => $staff->withTrashed(),
+            ])
+            ->get()
+            ->sortByDesc(fn (BillLineItem $line): string => $line->bill->created_at->format('Y-m-d H:i:s').str_pad((string) $line->id, 12, '0', STR_PAD_LEFT))
+            ->values();
+    }
+
     /** @param array<string, mixed> $data */
     public function create(array $data): BillLineItem
     {

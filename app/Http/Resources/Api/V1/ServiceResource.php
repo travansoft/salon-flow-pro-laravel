@@ -34,7 +34,8 @@ class ServiceResource extends JsonResource
                 'name' => $item->component?->name,
                 'price' => (float) $item->price,
             ])->values()),
-            'staff_ids' => $this->whenLoaded('staff', fn () => $this->staff->pluck('id')->values()),
+            'restrict_staff' => (bool) $this->restrict_staff,
+            'staff_ids' => $this->resource->loadMissing('staff')->staff->pluck('id')->values(),
         ];
     }
 }

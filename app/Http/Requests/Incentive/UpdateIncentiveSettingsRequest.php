@@ -19,6 +19,7 @@ class UpdateIncentiveSettingsRequest extends FormRequest
         return [
             'servicing_share_percent' => ['required', 'numeric', 'min:0', 'max:100'],
             'referring_share_percent' => ['required', 'numeric', 'min:0', 'max:100'],
+            'product_incentive_percent' => ['sometimes', 'numeric', 'min:0', 'max:100'],
         ];
     }
 

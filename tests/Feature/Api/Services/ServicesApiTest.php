@@ -57,6 +57,7 @@ class ServicesApiTest extends TestCase
             'price' => 999,
             'duration_minutes' => 45,
             'tax_rate' => 12,
+            'restrict_staff' => true,
             'staff_ids' => [$staff->id],
         ]);
 

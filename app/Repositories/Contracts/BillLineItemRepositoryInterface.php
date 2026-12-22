@@ -18,6 +18,15 @@ interface BillLineItemRepositoryInterface
      */
     public function getPaidBetween(Carbon $from, Carbon $to, ?CatalogItemType $type = null): Collection;
 
+    /**
+     * A client's billed lines across the given branches, newest first, with
+     * bill, service and servicing staff loaded. Cancelled bills are excluded.
+     *
+     * @param  array<int, int>  $branchIds
+     * @return Collection<int, BillLineItem>
+     */
+    public function getHistoryForClient(int $clientId, array $branchIds): Collection;
+
     /** @param array<string, mixed> $data */
     public function update(BillLineItem $lineItem, array $data): BillLineItem;
 

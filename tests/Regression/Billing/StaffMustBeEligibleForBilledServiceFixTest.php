@@ -22,7 +22,7 @@ class StaffMustBeEligibleForBilledServiceFixTest extends TestCase
      * attribution. SettleQuickBillRequest now validates that the staff member is
      * mapped to the service (via the staff_service pivot) before the bill is created.
      */
-    public function test_manual_bill_rejects_a_staff_member_not_mapped_to_the_service(): void
+    public function test_manual_bill_rejects_an_unmapped_staff_member_for_a_restricted_service(): void
     {
         $this->setUpTenant();
         $this->seed(PermissionSeeder::class);
@@ -30,7 +30,7 @@ class StaffMustBeEligibleForBilledServiceFixTest extends TestCase
         $frontDesk = User::factory()->for($this->tenant)->create();
         $frontDesk->assignRole('FrontDesk');
         $client = Client::factory()->create(['tenant_id' => $this->tenant->id]);
-        $service = Service::factory()->create(['tenant_id' => $this->tenant->id, 'price' => 500]);
+        $service = Service::factory()->create(['tenant_id' => $this->tenant->id, 'price' => 500, 'restrict_staff' => true]);
         $unmappedStaffProfile = StaffProfile::factory()->create(['tenant_id' => $this->tenant->id]);
 
         $response = $this->actingAs($frontDesk)->postJson($this->tenantUrl('/bills/settle'), [

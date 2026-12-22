@@ -130,14 +130,18 @@ class ServicesController extends Controller
     {
         abort_unless($request->user()->canAny(['billing.create', 'appointments.create']), 403);
 
-        $staff = $service->isProduct()
-            ? $this->staffProfileRepository->getActive()
-            : $this->staffProfileRepository->getByService($service->id);
+        $includeOwner = $request->user()->can('billing.assignOwner');
+
+        $staff = $service->restrict_staff
+            ? $this->staffProfileRepository->getByService($service->id)
+                ->concat($includeOwner ? $this->staffProfileRepository->getActive(true)->where('is_owner', true) : [])
+            : $this->staffProfileRepository->getActive($includeOwner);
 
         return response()->json([
-            'staff' => $staff->map(fn ($staffMember) => [
+            'staff' => $staff->sortBy(fn ($staffMember) => [(int) $staffMember->is_owner, $staffMember->name])->map(fn ($staffMember) => [
                 'id' => $staffMember->id,
                 'name' => $staffMember->name,
+                'is_owner' => (bool) $staffMember->is_owner,
             ])->values(),
         ]);
     }

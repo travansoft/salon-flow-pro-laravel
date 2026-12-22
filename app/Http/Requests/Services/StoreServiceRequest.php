@@ -59,6 +59,7 @@ class StoreServiceRequest extends FormRequest
             'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'hsn_sac_code' => ['nullable', 'string', 'max:10'],
 
+            'restrict_staff' => ['sometimes', 'boolean'],
             'staff_ids' => ['sometimes', 'array'],
             'staff_ids.*' => [
                 'integer',

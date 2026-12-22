@@ -71,6 +71,7 @@ class CreateServiceTest extends TestCase
             'name' => 'Haircut',
             'price' => 499,
             'duration_minutes' => 45,
+            'restrict_staff' => '1',
             'staff_ids' => [$staffProfile->id],
         ]);
 

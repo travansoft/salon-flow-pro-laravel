@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Actions\NormalizePhone;
 use App\Models\Scopes\TenantScope;
 use Database\Factories\ClientFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +28,11 @@ class Client extends Model
         return [
             'is_frequent_no_show' => 'boolean',
         ];
+    }
+
+    protected function phone(): Attribute
+    {
+        return Attribute::set(fn (?string $value): string => app(NormalizePhone::class)->handle($value));
     }
 
     /** @return BelongsTo<Tenant, $this> */
@@ -50,10 +57,14 @@ class Client extends Model
     public function scopeSearch(Builder $query, string $term): Builder
     {
         $needle = '%'.mb_strtolower($term).'%';
+        $digits = preg_replace('/\D+/', '', preg_replace('/^\s*\+\d{1,3}[\s-]*/', '', $term) ?? '') ?? '';
 
-        return $query->where(function (Builder $query) use ($needle): void {
-            $query->whereRaw('LOWER(name) LIKE ?', [$needle])
-                ->orWhereRaw('LOWER(phone) LIKE ?', [$needle]);
+        return $query->where(function (Builder $query) use ($needle, $digits): void {
+            $query->whereRaw('LOWER(name) LIKE ?', [$needle]);
+
+            if ($digits !== '') {
+                $query->orWhere('phone', 'like', "%{$digits}%");
+            }
         });
     }
 }

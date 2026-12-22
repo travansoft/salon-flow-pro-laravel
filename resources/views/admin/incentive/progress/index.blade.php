@@ -4,7 +4,7 @@
 
 @section('content')
     @php($isService = $type === \App\Enums\CatalogItemType::Service)
-    @php($columns = $isService ? '1.1fr 110px 130px 1.4fr 110px 130px 110px 100px 120px' : '1.1fr 130px 150px 1.6fr')
+    @php($columns = $isService ? '1.1fr 110px 130px 1.4fr 110px 130px 110px 100px 120px' : '1.1fr 130px 150px 1.6fr 140px')
 
     <div class="sfp-page-header">
         <div>
@@ -51,12 +51,36 @@
 
     @endif
 
+    <div class="sfp-table-wrap" style="margin-bottom:18px">
+        <div class="sfp-table-head-row" style="grid-template-columns:1.1fr 1fr 1fr 1fr 1fr">
+            <span>Staff</span>
+            <span>Service target</span>
+            <span>Service achieved</span>
+            <span>Product target</span>
+            <span>Product achieved</span>
+        </div>
+
+        @foreach ($serviceProgress as $staffId => $serviceRow)
+            @php($productRow = $productProgress->get($staffId))
+            <div class="sfp-table-row" style="grid-template-columns:1.1fr 1fr 1fr 1fr 1fr">
+                <span>{{ $serviceRow['staff']->name }}</span>
+                <span class="sfp-mono">{{ $serviceRow['target'] !== null ? '₹'.number_format((float) $serviceRow['target'], 2) : 'Not set' }}</span>
+                <span class="sfp-mono">₹{{ number_format((float) $serviceRow['achieved'], 2) }}@if($serviceRow['achievementPercent'] !== null) <span style="color:#94A19D">({{ number_format((float) $serviceRow['achievementPercent'], 0) }}%)</span>@endif</span>
+                <span class="sfp-mono">{{ $productRow && $productRow['target'] !== null ? '₹'.number_format((float) $productRow['target'], 2) : 'Not set' }}</span>
+                <span class="sfp-mono">₹{{ number_format((float) ($productRow['achieved'] ?? 0), 2) }}@if($productRow && $productRow['achievementPercent'] !== null) <span style="color:#94A19D">({{ number_format((float) $productRow['achievementPercent'], 0) }}%)</span>@endif</span>
+            </div>
+        @endforeach
+    </div>
+
     <div class="sfp-table-wrap">
         <div class="sfp-table-head-row" style="grid-template-columns:{{ $columns }}">
             <span>Staff</span>
             <span>Target</span>
             <span>Achieved</span>
             <span>Progress</span>
+            @unless ($isService)
+            <span>Incentive ({{ number_format($settings->product_incentive_percent, 0) }}%)</span>
+            @endunless
             @if ($isService)
             <span>Slab</span>
             <span>To next slab</span>
@@ -96,6 +120,9 @@
                         <span style="color:#94A19D">&mdash;</span>
                     @endif
                 </div>
+                @unless ($isService)
+                <span class="sfp-mono">&#8377;{{ number_format((float) $row['incentive'], 2) }}</span>
+                @endunless
                 @if ($isService)
                 <span class="sfp-mono">
                     @if ($row['slab'])

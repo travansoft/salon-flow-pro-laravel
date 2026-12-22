@@ -79,6 +79,12 @@
                         </a>
                     @endcan
 
+                    @can('memberships.view')
+                        <a href="{{ $tenantUrl->route('memberships.index') }}" class="sfp-nav-item {{ request()->routeIs('memberships.*') || request()->routeIs('membershipPlans.*') ? 'active' : '' }}">
+                            <span class="sfp-nav-bar"></span>Memberships
+                        </a>
+                    @endcan
+
                     @can('appointments.view')
                         <a href="{{ $tenantUrl->route('appointments.index') }}" class="sfp-nav-item {{ request()->routeIs('appointments.*') ? 'active' : '' }}">
                             <span class="sfp-nav-bar"></span>Appointments

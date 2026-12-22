@@ -20,6 +20,12 @@ class ClientResource extends JsonResource
             'notes' => $this->notes,
             'is_frequent_no_show' => (bool) $this->is_frequent_no_show,
             'created_at' => $this->created_at?->toIso8601String(),
+            'history' => $this->whenLoaded('history', fn () => $this->history->values()),
+            'favourite_services' => $this->whenLoaded('favouriteServices', fn () => $this->favouriteServices->map(fn (array $favourite): array => [
+                'service_id' => $favourite['service_id'],
+                'name' => $favourite['name'],
+                'count' => $favourite['count'],
+            ])->values()),
             'visits' => $this->whenLoaded('appointments', fn () => $this->appointments->map(fn ($appointment): array => [
                 'id' => $appointment->id,
                 'status' => $appointment->status,

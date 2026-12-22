@@ -98,11 +98,11 @@ class BridalEngagementService
             ? "Bridal makeup - {$engagement->event_name}"
             : 'Bridal makeup';
 
-        $lineItems = [];
-
         if ($staffSplits === []) {
-            $lineItems[] = ['description' => $description, 'quantity' => 1, 'unit_price' => $amount];
+            throw new InvalidArgumentException('Staff is required for every line.');
         }
+
+        $lineItems = [];
 
         foreach (array_values($staffSplits) as $index => $split) {
             $lineItems[] = [

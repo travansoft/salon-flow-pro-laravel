@@ -6,6 +6,8 @@ use App\Http\Requests\Clients\StoreClientRequest;
 use App\Http\Requests\Clients\UpdateClientRequest;
 use App\Models\Client;
 use App\Repositories\Contracts\ClientRepositoryInterface;
+use App\Services\ClientHistoryService;
+use App\Services\MembershipService;
 use App\Services\TenantContext;
 use App\Services\TenantUrl;
 use App\Services\XlsxWriter;
@@ -79,7 +81,7 @@ class ClientsController extends Controller
         return redirect($this->tenantUrl->route('clients.show', ['client' => $client]))->with('status', 'Client created.');
     }
 
-    public function search(Request $request): JsonResponse
+    public function search(Request $request, MembershipService $membershipService): JsonResponse
     {
         abort_unless($request->user()->can('billing.create'), 403);
 
@@ -90,6 +92,7 @@ class ClientsController extends Controller
         }
 
         $clients = $this->clientRepository->search($term)->take(10);
+        $memberships = $membershipService->activeForMany($clients->pluck('id')->all());
 
         return response()->json([
             'clients' => $clients->map(fn (Client $client) => [
@@ -97,17 +100,26 @@ class ClientsController extends Controller
                 'name' => $client->name,
                 'phone' => $client->phone,
                 'gst_number' => $client->gst_number,
+                'membership' => $membershipService->summaryFor($memberships->get($client->id)),
             ])->values(),
         ]);
     }
 
-    public function show(Request $request, string $subdomain, Client $client): View
+    public function show(Request $request, string $subdomain, Client $client, ClientHistoryService $historyService, MembershipService $membershipService): View
     {
         abort_unless($request->user()->can('clients.view'), 403);
 
         $client->load(['appointments' => fn ($query) => $query->latest('start_at')->with('services')]);
 
-        return view('admin.clients.show', ['client' => $client]);
+        $history = $historyService->historyFor($client, $request->user());
+
+        return view('admin.clients.show', [
+            'client' => $client,
+            'history' => $history,
+            'favourites' => $historyService->favouritesFrom($history),
+            'memberships' => $request->user()->can('memberships.view') ? $membershipService->membershipsFor($client) : collect(),
+            'activeMembership' => $membershipService->activeFor($client->id),
+        ]);
     }
 
     public function edit(Request $request, string $subdomain, Client $client): View

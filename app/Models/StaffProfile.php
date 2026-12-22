@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
-    'tenant_id', 'user_id', 'name', 'email', 'designation_id', 'photo_path', 'phone', 'is_active',
+    'tenant_id', 'user_id', 'name', 'email', 'designation_id', 'photo_path', 'phone', 'is_active', 'is_owner',
     'date_of_birth', 'gender', 'address', 'emergency_contact_name', 'emergency_contact_phone',
     'employee_code', 'date_of_joining', 'employment_type', 'reporting_manager_id',
     'base_salary', 'bank_account_number', 'bank_ifsc',
@@ -32,6 +32,7 @@ class StaffProfile extends Model
     {
         return [
             'is_active' => 'boolean',
+            'is_owner' => 'boolean',
             'date_of_birth' => 'date',
             'date_of_joining' => 'date',
             'base_salary' => 'decimal:2',

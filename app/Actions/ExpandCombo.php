@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Models\Service;
+use App\Rules\StaffEligibleForItem;
 use App\Services\TenantContext;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -50,7 +51,11 @@ class ExpandCombo
             $component = $comboItem->component;
             $staffProfileId = $staffByComponent[$comboItem->component_service_id] ?? null;
 
-            if ($staffProfileId !== null && ! $component->staff()->where('staff_profiles.id', $staffProfileId)->exists()) {
+            if ($staffProfileId === null) {
+                throw new InvalidArgumentException('Staff is required for every line.');
+            }
+
+            if (! StaffEligibleForItem::permits($component, $staffProfileId)) {
                 throw new InvalidArgumentException("The selected staff member is not eligible to perform \"{$component->name}\".");
             }
 

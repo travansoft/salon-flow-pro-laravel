@@ -10,7 +10,7 @@ interface StaffProfileRepositoryInterface
     public function findById(int $id): ?StaffProfile;
 
     /** @return Collection<int, StaffProfile> */
-    public function getActive(): Collection;
+    public function getActive(bool $includeOwner = false): Collection;
 
     /** @return Collection<int, StaffProfile> */
     public function getByService(int $serviceId): Collection;

@@ -26,7 +26,7 @@ class EligibleStaffForServiceTest extends TestCase
     {
         $frontDesk = User::factory()->for($this->tenant)->create();
         $frontDesk->assignRole('FrontDesk');
-        $service = Service::factory()->create(['tenant_id' => $this->tenant->id]);
+        $service = Service::factory()->create(['tenant_id' => $this->tenant->id, 'restrict_staff' => true]);
         $eligibleStaffProfile = StaffProfile::factory()->create(['tenant_id' => $this->tenant->id]);
         $ineligibleStaffProfile = StaffProfile::factory()->create(['tenant_id' => $this->tenant->id]);
         $service->staff()->sync([$eligibleStaffProfile->id]);
