@@ -6,6 +6,7 @@ use App\Enums\SubscriptionStatus;
 use App\Models\PlatformAdmin;
 use App\Models\SubscriptionPayment;
 use App\Models\Tenant;
+use App\Services\PlatformSettingsService;
 use App\Services\SubscriptionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\ActsAsSuperAdmin;
@@ -124,6 +125,7 @@ class TrialExtensionTest extends TestCase
 
     public function test_admin_salon_list_marks_offer_salons_and_counts_places(): void
     {
+        app(PlatformSettingsService::class)->setMany([PlatformSettingsService::LaunchOfferEnabled => '0']);
         Tenant::factory()->create(['name' => 'Offer Salon', 'launch_offer_at' => now()]);
 
         $this->actingAs(PlatformAdmin::factory()->create(), 'super_admin')

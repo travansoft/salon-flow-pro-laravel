@@ -6,7 +6,6 @@ use App\Models\Tenant;
 use App\Repositories\Contracts\PlatformSettingRepositoryInterface;
 use App\Repositories\Contracts\TenantRepositoryInterface;
 use App\Services\Marketing\MarketingSettings;
-use Illuminate\Support\Carbon;
 
 class LaunchOfferService
 {
@@ -52,35 +51,30 @@ class LaunchOfferService
             return null;
         }
 
-        return "First {$this->settings->launchOfferLimit()} salons get {$this->settings->launchOfferDays()} days";
+        return "First {$this->settings->launchOfferLimit()} salons get {$this->settings->launchOfferDays()} days free";
     }
 
-    /** Test salons and salons that signed up before the offer first opened never qualify. */
-    public function isEligible(Tenant $tenant): bool
+    /** The offer length to save on a salon signing up now, null if it is not offered. */
+    public function daysToOffer(): ?int
     {
-        if (in_array($tenant->id, $this->testSalonIds(), true)) {
-            return false;
-        }
-
-        $startedAt = $this->settings->launchOfferStartedAt();
-
-        return $startedAt === null || $tenant->created_at->greaterThanOrEqualTo(Carbon::parse($startedAt));
+        return $this->isOpen() ? $this->settings->launchOfferDays() : null;
     }
 
     /**
-     * Returns the offer length if this salon can take a place, null otherwise.
+     * Returns the saved offer length if this salon can take a place, null
+     * otherwise. Test salons and salons never offered a place do not qualify.
      * Call inside a transaction that also saves the place: the lock is held
      * until commit, so two salons cannot both take the last one.
      */
     public function claim(Tenant $tenant): ?int
     {
-        if (! $this->settings->launchOfferEnabled() || ! $this->isEligible($tenant)) {
+        if ($tenant->launch_offer_days === null || in_array($tenant->id, $this->testSalonIds(), true)) {
             return null;
         }
 
         $this->settingRepository->lock(self::LockKey);
 
-        return $this->placesLeft() > 0 ? $this->settings->launchOfferDays() : null;
+        return $this->placesLeft() > 0 ? $tenant->launch_offer_days : null;
     }
 
     /** @return array{enabled: bool, days: int, limit: int, used: int, left: int} */

@@ -8,11 +8,13 @@ use App\Models\PlatformSetting;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Tests\Concerns\OpensLaunchOffer;
 use Tests\Concerns\RegistersSalons;
 use Tests\TestCase;
 
 class RegisterSalonWebTest extends TestCase
 {
+    use OpensLaunchOffer;
     use RefreshDatabase, RegistersSalons;
 
     protected function setUp(): void
@@ -21,6 +23,7 @@ class RegisterSalonWebTest extends TestCase
 
         $this->setUpRegistration();
         Mail::fake();
+        $this->closeLaunchOffer();
     }
 
     public function test_pricing_page_shows_active_plans_and_register_page_shows_form(): void

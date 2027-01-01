@@ -16,7 +16,7 @@ class ExistingTrialDatesStayPutFixTest extends TestCase
 
     public function test_new_default_and_offer_leave_existing_trial_dates_alone(): void
     {
-        PlatformSetting::query()->create(['key' => 'trial_days', 'value' => '14']);
+        PlatformSetting::query()->updateOrCreate(['key' => 'trial_days'], ['value' => '14']);
         $tenant = Tenant::factory()->create(['subscription_status' => 'trialing', 'trial_ends_at' => now()->addDays(9)->startOfSecond()]);
         $before = $tenant->trial_ends_at;
 

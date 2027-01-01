@@ -6,11 +6,13 @@ use App\Mail\VerifySalonMail;
 use App\Models\Plan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Tests\Concerns\OpensLaunchOffer;
 use Tests\Concerns\RegistersSalons;
 use Tests\TestCase;
 
 class RegisterSalonApiTest extends TestCase
 {
+    use OpensLaunchOffer;
     use RefreshDatabase, RegistersSalons;
 
     protected function setUp(): void
@@ -19,6 +21,7 @@ class RegisterSalonApiTest extends TestCase
 
         $this->setUpRegistration();
         Mail::fake();
+        $this->closeLaunchOffer();
     }
 
     public function test_register_returns_201_with_slug_and_email(): void

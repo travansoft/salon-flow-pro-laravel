@@ -6,11 +6,13 @@ use App\Enums\PlanFeature;
 use App\Models\Plan;
 use App\Models\PlatformSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\OpensLaunchOffer;
 use Tests\Concerns\RegistersSalons;
 use Tests\TestCase;
 
 class LandingAndPricingPagesTest extends TestCase
 {
+    use OpensLaunchOffer;
     use RefreshDatabase, RegistersSalons;
 
     protected function setUp(): void
@@ -18,6 +20,7 @@ class LandingAndPricingPagesTest extends TestCase
         parent::setUp();
 
         $this->setUpRegistration();
+        $this->closeLaunchOffer();
     }
 
     public function test_landing_shows_hero_feature_headings_and_ctas(): void

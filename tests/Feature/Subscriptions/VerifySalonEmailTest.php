@@ -9,11 +9,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
+use Tests\Concerns\OpensLaunchOffer;
 use Tests\Concerns\RegistersSalons;
 use Tests\TestCase;
 
 class VerifySalonEmailTest extends TestCase
 {
+    use OpensLaunchOffer;
     use RefreshDatabase, RegistersSalons;
 
     protected function setUp(): void
@@ -22,6 +24,7 @@ class VerifySalonEmailTest extends TestCase
 
         $this->setUpRegistration();
         Mail::fake();
+        $this->closeLaunchOffer();
     }
 
     private function registerTenant(): Tenant

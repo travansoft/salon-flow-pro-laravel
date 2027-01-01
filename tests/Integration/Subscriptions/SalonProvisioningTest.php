@@ -16,11 +16,13 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
+use Tests\Concerns\OpensLaunchOffer;
 use Tests\Concerns\RegistersSalons;
 use Tests\TestCase;
 
 class SalonProvisioningTest extends TestCase
 {
+    use OpensLaunchOffer;
     use RefreshDatabase, RegistersSalons;
 
     protected function setUp(): void
@@ -28,6 +30,7 @@ class SalonProvisioningTest extends TestCase
         parent::setUp();
 
         $this->setUpRegistration();
+        $this->closeLaunchOffer();
     }
 
     /** @return array<string, string> */

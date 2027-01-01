@@ -37,6 +37,8 @@ class Tenant extends Model
         'subscription_status',
         'trial_ends_at',
         'launch_offer_at',
+        'trial_days',
+        'launch_offer_days',
         'subscription_ends_at',
         'owner_email',
         'signup_mode',
@@ -66,6 +68,8 @@ class Tenant extends Model
             'custom_price' => 'decimal:2',
             'trial_ends_at' => 'datetime',
             'launch_offer_at' => 'datetime',
+            'trial_days' => 'integer',
+            'launch_offer_days' => 'integer',
             'subscription_ends_at' => 'datetime',
             'subscription_status' => SubscriptionStatus::class,
         ];
