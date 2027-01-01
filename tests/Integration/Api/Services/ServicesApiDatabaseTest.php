@@ -34,6 +34,7 @@ class ServicesApiDatabaseTest extends TestCase
             'price' => 1200,
             'duration_minutes' => 60,
             'hsn_sac_code' => '9997',
+            'restrict_staff' => true,
             'staff_ids' => [$staff->id],
         ])->assertCreated()->json('data.id');
 

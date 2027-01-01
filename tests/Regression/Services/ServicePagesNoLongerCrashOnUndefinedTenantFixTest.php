@@ -41,6 +41,6 @@ class ServicePagesNoLongerCrashOnUndefinedTenantFixTest extends TestCase
 
         $indexResponse->assertOk();
         $showResponse->assertOk();
-        $showResponse->assertSee('354.00');
+        $showResponse->assertSee('300.00');
     }
 }

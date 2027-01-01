@@ -3,6 +3,7 @@
 namespace Tests\Regression\Api\Bridal;
 
 use App\Models\BridalEngagement;
+use App\Models\StaffProfile;
 use App\Services\BranchContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\ActsAsTenant;
@@ -32,8 +33,10 @@ class BridalRulesFixTest extends TestCase
     {
         $first = $this->engagement();
         $second = $this->engagement();
+        $staff = StaffProfile::factory()->create(['tenant_id' => $this->tenant->id]);
         $billId = $this->actingAsApi($this->owner)->apiJson('POST', "/bridal-engagements/{$first->id}/bills", [
             'bill_date' => now()->toDateString(), 'amount' => 500, 'payment_method' => 'cash',
+            'staff' => [['staff_profile_id' => $staff->id, 'amount' => 500]],
         ])->json('data.id');
 
         $this->actingAsApi($this->owner)->apiJson('POST', "/bridal-engagements/{$second->id}/bills/attach", ['bill_id' => $billId])

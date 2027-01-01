@@ -46,7 +46,7 @@ class RecurrenceIntervalClearedOnUpdateFixTest extends TestCase
             $branchContext,
         );
 
-        $updated = $service->update($expense, [
+        $updated = $service->update($expense->fresh(), [
             'is_recurring' => false,
             'recurrence_interval' => 'yearly',
         ]);

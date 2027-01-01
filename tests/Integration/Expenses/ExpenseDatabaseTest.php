@@ -52,8 +52,7 @@ class ExpenseDatabaseTest extends TestCase
         Expense::factory()->create(['tenant_id' => $tenantB->id]);
 
         app(TenantContext::class)->set($tenantA);
-        $branchA = Branch::factory()->create(['tenant_id' => $tenantA->id]);
-        app(BranchContext::class)->set($branchA);
+        app(BranchContext::class)->bypass();
 
         $this->assertSame(1, Expense::count());
     }

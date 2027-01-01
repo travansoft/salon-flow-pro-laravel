@@ -71,10 +71,12 @@ class BridalDatabaseTest extends TestCase
     public function test_attach_and_detach_existing_bill_updates_link(): void
     {
         $engagement = $this->engagement();
+        $staff = StaffProfile::factory()->create(['tenant_id' => $this->tenant->id]);
         $billId = $this->actingAsApi($this->owner)->apiJson('POST', "/bridal-engagements/{$engagement->id}/bills", [
             'bill_date' => now()->toDateString(),
             'amount' => 1000,
             'payment_method' => 'cash',
+            'staff' => [['staff_profile_id' => $staff->id, 'amount' => 1000]],
         ])->json('data.id');
 
         $this->actingAsApi($this->owner)->apiJson('DELETE', "/bridal-engagements/{$engagement->id}/bills/{$billId}")->assertOk();

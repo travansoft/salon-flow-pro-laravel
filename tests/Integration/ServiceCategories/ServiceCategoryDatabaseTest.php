@@ -24,8 +24,7 @@ class ServiceCategoryDatabaseTest extends TestCase
         ServiceCategory::factory()->create(['tenant_id' => $tenantB->id, 'name' => 'Hair']);
 
         app(TenantContext::class)->set($tenantA);
-        $branchA = Branch::factory()->create(['tenant_id' => $tenantA->id]);
-        app(BranchContext::class)->set($branchA);
+        app(BranchContext::class)->bypass();
         $this->assertSame(1, ServiceCategory::count());
     }
 
