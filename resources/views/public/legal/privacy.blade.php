@@ -1,6 +1,7 @@
 @extends('public.legal.page')
 
 @section('title', 'Privacy Policy')
+@section('updated', '1 January 2027')
 @section('description', 'How Trava Salon collects, uses and protects personal data.')
 
 @section('legal')
@@ -20,6 +21,8 @@
         <li><strong>Payments:</strong> order references, amounts, status and gateway transaction identifiers. Card, UPI and bank details are entered on the payment gateway's page and are not stored by us.</li>
         <li><strong>Technical data:</strong> IP address, browser type, device information, session cookies and logs used for security and troubleshooting.</li>
         <li><strong>Communications:</strong> messages you send to support.</li>
+        <li><strong>Website visits (only if you accept):</strong> pages viewed, clicks, device and browser type, approximate location and the link that brought you, collected on our public website through Google Analytics and Microsoft Clarity. Clarity also records how a page is used, such as scrolling and clicks; the registration form is hidden from these recordings.</li>
+        <li><strong>Campaign source:</strong> if you arrive through a campaign link, we record its campaign labels with your salon account when you register.</li>
     </ul>
 
     <h2>3. How we use information</h2>
@@ -35,8 +38,10 @@
     <h2>4. Who we share it with</h2>
     <p>We share data only with providers who help us run the Service, under appropriate confidentiality and security obligations: payment gateways (such as Paytm), email delivery providers, and hosting and infrastructure providers. We may also disclose data where required by law or to protect rights, safety and security. If our business is transferred, data may transfer to the new owner under the same protections.</p>
 
+    <p>If you accept analytics on our website, Google and Microsoft receive the website visit data described above and handle it under their own privacy policies. We do not send them names, phone numbers, email addresses or salon data.</p>
+
     <h2>5. Cookies</h2>
-    <p>We use essential cookies to keep you signed in and to secure your session. We do not use advertising cookies.</p>
+    <p>We use essential cookies to keep you signed in and to secure your session. On our public website, we also use Google Analytics and Microsoft Clarity cookies to understand how visitors use it. These load only if you choose <strong>Accept</strong> on the cookie banner, and are not used inside the salon or admin panels. We remember your choice in your browser; to change it, clear this site's data in your browser settings. We do not use advertising cookies.</p>
 
     <h2>6. Security</h2>
     <p>We use reasonable safeguards including access controls, separation of each salon's data, encrypted connections and hashed passwords. No system is completely secure, and you must keep your own credentials safe. If we become aware of a breach affecting your data, we will notify you as the law requires.</p>
