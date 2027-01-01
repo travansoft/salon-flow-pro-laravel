@@ -4,9 +4,11 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SuperAdmin\UpdateMarketingSettingsRequest;
+use App\Jobs\RunMarketingSync;
 use App\Repositories\Contracts\TenantRepositoryInterface;
 use App\Services\Marketing\MarketingFields;
 use App\Services\Marketing\MarketingSettings;
+use App\Services\Marketing\MarketingSyncService;
 use App\Services\SuperAdmin\MarketingSettingsService;
 use App\Services\SuperAdminUrl;
 use Illuminate\Http\RedirectResponse;
@@ -17,6 +19,7 @@ class MarketingSettingsController extends Controller
     public function __construct(
         private MarketingSettings $settings,
         private MarketingSettingsService $settingsService,
+        private MarketingSyncService $syncService,
         private TenantRepositoryInterface $tenants,
         private SuperAdminUrl $superAdminUrl,
     ) {}
@@ -27,6 +30,7 @@ class MarketingSettingsController extends Controller
             'groups' => MarketingFields::groups(),
             'settings' => $this->settings,
             'salons' => $this->tenants->getFiltered(null, null),
+            'lastRun' => $this->syncService->lastRun(),
         ]);
     }
 
@@ -56,6 +60,20 @@ class MarketingSettingsController extends Controller
         $this->settingsService->removeSecret($group, $field);
 
         return $this->backToSettings('Removed.');
+    }
+
+    public function test(string $target): RedirectResponse
+    {
+        $result = $this->syncService->test($target);
+
+        return $this->backToSettings(($result['ok'] ? 'Connection test passed. ' : 'Connection test failed. ').$result['message']);
+    }
+
+    public function sync(): RedirectResponse
+    {
+        RunMarketingSync::dispatch();
+
+        return $this->backToSettings('Sync started. Refresh this page in a minute to see the result.');
     }
 
     private function backToSettings(string $status): RedirectResponse

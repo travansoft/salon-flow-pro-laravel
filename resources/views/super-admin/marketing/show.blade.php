@@ -10,8 +10,6 @@
         </div>
     </div>
 
-    @yield('marketingStatus')
-
     @foreach($groups as $group => $definition)
         <div class="sfp-card">
             <div class="sfp-page-header">
@@ -64,7 +62,7 @@
                 @endif
             </div>
 
-            @includeIf('super-admin.marketing.actions', ['group' => $group])
+            @include('super-admin.marketing.actions', ['group' => $group])
         </div>
     @endforeach
 @endsection
