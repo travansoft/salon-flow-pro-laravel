@@ -1,6 +1,7 @@
 @extends('public.legal.page')
 
 @section('title', 'Terms & Conditions')
+@section('description', 'The terms that apply when you use Trava Salon.')
 
 @section('legal')
     <p>These Terms &amp; Conditions ("Terms") govern your use of Trava Salon (the "Service"), provided by Travansoft Solutions, Sankar Lane, Sasthamangalam, Thiruvananthapuram, Kerala 695010, India ("Travansoft", "we", "us"). By registering a salon or using the Service you agree to these Terms on behalf of yourself and the business you represent ("you", "the salon").</p>

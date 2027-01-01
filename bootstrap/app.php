@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CaptureSignupSource;
 use App\Http\Middleware\EnsureApiUserBelongsToTenant;
 use App\Http\Middleware\EnsureBranchRequest;
 use App\Http\Middleware\EnsureSuperAdminHasFullAccess;
@@ -7,6 +8,7 @@ use App\Http\Middleware\EnsureSuperAdminRequest;
 use App\Http\Middleware\EnsureTenantRequest;
 use App\Http\Middleware\EnsureTenantSubscriptionActive;
 use App\Http\Middleware\EnsureUserBelongsToTenant;
+use App\Http\Middleware\KeepSandboxOutOfSearch;
 use App\Http\Middleware\ResolveApiBranch;
 use App\Http\Middleware\ResolveBranch;
 use App\Http\Middleware\ResolveTenant;
@@ -43,6 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
             ResolveTenant::class,
         ]);
 
+        $middleware->append(KeepSandboxOutOfSearch::class);
+
         $middleware->web(append: [
             EnsureUserBelongsToTenant::class,
             ResolveBranch::class,
@@ -71,6 +75,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $middleware->alias([
+            'signup.source' => CaptureSignupSource::class,
             'super_admin.only' => EnsureSuperAdminRequest::class,
             'super_admin.full' => EnsureSuperAdminHasFullAccess::class,
             'tenant.only' => EnsureTenantRequest::class,

@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'About Trava Salon')
+@section('description', 'Trava Salon is built by Travansoft in Kerala. Meet the team behind the product and get in touch.')
 
 @section('styles')
     .about-hero {

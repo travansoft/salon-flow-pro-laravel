@@ -29,7 +29,9 @@ class ResolveTenant
             return $next($request);
         }
 
-        foreach ($this->mainDomains->activeDomains() as $mainDomain) {
+        $domains = [...$this->mainDomains->activeDomains(), config('tenancy.main_domain')];
+
+        foreach (array_unique($domains) as $mainDomain) {
             if ($host === $mainDomain) {
                 return $this->handleMainDomainRequest($request, $next);
             }

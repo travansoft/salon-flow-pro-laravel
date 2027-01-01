@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Start your free trial - Trava Salon')
+@section('description', 'Create your Trava Salon account and set up billing, bookings and stock for your salon.')
 
 @section('styles')
     @include('public.partials.signup-styles')

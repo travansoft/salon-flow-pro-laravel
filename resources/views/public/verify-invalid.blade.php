@@ -1,6 +1,9 @@
 @extends('layouts.public')
 
 @section('title', 'Link not valid - Trava Salon')
+@section('description', 'This confirmation link can no longer be used.')
+@section('noindex', '1')
+@section('noAnalytics', '1')
 
 @section('content')
     <section class="card" style="max-width:600px;margin:40px auto;text-align:center">

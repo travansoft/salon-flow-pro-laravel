@@ -85,6 +85,8 @@ use App\Services\BranchContext;
 use App\Services\Contracts\ReminderChannelInterface;
 use App\Services\LogReminderChannel;
 use App\Services\MailSettingsService;
+use App\Services\MainDomainResolver;
+use App\Services\Marketing\PublicSite;
 use App\Services\PlatformSettingsService;
 use App\Services\SalonSubscriptionService;
 use App\Services\SuperAdminUrl;
@@ -103,6 +105,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->useRequestedMainDomain();
+
         $this->app->singleton(TenantContext::class);
         $this->app->singleton(BranchContext::class);
         $this->app->singleton(TenantUrl::class);
@@ -151,6 +155,37 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
+     * Must run before the routes are loaded, as they are bound to the main domain.
+     */
+    private function useRequestedMainDomain(): void
+    {
+        if ($this->app->runningInConsole()) {
+            return;
+        }
+
+        $request = $this->app->make('request');
+        $configured = config('tenancy.main_domain');
+        $host = $request->headers->get('X-Forwarded-Host') ?: $request->getHost();
+
+        $domain = $this->app->make(MainDomainResolver::class)->resolve(
+            strtolower(explode(':', $host)[0]),
+            $configured,
+            parse_url((string) config('app.url'), PHP_URL_HOST) ?: null,
+        );
+
+        if ($domain === $configured) {
+            return;
+        }
+
+        config(['tenancy.main_domain' => $domain]);
+
+        // A session cookie scoped to the old domain would be refused on this one.
+        if (filled(config('session.domain'))) {
+            config(['session.domain' => ".{$domain}"]);
+        }
+    }
+
+    /**
      * Bootstrap any application services.
      */
     public function boot(): void
@@ -176,6 +211,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('layouts.public', function ($view): void {
+            $view->with('site', $this->app->make(PublicSite::class));
             $view->with('navTrialDays', $this->app->make(PlatformSettingsService::class)->trialDays());
         });
 

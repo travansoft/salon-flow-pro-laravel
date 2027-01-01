@@ -1,9 +1,11 @@
 @extends('layouts.public')
 
 @section('title', 'Check your email - Trava Salon')
+@section('description', 'Confirm your email to activate your Trava Salon account.')
+@section('noindex', '1')
 
 @section('content')
-    <section class="card" style="max-width:600px;margin:40px auto;text-align:center">
+    <section class="card" data-clarity-mask="True" style="max-width:600px;margin:40px auto;text-align:center">
         <h1 style="margin-top:0">Check your email</h1>
 
         @if (session('status'))

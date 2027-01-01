@@ -48,6 +48,7 @@ class TenantsController extends Controller
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],
             'paid' => ['nullable', 'boolean'],
+            'source' => ['nullable', 'string', 'max:80'],
         ]);
         $tenants = $this->tenantRepository->getFiltered($search ?: null, $filter, $extra);
 
@@ -56,6 +57,7 @@ class TenantsController extends Controller
             'search' => $search,
             'filter' => $filter,
             'activeFilters' => $extra,
+            'sources' => $this->tenantRepository->signupSources(),
             'validUntil' => $tenants->mapWithKeys(fn (Tenant $tenant): array => [$tenant->id => $this->subscriptionService->validUntil($tenant)]),
         ]);
     }

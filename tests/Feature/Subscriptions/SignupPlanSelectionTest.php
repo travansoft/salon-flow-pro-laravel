@@ -33,7 +33,7 @@ class SignupPlanSelectionTest extends TestCase
 
     private function verify(Tenant $tenant): TestResponse
     {
-        return $this->get(URL::temporarySignedRoute('registration.verify', now()->addHour(), ['tenantId' => $tenant->id]));
+        return $this->followingRedirects()->get(URL::temporarySignedRoute('registration.verify', now()->addHour(), ['tenantId' => $tenant->id]));
     }
 
     public function test_pricing_shows_trial_and_buy_now_buttons_for_every_plan(): void

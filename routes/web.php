@@ -28,6 +28,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\RolesController;
+use App\Http\Controllers\SearchFilesController;
 use App\Http\Controllers\ServiceCategoriesController;
 use App\Http\Controllers\ServiceProductsController;
 use App\Http\Controllers\ServicesController;
@@ -531,6 +532,8 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
 
         $groups = 'website|ga4|clarity|search_console|consent|sheet|test_salons';
 
+        Route::post('/marketing/sync', [MarketingSettingsController::class, 'sync'])->middleware('throttle:5,1')->name("superAdmin.marketing.sync{$nameSuffix}");
+        Route::post('/marketing/test/{target}', [MarketingSettingsController::class, 'test'])->where('target', 'ga4|search_console|clarity|sheet')->middleware('throttle:10,1')->name("superAdmin.marketing.test{$nameSuffix}");
         Route::get('/marketing', [MarketingSettingsController::class, 'show'])->name("superAdmin.marketing.show{$nameSuffix}");
         Route::get('/marketing/{group}/edit', [MarketingSettingsController::class, 'edit'])->where('group', $groups)->name("superAdmin.marketing.edit{$nameSuffix}");
         Route::put('/marketing/{group}', [MarketingSettingsController::class, 'update'])->where('group', $groups)->name("superAdmin.marketing.update{$nameSuffix}");
@@ -621,6 +624,9 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
     });
 };
 
+Route::get('/sitemap.xml', [SearchFilesController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SearchFilesController::class, 'robots'])->name('robots');
+
 Route::domain('admin.'.$mainDomain)->middleware('super_admin.only')->group(function () use ($registerSuperAdminRoutes): void {
     $registerSuperAdminRoutes();
 });
@@ -640,18 +646,23 @@ Route::domain($mainDomain)->group(function () use ($registerTenantRoutes, $regis
         $registerSuperAdminRoutes('.byPath');
     });
 
-    Route::get('/', [LandingController::class, 'show'])->name('landing');
-    Route::get('/pricing', [PricingController::class, 'show'])->name('pricing');
     Route::post('/payments/{gateway}/webhook', [PaymentWebhooksController::class, 'handle'])->middleware('throttle:120,1')->name('payments.webhook');
-    Route::view('/about', 'public.about')->name('about');
-    Route::view('/disclaimer', 'public.legal.disclaimer')->name('disclaimer');
-    Route::view('/terms-and-conditions', 'public.legal.terms')->name('terms');
-    Route::view('/privacy-policy', 'public.legal.privacy')->name('privacy');
-    Route::view('/cancellation-and-refund-policy', 'public.legal.refundPolicy')->name('refundPolicy');
 
-    Route::get('/register', [RegistrationController::class, 'create'])->name('registration.create');
+    Route::middleware('signup.source')->group(function (): void {
+        Route::get('/', [LandingController::class, 'show'])->name('landing');
+        Route::get('/pricing', [PricingController::class, 'show'])->name('pricing');
+        Route::view('/about', 'public.about')->name('about');
+        Route::view('/disclaimer', 'public.legal.disclaimer')->name('disclaimer');
+        Route::view('/terms-and-conditions', 'public.legal.terms')->name('terms');
+        Route::view('/privacy-policy', 'public.legal.privacy')->name('privacy');
+        Route::view('/cancellation-and-refund-policy', 'public.legal.refundPolicy')->name('refundPolicy');
+
+        Route::get('/register', [RegistrationController::class, 'create'])->name('registration.create');
+    });
+
     Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:5,1')->name('registration.store');
     Route::get('/register/sent', [RegistrationController::class, 'sent'])->name('registration.sent');
+    Route::get('/register/verified', [RegistrationController::class, 'verified'])->name('registration.verified');
     Route::get('/register/verify/{tenantId}', [RegistrationController::class, 'verify'])->whereNumber('tenantId')->name('registration.verify');
     Route::post('/register/resend', [RegistrationController::class, 'resend'])->middleware('throttle:3,1')->name('registration.resend');
 
