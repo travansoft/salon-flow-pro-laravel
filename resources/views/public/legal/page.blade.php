@@ -46,7 +46,7 @@
 @section('content')
     <article class="legal">
         <h1>@yield('title')</h1>
-        <p class="legal-updated">Last updated: 6 December 2026</p>
+        <p class="legal-updated">Last updated: @yield('updated', '6 December 2026')</p>
 
         @yield('legal')
     </article>
