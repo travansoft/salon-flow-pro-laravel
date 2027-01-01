@@ -82,7 +82,7 @@ class BillReceiptTextBuilder
         $lines[] = $this->rule();
 
         foreach ($bill->payments as $payment) {
-            $method = Formatter::paymentMethod($payment->method);
+            $method = strtoupper($payment->method);
             $lines[] = $this->pair("Paid ({$method})", Formatter::number((float) $payment->amount));
         }
 

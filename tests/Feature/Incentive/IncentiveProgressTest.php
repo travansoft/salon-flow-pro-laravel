@@ -64,8 +64,8 @@ class IncentiveProgressTest extends TestCase
         $response = $this->actingAs($owner)->getFromTenant('/incentive-progress?month=2026-06');
 
         $response->assertOk();
-        $response->assertSee('Referral &#8377;3,000.00', false);
-        $response->assertSee('Own &#8377;7,000.00', false);
+        $response->assertSee('Referral ₹3,000.00', false);
+        $response->assertSee('Own ₹7,000.00', false);
     }
 
     public function test_stylist_only_sees_their_own_row(): void

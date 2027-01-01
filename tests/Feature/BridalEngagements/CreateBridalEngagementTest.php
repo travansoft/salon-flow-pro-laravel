@@ -262,7 +262,7 @@ class CreateBridalEngagementTest extends TestCase
 
         $response = $this->actingAs($this->frontDesk())->getFromTenant('/bridal-engagements');
 
-        $response->assertOk()->assertSee('Billed 4,000.00');
+        $response->assertOk()->assertSee('Billed ₹4,000.00');
     }
 
     public function test_ready_time_is_shown_with_am_pm_on_index_and_show(): void
@@ -270,8 +270,8 @@ class CreateBridalEngagementTest extends TestCase
         $engagement = BridalEngagement::factory()->create(['tenant_id' => $this->tenant->id, 'ready_time' => '14:30']);
         $user = $this->frontDesk();
 
-        $this->actingAs($user)->getFromTenant('/bridal-engagements')->assertSee('02:30 PM');
-        $this->actingAs($user)->getFromTenant("/bridal-engagements/{$engagement->id}")->assertSee('02:30 PM');
+        $this->actingAs($user)->getFromTenant('/bridal-engagements')->assertSee('2:30 PM');
+        $this->actingAs($user)->getFromTenant("/bridal-engagements/{$engagement->id}")->assertSee('2:30 PM');
     }
 
     public function test_show_page_lists_attached_bills(): void

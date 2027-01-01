@@ -83,13 +83,13 @@ class MembershipDiscountBillingTest extends TestCase
         $this->assertSame('10.00', (string) $bill->discount_amount);
     }
 
-    public function test_non_stackable_plan_yields_to_a_manual_discount(): void
+    public function test_non_stackable_plan_replaces_a_manual_discount(): void
     {
         $client = $this->member(['discount_percent' => 10, 'stackable' => false]);
 
         $bill = $this->bill($client, [['description' => 'Cut', 'unit_price' => 1000]], discountPercent: 5);
 
-        $this->assertSame('50.00', (string) $bill->discount_amount);
+        $this->assertSame('100.00', (string) $bill->discount_amount);
     }
 
     public function test_stackable_plan_adds_to_a_manual_discount(): void

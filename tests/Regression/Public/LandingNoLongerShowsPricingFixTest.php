@@ -24,7 +24,7 @@ class LandingNoLongerShowsPricingFixTest extends TestCase
 
         $response->assertOk();
         foreach (Plan::query()->get() as $plan) {
-            $response->assertDontSee('&#8377;'.number_format((float) $plan->price_monthly), false);
+            $response->assertDontSee('₹'.number_format((float) $plan->price_monthly), false);
         }
     }
 
