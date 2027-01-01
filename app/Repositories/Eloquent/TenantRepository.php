@@ -19,6 +19,29 @@ class TenantRepository implements TenantRepositoryInterface
         return $this->model->find($id);
     }
 
+    public function findByIdForUpdate(int $id): ?Tenant
+    {
+        return $this->model->newQuery()->lockForUpdate()->find($id);
+    }
+
+    /** @param array<int, int> $excludedIds */
+    public function countLaunchOfferSalons(array $excludedIds): int
+    {
+        return $this->model->whereNotNull('launch_offer_at')->whereNotIn('id', $excludedIds)->count();
+    }
+
+    /** @return Collection<int, Tenant> */
+    public function getUnpaidTrialSalons(?string $search): Collection
+    {
+        return $this->model
+            ->whereNotNull('trial_ends_at')
+            ->whereIn('subscription_status', [SubscriptionStatus::Trialing, SubscriptionStatus::Locked])
+            ->whereDoesntHave('subscriptionPayments')
+            ->when($search, fn (Builder $query) => $query->search($search))
+            ->orderBy('trial_ends_at')
+            ->get();
+    }
+
     public function findActiveByCustomDomain(string $domain): ?Tenant
     {
         return $this->model->active()->where('custom_domain', $domain)->first();

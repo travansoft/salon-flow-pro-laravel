@@ -56,7 +56,7 @@ class SuperAdminUserMenuAndSettingsViewTest extends TestCase
         Plan::factory()->create(['slug' => 'growth', 'name' => 'Growth']);
         $html = $this->actingAs($this->admin, 'super_admin')->getFromSuperAdmin('/subscription-settings')
             ->assertOk()
-            ->assertSee('Trial length')
+            ->assertSee('Default trial days')
             ->assertSee($this->superAdminUrl('/subscription-settings/edit'), false)
             ->getContent();
 
@@ -79,7 +79,7 @@ class SuperAdminUserMenuAndSettingsViewTest extends TestCase
     {
         Plan::factory()->create(['slug' => 'growth']);
 
-        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/subscription-settings', ['trial_days' => 14, 'trial_plan_slug' => 'growth']);
+        $response = $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/subscription-settings', ['trial_days' => 14, 'trial_plan_slug' => 'growth', 'launch_offer_enabled' => 0, 'launch_offer_days' => 90, 'launch_offer_limit' => 10]);
 
         $response->assertRedirect($this->superAdminUrl('/subscription-settings'));
     }

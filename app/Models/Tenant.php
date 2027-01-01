@@ -36,6 +36,7 @@ class Tenant extends Model
         'custom_price',
         'subscription_status',
         'trial_ends_at',
+        'launch_offer_at',
         'subscription_ends_at',
         'owner_email',
         'signup_mode',
@@ -64,6 +65,7 @@ class Tenant extends Model
             'check_staff_availability' => 'boolean',
             'custom_price' => 'decimal:2',
             'trial_ends_at' => 'datetime',
+            'launch_offer_at' => 'datetime',
             'subscription_ends_at' => 'datetime',
             'subscription_status' => SubscriptionStatus::class,
         ];

@@ -31,7 +31,7 @@ class RegisterSalonWebTest extends TestCase
             ->assertSee('499');
 
         $this->get($this->mainUrl('/register'))->assertOk()
-            ->assertSee('Start your 14-day free trial')
+            ->assertSee('Start your 30-day free trial')
             ->assertSee('name="website"', false);
     }
 

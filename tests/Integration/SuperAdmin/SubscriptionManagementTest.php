@@ -90,9 +90,9 @@ class SubscriptionManagementTest extends TestCase
     {
         Plan::factory()->create(['slug' => 'growth']);
 
-        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/subscription-settings', ['trial_days' => 30, 'trial_plan_slug' => 'growth']);
+        $this->actingAs($this->admin, 'super_admin')->putToSuperAdmin('/subscription-settings', ['trial_days' => 21, 'trial_plan_slug' => 'growth', 'launch_offer_enabled' => 0, 'launch_offer_days' => 90, 'launch_offer_limit' => 10]);
 
         $log = SuperAdminActivityLog::where('action', 'subscription_settings.updated')->firstOrFail();
-        $this->assertStringContainsString('trial_days 14 -> 30', $log->description);
+        $this->assertStringContainsString('trial_days 30 -> 21', $log->description);
     }
 }

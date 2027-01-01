@@ -10,7 +10,7 @@
 | Owner email | {{ $tenant->owner_email }} |
 | Phone | {{ $tenant->phone ?? '—' }} |
 | Plan | {{ $tenant->plan?->name ?? '—' }} |
-| Signup | {{ $tenant->signup_mode === 'pay_now' ? 'Pay now (awaiting first payment)' : 'Free trial' }} |
+| Signup | {{ $tenant->signup_mode === 'pay_now' ? 'Pay now (awaiting first payment)' : ($tenant->launch_offer_at ? 'Free trial (launch offer)' : 'Free trial') }} |
 | Billing | {{ ucfirst((string) $tenant->billing_period) }} |
 | Trial ends | {{ $tenant->trial_ends_at?->format('d M Y') ?? '—' }} |
 </x-mail::table>

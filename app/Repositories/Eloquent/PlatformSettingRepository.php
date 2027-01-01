@@ -24,4 +24,10 @@ class PlatformSettingRepository implements PlatformSettingRepositoryInterface
     {
         $this->model->updateOrCreate(['key' => $key], ['value' => $value]);
     }
+
+    public function lock(string $key): void
+    {
+        $this->model->newQuery()->insertOrIgnore(['key' => $key, 'created_at' => now(), 'updated_at' => now()]);
+        $this->model->newQuery()->where('key', $key)->lockForUpdate()->first();
+    }
 }

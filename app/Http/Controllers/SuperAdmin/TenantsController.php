@@ -9,6 +9,7 @@ use App\Models\Tenant;
 use App\Repositories\Contracts\PlanRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionRepositoryInterface;
 use App\Repositories\Contracts\TenantRepositoryInterface;
+use App\Services\LaunchOfferService;
 use App\Services\PlanPricing;
 use App\Services\SalonSubscriptionService;
 use App\Services\SubscriptionService;
@@ -35,6 +36,7 @@ class TenantsController extends Controller
         private SubscriptionService $subscriptionService,
         private SalonSubscriptionService $salonSubscriptions,
         private PlanPricing $pricing,
+        private LaunchOfferService $launchOffer,
     ) {}
 
     public function index(Request $request): View
@@ -54,6 +56,8 @@ class TenantsController extends Controller
 
         return view('super-admin.tenants.index', [
             'tenants' => $tenants,
+            'launchOffer' => $this->launchOffer->summary(),
+            'testSalonIds' => $this->launchOffer->testSalonIds(),
             'search' => $search,
             'filter' => $filter,
             'activeFilters' => $extra,
@@ -82,6 +86,7 @@ class TenantsController extends Controller
 
         return view('super-admin.tenants.show', [
             'tenant' => $tenant,
+            'testSalonIds' => $this->launchOffer->testSalonIds(),
             'activeUserCount' => $this->tenantLimits->activeUserCount($tenant),
             'activeBranchCount' => $this->tenantLimits->activeBranchCount($tenant),
             'plans' => $this->planRepository->getActive(),

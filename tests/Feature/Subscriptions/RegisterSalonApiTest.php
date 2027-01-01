@@ -80,7 +80,7 @@ class RegisterSalonApiTest extends TestCase
         $response = $this->getJson($this->mainUrl('/api/v1/plans'));
 
         $response->assertOk()
-            ->assertJsonPath('trial_days', 14)
+            ->assertJsonPath('trial_days', 30)
             ->assertJsonCount(2, 'plans')
             ->assertJsonStructure(['plans' => [['slug', 'name', 'price_monthly', 'price_yearly', 'extra_branch_price', 'max_users', 'max_branches', 'features', 'is_featured']]])
             ->assertJsonPath('plans.0.slug', 'starter')

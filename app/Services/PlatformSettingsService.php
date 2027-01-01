@@ -8,7 +8,19 @@ class PlatformSettingsService
 {
     public const TrialDays = 'trial_days';
 
-    public const DefaultTrialDays = 14;
+    public const DefaultTrialDays = 30;
+
+    public const LaunchOfferEnabled = 'launch_offer_enabled';
+
+    public const LaunchOfferDays = 'launch_offer_days';
+
+    public const DefaultLaunchOfferDays = 90;
+
+    public const LaunchOfferLimit = 'launch_offer_limit';
+
+    public const DefaultLaunchOfferLimit = 10;
+
+    public const LaunchOfferStartedAt = 'launch_offer_started_at';
 
     public const TrialPlanSlug = 'trial_plan_slug';
 
@@ -60,6 +72,26 @@ class PlatformSettingsService
     public function trialDays(): int
     {
         return (int) $this->get(self::TrialDays, (string) self::DefaultTrialDays);
+    }
+
+    public function launchOfferEnabled(): bool
+    {
+        return $this->get(self::LaunchOfferEnabled) === '1';
+    }
+
+    public function launchOfferDays(): int
+    {
+        return (int) $this->get(self::LaunchOfferDays, (string) self::DefaultLaunchOfferDays);
+    }
+
+    public function launchOfferLimit(): int
+    {
+        return (int) $this->get(self::LaunchOfferLimit, (string) self::DefaultLaunchOfferLimit);
+    }
+
+    public function launchOfferStartedAt(): ?string
+    {
+        return $this->get(self::LaunchOfferStartedAt);
     }
 
     public function trialPlanSlug(): string

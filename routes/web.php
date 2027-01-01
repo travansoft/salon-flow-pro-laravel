@@ -64,6 +64,7 @@ use App\Http\Controllers\SuperAdmin\TenantsController;
 use App\Http\Controllers\SuperAdmin\TenantSubscriptionController;
 use App\Http\Controllers\SuperAdmin\TenantUserImpersonationController;
 use App\Http\Controllers\SuperAdmin\TenantUsersController;
+use App\Http\Controllers\SuperAdmin\TrialExtensionsController;
 use App\Http\Controllers\SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdminLoginController;
 use App\Http\Controllers\TenantDashboardController;
@@ -538,6 +539,11 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
         Route::get('/marketing/{group}/edit', [MarketingSettingsController::class, 'edit'])->where('group', $groups)->name("superAdmin.marketing.edit{$nameSuffix}");
         Route::put('/marketing/{group}', [MarketingSettingsController::class, 'update'])->where('group', $groups)->name("superAdmin.marketing.update{$nameSuffix}");
         Route::delete('/marketing/{group}/{field}', [MarketingSettingsController::class, 'destroy'])->where('group', $groups)->name("superAdmin.marketing.destroy{$nameSuffix}");
+
+        Route::get('/trials', [TrialExtensionsController::class, 'index'])->name("superAdmin.trials.index{$nameSuffix}");
+        Route::get('/trials/{tenant}', [TrialExtensionsController::class, 'show'])->name("superAdmin.trials.show{$nameSuffix}");
+        Route::get('/trials/{tenant}/extend', [TrialExtensionsController::class, 'create'])->name("superAdmin.trials.extend.create{$nameSuffix}");
+        Route::post('/trials/{tenant}/extend', [TrialExtensionsController::class, 'store'])->name("superAdmin.trials.extend.store{$nameSuffix}");
 
         Route::middleware('super_admin.full')->group(function () use ($nameSuffix): void {
             Route::get('/', [SuperAdminDashboardController::class, 'index'])->name("superAdmin.dashboard{$nameSuffix}");

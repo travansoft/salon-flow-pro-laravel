@@ -27,6 +27,9 @@
                         Your plan starts as soon as your payment is confirmed.
                     @else
                         Free for {{ $trial_days }} days. No payment needed today.
+                        @if($launch_offer)
+                            Launch offer places go to salons as they confirm their email.@if($standard_trial_days > 0) If they are all taken first, your trial is {{ $standard_trial_days }} days.@endif
+                        @endif
                     @endif
                 </div>
             </div>

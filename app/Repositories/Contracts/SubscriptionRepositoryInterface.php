@@ -24,4 +24,7 @@ interface SubscriptionRepositoryInterface
     public function paymentsFor(int $tenantId): Collection;
 
     public function tenantHasPayments(int $tenantId): bool;
+
+    /** Whether the most recent lock was made by a platform admin rather than by expiry. */
+    public function lockedByAdmin(int $tenantId): bool;
 }

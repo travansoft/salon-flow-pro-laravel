@@ -12,6 +12,7 @@
                     {{ $tenant->subdomain }} &middot; {{ $tenant->slug }}
                     <span class="sfp-pill {{ $tenant->is_active ? 'sfp-pill-green' : 'sfp-pill-neutral' }}">{{ $tenant->is_active ? 'Active' : 'Inactive' }}</span>
                     <span class="sfp-pill {{ $tenant->subscription_status->pill() }}">{{ $tenant->subscription_status->label() }}</span>
+                    @include('super-admin.tenants._launchOfferPill')
                 </p>
             </div>
         </div>

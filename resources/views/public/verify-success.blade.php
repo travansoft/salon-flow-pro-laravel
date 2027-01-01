@@ -21,6 +21,9 @@
 
             <p><a class="btn" href="{{ $due['summary']['renew_url'] }}">Log in to complete your payment</a></p>
         @else
+            @if($trialDaysLeft > 0 && $tenant->trial_ends_at)
+                <p>Your free trial has {{ $trialDaysLeft }} {{ $trialDaysLeft === 1 ? 'day' : 'days' }} left, until {{ $tenant->trial_ends_at->format('d M Y') }}.{{ $tenant->launch_offer_at ? ' You got a launch offer place.' : '' }}</p>
+            @endif
             <p><a class="btn" href="{{ $loginUrl }}">Sign in to your salon</a></p>
             <p style="font-size:.9rem;color:var(--brand-muted)">Your sign-in address: <a href="{{ $loginUrl }}">{{ $loginUrl }}</a></p>
         @endif

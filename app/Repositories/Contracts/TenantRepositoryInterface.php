@@ -9,6 +9,18 @@ interface TenantRepositoryInterface
 {
     public function findById(int $id): ?Tenant;
 
+    public function findByIdForUpdate(int $id): ?Tenant;
+
+    /** @param array<int, int> $excludedIds */
+    public function countLaunchOfferSalons(array $excludedIds): int;
+
+    /**
+     * Salons with a trial date, not yet paid, that are trialing or locked.
+     *
+     * @return Collection<int, Tenant>
+     */
+    public function getUnpaidTrialSalons(?string $search): Collection;
+
     public function findActiveByCustomDomain(string $domain): ?Tenant;
 
     public function findActiveBySubdomain(string $subdomain): ?Tenant;

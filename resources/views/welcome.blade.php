@@ -328,6 +328,7 @@
         <h1>Run the floor, not the paperwork.</h1>
         <div class="rule"></div>
         <p>Billing, bookings, stock and staff for your salon, all in one place. Everything runs from your phone, so you do not need a front-desk PC.</p>
+        @include('public.partials.launch-offer')
         <div class="hero-actions">
             <a class="btn" href="{{ route('registration.create') }}" @if($trial_days > 0) data-event="trial_click" data-position="hero" @endif >{{ $trial_days > 0 ? 'Start free trial' : 'Get started' }}</a>
             <a class="btn btn-outline" href="{{ route('pricing') }}">See pricing</a>
