@@ -3,12 +3,14 @@
 namespace App\Services;
 
 use App\Enums\SubscriptionStatus;
+use App\Http\Middleware\CaptureSignupSource;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Repositories\Contracts\BranchRepositoryInterface;
 use App\Repositories\Contracts\PlanRepositoryInterface;
 use App\Repositories\Contracts\TenantRepositoryInterface;
 use App\Repositories\Contracts\TenantUserRepositoryInterface;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -36,7 +38,7 @@ class TenantProvisioningService
      * tenant stays inactive and pending verification until the owner confirms
      * their email.
      *
-     * @param  array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string, billing_period?: ?string}  $data
+     * @param  array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string, billing_period?: ?string, source?: array<string, string>}  $data
      * @return array{tenant: Tenant, owner: User}
      */
     public function provision(array $data): array
@@ -47,6 +49,7 @@ class TenantProvisioningService
             $plan = $this->plans->findBySlug($data['plan_slug'] ?? $this->settings->trialPlanSlug());
 
             $tenant = $this->tenants->create([
+                ...Arr::only($data['source'] ?? [], CaptureSignupSource::Keys),
                 'name' => $data['salon_name'],
                 'slug' => $identifier,
                 'subdomain' => $identifier,

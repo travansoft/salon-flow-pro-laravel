@@ -1,6 +1,7 @@
 @extends('public.legal.page')
 
 @section('title', 'Disclaimer')
+@section('description', 'Limits of the information and service provided by Trava Salon.')
 
 @section('legal')
     <p>Trava Salon (the "Service") is a software product of Travansoft Solutions ("Travansoft", "we", "us"). By using this website or the Service you accept this Disclaimer.</p>

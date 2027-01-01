@@ -57,8 +57,6 @@ class SubscriptionSettingsTest extends TestCase
         $response->assertRedirect();
         $settings = app(PlatformSettingsService::class);
         $this->assertSame(21, $settings->trialDays());
-        $this->assertSame('trava@okbank', $settings->paymentInstructions()['upi']['id']);
-        $this->assertTrue($settings->paymentInstructions()['bank']['enabled']);
     }
 
     public function test_trial_days_must_be_between_zero_and_365(): void

@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Repositories\Contracts\BranchRepositoryInterface;
 use App\Services\BranchService;
 use App\Services\TenantContext;
+use App\Services\TenantLimits;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Tests\TestCase;
@@ -26,7 +27,7 @@ class BranchServiceTest extends TestCase
             ->once()
             ->andReturnUsing(fn (array $data) => Branch::create($data));
 
-        $service = new BranchService($repository, $tenantContext);
+        $service = new BranchService($repository, $tenantContext, app(TenantLimits::class));
 
         $created = $service->create([
             'name' => 'Marine Drive',
@@ -56,7 +57,7 @@ class BranchServiceTest extends TestCase
                 return $branch;
             });
 
-        $service = new BranchService($repository, $tenantContext);
+        $service = new BranchService($repository, $tenantContext, app(TenantLimits::class));
         $service->update($existingBranch, ['name' => 'New Name']);
 
         $this->assertSame('New Name', $existingBranch->fresh()->name);
@@ -79,7 +80,7 @@ class BranchServiceTest extends TestCase
                 return $branch;
             });
 
-        $service = new BranchService($repository, $tenantContext);
+        $service = new BranchService($repository, $tenantContext, app(TenantLimits::class));
         $service->deactivate($existingBranch);
 
         $this->assertFalse($existingBranch->fresh()->is_active);

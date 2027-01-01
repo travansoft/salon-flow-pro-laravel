@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 class TenantRepository implements TenantRepositoryInterface
 {
+    public const DirectSource = '(direct)';
+
     public function __construct(private Tenant $model) {}
 
     public function findById(int $id): ?Tenant
@@ -86,9 +88,18 @@ class TenantRepository implements TenantRepositoryInterface
             ->when($extra['signup_mode'] ?? null, fn (Builder $query, string $mode) => $query->where('signup_mode', $mode))
             ->when($extra['from'] ?? null, fn (Builder $query, string $from) => $query->whereDate('created_at', '>=', $from))
             ->when($extra['to'] ?? null, fn (Builder $query, string $to) => $query->whereDate('created_at', '<=', $to))
+            ->when($extra['source'] ?? null, fn (Builder $query, string $source) => $source === self::DirectSource
+                ? $query->whereNull('utm_source')
+                : $query->where('utm_source', $source))
             ->when($extra['paid'] ?? null, fn (Builder $query) => $query->whereHas('subscriptionPayments'))
             ->orderBy('name')
             ->get();
+    }
+
+    /** @return array<int, string> */
+    public function signupSources(): array
+    {
+        return $this->model->whereNotNull('utm_source')->distinct()->orderBy('utm_source')->pluck('utm_source')->all();
     }
 
     /** @param array<string, mixed> $data */

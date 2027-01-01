@@ -28,6 +28,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\RolesController;
+use App\Http\Controllers\SearchFilesController;
 use App\Http\Controllers\ServiceCategoriesController;
 use App\Http\Controllers\ServiceProductsController;
 use App\Http\Controllers\ServicesController;
@@ -47,6 +48,7 @@ use App\Http\Controllers\SubscriptionTransactionsController;
 use App\Http\Controllers\SuperAdmin\EmailSenderSettingsController;
 use App\Http\Controllers\SuperAdmin\EmailSettingsController;
 use App\Http\Controllers\SuperAdmin\GraphSettingsController;
+use App\Http\Controllers\SuperAdmin\MarketingSettingsController;
 use App\Http\Controllers\SuperAdmin\NotificationEmailsController;
 use App\Http\Controllers\SuperAdmin\PaymentGatewaysController;
 use App\Http\Controllers\SuperAdmin\PaymentTransactionsController;
@@ -522,94 +524,108 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
     Route::post('/logout', [SuperAdminLoginController::class, 'destroy'])->middleware('auth:super_admin')->name("superAdmin.logout{$nameSuffix}");
 
     Route::middleware('auth:super_admin')->group(function () use ($nameSuffix): void {
-        Route::get('/', [SuperAdminDashboardController::class, 'index'])->name("superAdmin.dashboard{$nameSuffix}");
-
-        Route::get('/revenue', [RevenueController::class, 'index'])->name("superAdmin.revenue.index{$nameSuffix}");
-
-        Route::get('/tenants', [TenantsController::class, 'index'])->name("superAdmin.tenants.index{$nameSuffix}");
-        Route::get('/tenants/create', [TenantsController::class, 'create'])->name("superAdmin.tenants.create{$nameSuffix}");
-        Route::post('/tenants', [TenantsController::class, 'store'])->name("superAdmin.tenants.store{$nameSuffix}");
-        Route::get('/tenants/{tenant}', [TenantsController::class, 'show'])->name("superAdmin.tenants.show{$nameSuffix}");
-        Route::get('/tenants/{tenant}/edit', [TenantsController::class, 'edit'])->name("superAdmin.tenants.edit{$nameSuffix}");
-        Route::put('/tenants/{tenant}', [TenantsController::class, 'update'])->name("superAdmin.tenants.update{$nameSuffix}");
-        Route::delete('/tenants/{tenant}', [TenantsController::class, 'destroy'])->name("superAdmin.tenants.destroy{$nameSuffix}");
-
-        Route::get('/tenants/{tenant}/users', [TenantUsersController::class, 'index'])->name("superAdmin.tenants.users.index{$nameSuffix}");
-        Route::get('/tenants/{tenant}/users/create', [TenantUsersController::class, 'create'])->name("superAdmin.tenants.users.create{$nameSuffix}");
-        Route::post('/tenants/{tenant}/users', [TenantUsersController::class, 'store'])->name("superAdmin.tenants.users.store{$nameSuffix}");
-        Route::get('/tenants/{tenant}/users/{tenantUser}/edit', [TenantUsersController::class, 'edit'])->name("superAdmin.tenants.users.edit{$nameSuffix}");
-        Route::put('/tenants/{tenant}/users/{tenantUser}', [TenantUsersController::class, 'update'])->name("superAdmin.tenants.users.update{$nameSuffix}");
-        Route::put('/tenants/{tenant}/users/{tenantUser}/toggle-login', [TenantUsersController::class, 'destroy'])->name("superAdmin.tenants.users.toggleLogin{$nameSuffix}");
-
-        Route::post('/tenants/{tenant}/subscription/extend', [TenantSubscriptionController::class, 'extend'])->name("superAdmin.tenants.subscription.extend{$nameSuffix}");
-        Route::post('/tenants/{tenant}/subscription/valid-until', [TenantSubscriptionController::class, 'setValidUntil'])->name("superAdmin.tenants.subscription.validUntil{$nameSuffix}");
-        Route::post('/tenants/{tenant}/subscription/plan', [TenantSubscriptionController::class, 'changePlan'])->name("superAdmin.tenants.subscription.plan{$nameSuffix}");
-        Route::post('/tenants/{tenant}/subscription/lock', [TenantSubscriptionController::class, 'lock'])->name("superAdmin.tenants.subscription.lock{$nameSuffix}");
-        Route::post('/tenants/{tenant}/subscription/unlock', [TenantSubscriptionController::class, 'unlock'])->name("superAdmin.tenants.subscription.unlock{$nameSuffix}");
-        Route::post('/tenants/{tenant}/subscription/payment', [TenantSubscriptionController::class, 'recordPayment'])->name("superAdmin.tenants.subscription.payment{$nameSuffix}");
-
-        Route::get('/plans', [PlansController::class, 'index'])->name("superAdmin.plans.index{$nameSuffix}");
-        Route::get('/plans/create', [PlansController::class, 'create'])->name("superAdmin.plans.create{$nameSuffix}");
-        Route::post('/plans', [PlansController::class, 'store'])->name("superAdmin.plans.store{$nameSuffix}");
-        Route::get('/plans/{plan}/edit', [PlansController::class, 'edit'])->name("superAdmin.plans.edit{$nameSuffix}");
-        Route::put('/plans/{plan}', [PlansController::class, 'update'])->name("superAdmin.plans.update{$nameSuffix}");
-        Route::put('/plans/{plan}/toggle', [PlansController::class, 'toggle'])->name("superAdmin.plans.toggle{$nameSuffix}");
-        Route::delete('/plans/{plan}', [PlansController::class, 'destroy'])->name("superAdmin.plans.destroy{$nameSuffix}");
-
-        Route::get('/payment-gateways', [PaymentGatewaysController::class, 'index'])->name("superAdmin.paymentGateways.index{$nameSuffix}");
-        Route::get('/payment-gateways/{gateway}/edit', [PaymentGatewaysController::class, 'edit'])->name("superAdmin.paymentGateways.edit{$nameSuffix}");
-        Route::put('/payment-gateways/{gateway}', [PaymentGatewaysController::class, 'update'])->name("superAdmin.paymentGateways.update{$nameSuffix}");
-        Route::put('/payment-gateways/{gateway}/toggle', [PaymentGatewaysController::class, 'toggle'])->name("superAdmin.paymentGateways.toggle{$nameSuffix}");
-
-        Route::get('/payment-transactions', [PaymentTransactionsController::class, 'index'])->name("superAdmin.paymentTransactions.index{$nameSuffix}");
-        Route::get('/payment-transactions/{transaction}', [PaymentTransactionsController::class, 'show'])->name("superAdmin.paymentTransactions.show{$nameSuffix}");
-        Route::post('/payment-transactions/{transaction}/refresh', [PaymentTransactionsController::class, 'refresh'])->middleware('throttle:30,1')->name("superAdmin.paymentTransactions.refresh{$nameSuffix}");
-        Route::post('/payment-transactions/{transaction}/refund', [PaymentTransactionsController::class, 'refund'])->middleware('throttle:10,1')->name("superAdmin.paymentTransactions.refund{$nameSuffix}");
-
-        Route::get('/subscription-settings', [SubscriptionSettingsController::class, 'show'])->name("superAdmin.subscriptionSettings.show{$nameSuffix}");
-        Route::get('/subscription-settings/edit', [SubscriptionSettingsController::class, 'edit'])->name("superAdmin.subscriptionSettings.edit{$nameSuffix}");
-        Route::put('/subscription-settings', [SubscriptionSettingsController::class, 'update'])->name("superAdmin.subscriptionSettings.update{$nameSuffix}");
-
-        Route::get('/email-settings', [EmailSettingsController::class, 'index'])->name("superAdmin.emailSettings.index{$nameSuffix}");
-        Route::post('/email-settings/test', [EmailSettingsController::class, 'test'])->middleware('throttle:10,1')->name("superAdmin.emailSettings.test{$nameSuffix}");
-
-        Route::get('/email-settings/sender/edit', [EmailSenderSettingsController::class, 'edit'])->name("superAdmin.emailSettings.sender.edit{$nameSuffix}");
-        Route::put('/email-settings/sender', [EmailSenderSettingsController::class, 'update'])->name("superAdmin.emailSettings.sender.update{$nameSuffix}");
-
-        Route::get('/email-settings/smtp/edit', [SmtpSettingsController::class, 'edit'])->name("superAdmin.emailSettings.smtp.edit{$nameSuffix}");
-        Route::put('/email-settings/smtp', [SmtpSettingsController::class, 'update'])->name("superAdmin.emailSettings.smtp.update{$nameSuffix}");
-
-        Route::get('/email-settings/notifications/edit', [NotificationEmailsController::class, 'edit'])->name("superAdmin.emailSettings.notifications.edit{$nameSuffix}");
-        Route::put('/email-settings/notifications', [NotificationEmailsController::class, 'update'])->name("superAdmin.emailSettings.notifications.update{$nameSuffix}");
-
-        Route::get('/email-settings/graph/edit', [GraphSettingsController::class, 'edit'])->name("superAdmin.emailSettings.graph.edit{$nameSuffix}");
-        Route::put('/email-settings/graph', [GraphSettingsController::class, 'update'])->name("superAdmin.emailSettings.graph.update{$nameSuffix}");
-
-        Route::get('/roles', [SuperAdminRolesController::class, 'index'])->name("superAdmin.roles.index{$nameSuffix}");
-        Route::get('/roles/create', [SuperAdminRolesController::class, 'create'])->name("superAdmin.roles.create{$nameSuffix}");
-        Route::post('/roles', [SuperAdminRolesController::class, 'store'])->name("superAdmin.roles.store{$nameSuffix}");
-        Route::get('/roles/{role}/edit', [SuperAdminRolesController::class, 'edit'])->name("superAdmin.roles.edit{$nameSuffix}");
-        Route::put('/roles/{role}', [SuperAdminRolesController::class, 'update'])->name("superAdmin.roles.update{$nameSuffix}");
-        Route::delete('/roles/{role}', [SuperAdminRolesController::class, 'destroy'])->name("superAdmin.roles.destroy{$nameSuffix}");
-
-        Route::get('/admins', [PlatformAdminsController::class, 'index'])->name("superAdmin.platformAdmins.index{$nameSuffix}");
-        Route::get('/admins/create', [PlatformAdminsController::class, 'create'])->name("superAdmin.platformAdmins.create{$nameSuffix}");
-        Route::post('/admins', [PlatformAdminsController::class, 'store'])->name("superAdmin.platformAdmins.store{$nameSuffix}");
-        Route::get('/admins/{platformAdmin}/edit', [PlatformAdminsController::class, 'edit'])->name("superAdmin.platformAdmins.edit{$nameSuffix}");
-        Route::put('/admins/{platformAdmin}', [PlatformAdminsController::class, 'update'])->name("superAdmin.platformAdmins.update{$nameSuffix}");
-        Route::delete('/admins/{platformAdmin}', [PlatformAdminsController::class, 'destroy'])->name("superAdmin.platformAdmins.destroy{$nameSuffix}");
-
         Route::get('/profile', [SuperAdminProfileController::class, 'show'])->name("superAdmin.profile.show{$nameSuffix}");
         Route::get('/profile/edit', [SuperAdminProfileController::class, 'edit'])->name("superAdmin.profile.edit{$nameSuffix}");
         Route::get('/profile/password', [SuperAdminProfileController::class, 'password'])->name("superAdmin.profile.password{$nameSuffix}");
         Route::put('/profile/password', [SuperAdminProfileController::class, 'updatePassword'])->name("superAdmin.profile.password.update{$nameSuffix}");
         Route::put('/profile', [SuperAdminProfileController::class, 'update'])->name("superAdmin.profile.update{$nameSuffix}");
 
-        Route::get('/activity', [SuperAdminActivityLogsController::class, 'index'])->name("superAdmin.activity.index{$nameSuffix}");
+        $groups = 'website|ga4|clarity|search_console|consent|sheet|test_salons';
 
-        Route::post('/tenants/{tenant}/users/{tenantUser}/impersonate', [TenantUserImpersonationController::class, 'store'])->name("superAdmin.tenants.users.impersonate{$nameSuffix}");
+        Route::post('/marketing/sync', [MarketingSettingsController::class, 'sync'])->middleware('throttle:5,1')->name("superAdmin.marketing.sync{$nameSuffix}");
+        Route::post('/marketing/test/{target}', [MarketingSettingsController::class, 'test'])->where('target', 'ga4|search_console|clarity|sheet')->middleware('throttle:10,1')->name("superAdmin.marketing.test{$nameSuffix}");
+        Route::get('/marketing', [MarketingSettingsController::class, 'show'])->name("superAdmin.marketing.show{$nameSuffix}");
+        Route::get('/marketing/{group}/edit', [MarketingSettingsController::class, 'edit'])->where('group', $groups)->name("superAdmin.marketing.edit{$nameSuffix}");
+        Route::put('/marketing/{group}', [MarketingSettingsController::class, 'update'])->where('group', $groups)->name("superAdmin.marketing.update{$nameSuffix}");
+        Route::delete('/marketing/{group}/{field}', [MarketingSettingsController::class, 'destroy'])->where('group', $groups)->name("superAdmin.marketing.destroy{$nameSuffix}");
+
+        Route::middleware('super_admin.full')->group(function () use ($nameSuffix): void {
+            Route::get('/', [SuperAdminDashboardController::class, 'index'])->name("superAdmin.dashboard{$nameSuffix}");
+
+            Route::get('/revenue', [RevenueController::class, 'index'])->name("superAdmin.revenue.index{$nameSuffix}");
+
+            Route::get('/tenants', [TenantsController::class, 'index'])->name("superAdmin.tenants.index{$nameSuffix}");
+            Route::get('/tenants/create', [TenantsController::class, 'create'])->name("superAdmin.tenants.create{$nameSuffix}");
+            Route::post('/tenants', [TenantsController::class, 'store'])->name("superAdmin.tenants.store{$nameSuffix}");
+            Route::get('/tenants/{tenant}', [TenantsController::class, 'show'])->name("superAdmin.tenants.show{$nameSuffix}");
+            Route::get('/tenants/{tenant}/edit', [TenantsController::class, 'edit'])->name("superAdmin.tenants.edit{$nameSuffix}");
+            Route::put('/tenants/{tenant}', [TenantsController::class, 'update'])->name("superAdmin.tenants.update{$nameSuffix}");
+            Route::delete('/tenants/{tenant}', [TenantsController::class, 'destroy'])->name("superAdmin.tenants.destroy{$nameSuffix}");
+
+            Route::get('/tenants/{tenant}/users', [TenantUsersController::class, 'index'])->name("superAdmin.tenants.users.index{$nameSuffix}");
+            Route::get('/tenants/{tenant}/users/create', [TenantUsersController::class, 'create'])->name("superAdmin.tenants.users.create{$nameSuffix}");
+            Route::post('/tenants/{tenant}/users', [TenantUsersController::class, 'store'])->name("superAdmin.tenants.users.store{$nameSuffix}");
+            Route::get('/tenants/{tenant}/users/{tenantUser}/edit', [TenantUsersController::class, 'edit'])->name("superAdmin.tenants.users.edit{$nameSuffix}");
+            Route::put('/tenants/{tenant}/users/{tenantUser}', [TenantUsersController::class, 'update'])->name("superAdmin.tenants.users.update{$nameSuffix}");
+            Route::put('/tenants/{tenant}/users/{tenantUser}/toggle-login', [TenantUsersController::class, 'destroy'])->name("superAdmin.tenants.users.toggleLogin{$nameSuffix}");
+
+            Route::post('/tenants/{tenant}/subscription/extend', [TenantSubscriptionController::class, 'extend'])->name("superAdmin.tenants.subscription.extend{$nameSuffix}");
+            Route::post('/tenants/{tenant}/subscription/valid-until', [TenantSubscriptionController::class, 'setValidUntil'])->name("superAdmin.tenants.subscription.validUntil{$nameSuffix}");
+            Route::post('/tenants/{tenant}/subscription/plan', [TenantSubscriptionController::class, 'changePlan'])->name("superAdmin.tenants.subscription.plan{$nameSuffix}");
+            Route::post('/tenants/{tenant}/subscription/lock', [TenantSubscriptionController::class, 'lock'])->name("superAdmin.tenants.subscription.lock{$nameSuffix}");
+            Route::post('/tenants/{tenant}/subscription/unlock', [TenantSubscriptionController::class, 'unlock'])->name("superAdmin.tenants.subscription.unlock{$nameSuffix}");
+            Route::post('/tenants/{tenant}/subscription/payment', [TenantSubscriptionController::class, 'recordPayment'])->name("superAdmin.tenants.subscription.payment{$nameSuffix}");
+
+            Route::get('/plans', [PlansController::class, 'index'])->name("superAdmin.plans.index{$nameSuffix}");
+            Route::get('/plans/create', [PlansController::class, 'create'])->name("superAdmin.plans.create{$nameSuffix}");
+            Route::post('/plans', [PlansController::class, 'store'])->name("superAdmin.plans.store{$nameSuffix}");
+            Route::get('/plans/{plan}/edit', [PlansController::class, 'edit'])->name("superAdmin.plans.edit{$nameSuffix}");
+            Route::put('/plans/{plan}', [PlansController::class, 'update'])->name("superAdmin.plans.update{$nameSuffix}");
+            Route::put('/plans/{plan}/toggle', [PlansController::class, 'toggle'])->name("superAdmin.plans.toggle{$nameSuffix}");
+            Route::delete('/plans/{plan}', [PlansController::class, 'destroy'])->name("superAdmin.plans.destroy{$nameSuffix}");
+
+            Route::get('/payment-gateways', [PaymentGatewaysController::class, 'index'])->name("superAdmin.paymentGateways.index{$nameSuffix}");
+            Route::get('/payment-gateways/{gateway}/edit', [PaymentGatewaysController::class, 'edit'])->name("superAdmin.paymentGateways.edit{$nameSuffix}");
+            Route::put('/payment-gateways/{gateway}', [PaymentGatewaysController::class, 'update'])->name("superAdmin.paymentGateways.update{$nameSuffix}");
+            Route::put('/payment-gateways/{gateway}/toggle', [PaymentGatewaysController::class, 'toggle'])->name("superAdmin.paymentGateways.toggle{$nameSuffix}");
+
+            Route::get('/payment-transactions', [PaymentTransactionsController::class, 'index'])->name("superAdmin.paymentTransactions.index{$nameSuffix}");
+            Route::get('/payment-transactions/{transaction}', [PaymentTransactionsController::class, 'show'])->name("superAdmin.paymentTransactions.show{$nameSuffix}");
+            Route::post('/payment-transactions/{transaction}/refresh', [PaymentTransactionsController::class, 'refresh'])->middleware('throttle:30,1')->name("superAdmin.paymentTransactions.refresh{$nameSuffix}");
+            Route::post('/payment-transactions/{transaction}/refund', [PaymentTransactionsController::class, 'refund'])->middleware('throttle:10,1')->name("superAdmin.paymentTransactions.refund{$nameSuffix}");
+
+            Route::get('/subscription-settings', [SubscriptionSettingsController::class, 'show'])->name("superAdmin.subscriptionSettings.show{$nameSuffix}");
+            Route::get('/subscription-settings/edit', [SubscriptionSettingsController::class, 'edit'])->name("superAdmin.subscriptionSettings.edit{$nameSuffix}");
+            Route::put('/subscription-settings', [SubscriptionSettingsController::class, 'update'])->name("superAdmin.subscriptionSettings.update{$nameSuffix}");
+
+            Route::get('/email-settings', [EmailSettingsController::class, 'index'])->name("superAdmin.emailSettings.index{$nameSuffix}");
+            Route::post('/email-settings/test', [EmailSettingsController::class, 'test'])->middleware('throttle:10,1')->name("superAdmin.emailSettings.test{$nameSuffix}");
+
+            Route::get('/email-settings/sender/edit', [EmailSenderSettingsController::class, 'edit'])->name("superAdmin.emailSettings.sender.edit{$nameSuffix}");
+            Route::put('/email-settings/sender', [EmailSenderSettingsController::class, 'update'])->name("superAdmin.emailSettings.sender.update{$nameSuffix}");
+
+            Route::get('/email-settings/smtp/edit', [SmtpSettingsController::class, 'edit'])->name("superAdmin.emailSettings.smtp.edit{$nameSuffix}");
+            Route::put('/email-settings/smtp', [SmtpSettingsController::class, 'update'])->name("superAdmin.emailSettings.smtp.update{$nameSuffix}");
+
+            Route::get('/email-settings/notifications/edit', [NotificationEmailsController::class, 'edit'])->name("superAdmin.emailSettings.notifications.edit{$nameSuffix}");
+            Route::put('/email-settings/notifications', [NotificationEmailsController::class, 'update'])->name("superAdmin.emailSettings.notifications.update{$nameSuffix}");
+
+            Route::get('/email-settings/graph/edit', [GraphSettingsController::class, 'edit'])->name("superAdmin.emailSettings.graph.edit{$nameSuffix}");
+            Route::put('/email-settings/graph', [GraphSettingsController::class, 'update'])->name("superAdmin.emailSettings.graph.update{$nameSuffix}");
+
+            Route::get('/roles', [SuperAdminRolesController::class, 'index'])->name("superAdmin.roles.index{$nameSuffix}");
+            Route::get('/roles/create', [SuperAdminRolesController::class, 'create'])->name("superAdmin.roles.create{$nameSuffix}");
+            Route::post('/roles', [SuperAdminRolesController::class, 'store'])->name("superAdmin.roles.store{$nameSuffix}");
+            Route::get('/roles/{role}/edit', [SuperAdminRolesController::class, 'edit'])->name("superAdmin.roles.edit{$nameSuffix}");
+            Route::put('/roles/{role}', [SuperAdminRolesController::class, 'update'])->name("superAdmin.roles.update{$nameSuffix}");
+            Route::delete('/roles/{role}', [SuperAdminRolesController::class, 'destroy'])->name("superAdmin.roles.destroy{$nameSuffix}");
+
+            Route::get('/admins', [PlatformAdminsController::class, 'index'])->name("superAdmin.platformAdmins.index{$nameSuffix}");
+            Route::get('/admins/create', [PlatformAdminsController::class, 'create'])->name("superAdmin.platformAdmins.create{$nameSuffix}");
+            Route::post('/admins', [PlatformAdminsController::class, 'store'])->name("superAdmin.platformAdmins.store{$nameSuffix}");
+            Route::get('/admins/{platformAdmin}/edit', [PlatformAdminsController::class, 'edit'])->name("superAdmin.platformAdmins.edit{$nameSuffix}");
+            Route::put('/admins/{platformAdmin}', [PlatformAdminsController::class, 'update'])->name("superAdmin.platformAdmins.update{$nameSuffix}");
+            Route::delete('/admins/{platformAdmin}', [PlatformAdminsController::class, 'destroy'])->name("superAdmin.platformAdmins.destroy{$nameSuffix}");
+
+            Route::get('/activity', [SuperAdminActivityLogsController::class, 'index'])->name("superAdmin.activity.index{$nameSuffix}");
+
+            Route::post('/tenants/{tenant}/users/{tenantUser}/impersonate', [TenantUserImpersonationController::class, 'store'])->name("superAdmin.tenants.users.impersonate{$nameSuffix}");
+        });
     });
 };
+
+Route::get('/sitemap.xml', [SearchFilesController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SearchFilesController::class, 'robots'])->name('robots');
 
 Route::domain('admin.'.$mainDomain)->middleware('super_admin.only')->group(function () use ($registerSuperAdminRoutes): void {
     $registerSuperAdminRoutes();
@@ -630,18 +646,23 @@ Route::domain($mainDomain)->group(function () use ($registerTenantRoutes, $regis
         $registerSuperAdminRoutes('.byPath');
     });
 
-    Route::get('/', [LandingController::class, 'show'])->name('landing');
-    Route::get('/pricing', [PricingController::class, 'show'])->name('pricing');
     Route::post('/payments/{gateway}/webhook', [PaymentWebhooksController::class, 'handle'])->middleware('throttle:120,1')->name('payments.webhook');
-    Route::view('/about', 'public.about')->name('about');
-    Route::view('/disclaimer', 'public.legal.disclaimer')->name('disclaimer');
-    Route::view('/terms-and-conditions', 'public.legal.terms')->name('terms');
-    Route::view('/privacy-policy', 'public.legal.privacy')->name('privacy');
-    Route::view('/cancellation-and-refund-policy', 'public.legal.refundPolicy')->name('refundPolicy');
 
-    Route::get('/register', [RegistrationController::class, 'create'])->name('registration.create');
+    Route::middleware('signup.source')->group(function (): void {
+        Route::get('/', [LandingController::class, 'show'])->name('landing');
+        Route::get('/pricing', [PricingController::class, 'show'])->name('pricing');
+        Route::view('/about', 'public.about')->name('about');
+        Route::view('/disclaimer', 'public.legal.disclaimer')->name('disclaimer');
+        Route::view('/terms-and-conditions', 'public.legal.terms')->name('terms');
+        Route::view('/privacy-policy', 'public.legal.privacy')->name('privacy');
+        Route::view('/cancellation-and-refund-policy', 'public.legal.refundPolicy')->name('refundPolicy');
+
+        Route::get('/register', [RegistrationController::class, 'create'])->name('registration.create');
+    });
+
     Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:5,1')->name('registration.store');
     Route::get('/register/sent', [RegistrationController::class, 'sent'])->name('registration.sent');
+    Route::get('/register/verified', [RegistrationController::class, 'verified'])->name('registration.verified');
     Route::get('/register/verify/{tenantId}', [RegistrationController::class, 'verify'])->whereNumber('tenantId')->name('registration.verify');
     Route::post('/register/resend', [RegistrationController::class, 'resend'])->middleware('throttle:3,1')->name('registration.resend');
 

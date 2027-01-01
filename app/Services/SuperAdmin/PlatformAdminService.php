@@ -18,6 +18,7 @@ class PlatformAdminService
             'username' => $data['username'],
             'email' => $data['email'] ?? null,
             'password' => Hash::make($data['password']),
+            'role' => $data['role'] ?? PlatformAdmin::RoleAdmin,
         ]);
     }
 
@@ -29,6 +30,10 @@ class PlatformAdminService
             'username' => $data['username'],
             'email' => $data['email'] ?? null,
         ];
+
+        if (isset($data['role'])) {
+            $profileData['role'] = $data['role'];
+        }
 
         if (! empty($data['password'])) {
             $profileData['password'] = Hash::make($data['password']);

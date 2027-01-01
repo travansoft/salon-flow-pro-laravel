@@ -34,6 +34,9 @@ interface TenantRepositoryInterface
      */
     public function getFiltered(?string $search, ?string $subscriptionFilter, array $extra = []): Collection;
 
+    /** @return array<int, string> */
+    public function signupSources(): array;
+
     /** @param array<string, mixed> $data */
     public function create(array $data): Tenant;
 

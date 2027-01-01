@@ -89,6 +89,9 @@
                 <li><a href="{{ route('pricing') }}">Pricing</a></li>
                 <li><a href="{{ route('registration.create') }}">{{ $navTrialDays > 0 ? 'Start free trial' : 'Get started' }}</a></li>
                 <li><a href="{{ route('about') }}">About</a></li>
+                @if($site->playStoreUrl())
+                    <li><a href="{{ $site->playStoreUrl() }}" target="_blank" rel="noopener">Get the Android app</a></li>
+                @endif
             </ul>
         </div>
         <div>

@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Pricing - Trava Salon')
+@section('description', 'Trava Salon plans and prices, monthly or yearly, for salons of every size.')
 
 @section('styles')
     .page-head {
@@ -295,9 +296,9 @@
                     </ul>
                     <div class="plan-actions">
                         @if($trial_days > 0)
-                            <a class="btn" data-plan-link data-href-monthly="{{ route('registration.create', ['plan' => $plan['slug'], 'mode' => 'trial', 'billing' => 'monthly']) }}" data-href-yearly="{{ route('registration.create', ['plan' => $plan['slug'], 'mode' => 'trial', 'billing' => $plan['price_yearly'] ? 'yearly' : 'monthly']) }}" href="{{ route('registration.create', ['plan' => $plan['slug'], 'mode' => 'trial', 'billing' => $billing === 'yearly' && $plan['price_yearly'] ? 'yearly' : 'monthly']) }}">Start {{ $trial_days }}-day free trial</a>
+                            <a class="btn" data-event="trial_click" data-position="pricing_card" data-plan="{{ $plan['slug'] }}" data-plan-link data-href-monthly="{{ route('registration.create', ['plan' => $plan['slug'], 'mode' => 'trial', 'billing' => 'monthly']) }}" data-href-yearly="{{ route('registration.create', ['plan' => $plan['slug'], 'mode' => 'trial', 'billing' => $plan['price_yearly'] ? 'yearly' : 'monthly']) }}" href="{{ route('registration.create', ['plan' => $plan['slug'], 'mode' => 'trial', 'billing' => $billing === 'yearly' && $plan['price_yearly'] ? 'yearly' : 'monthly']) }}">Start {{ $trial_days }}-day free trial</a>
                         @endif
-                        <a class="btn {{ $trial_days > 0 ? 'btn-outline' : '' }}" data-plan-link data-href-monthly="{{ route('registration.create', ['plan' => $plan['slug'], 'mode' => 'pay', 'billing' => 'monthly']) }}" data-href-yearly="{{ route('registration.create', ['plan' => $plan['slug'], 'mode' => 'pay', 'billing' => $plan['price_yearly'] ? 'yearly' : 'monthly']) }}" href="{{ route('registration.create', ['plan' => $plan['slug'], 'mode' => 'pay', 'billing' => $billing === 'yearly' && $plan['price_yearly'] ? 'yearly' : 'monthly']) }}">Buy now</a>
+                        <a class="btn {{ $trial_days > 0 ? 'btn-outline' : '' }}" data-event="buy_click" data-plan="{{ $plan['slug'] }}" data-plan-link data-href-monthly="{{ route('registration.create', ['plan' => $plan['slug'], 'mode' => 'pay', 'billing' => 'monthly']) }}" data-href-yearly="{{ route('registration.create', ['plan' => $plan['slug'], 'mode' => 'pay', 'billing' => $plan['price_yearly'] ? 'yearly' : 'monthly']) }}" href="{{ route('registration.create', ['plan' => $plan['slug'], 'mode' => 'pay', 'billing' => $billing === 'yearly' && $plan['price_yearly'] ? 'yearly' : 'monthly']) }}">Buy now</a>
                     </div>
                 </div>
             @endforeach
@@ -378,10 +379,10 @@
             <p>Yes. You can move to a different plan from your salon's subscription page.</p>
 
             <h3>How do I pay?</h3>
-            <p>By UPI or bank transfer. The payment details are shown after you sign up.</p>
+            <p>Online, through our secure payment gateway. You can pay after verifying your email, or from your salon's subscription page.</p>
 
             <h3>Is there a contract?</h3>
-            <p>No. Plans are billed monthly.</p>
+            <p>No. Plans are prepaid, monthly or yearly.</p>
 
             <h3>Where is my data?</h3>
             <p>Your salon's data is kept separate from every other salon on Trava Salon, and the Android app and web admin always show the same data.</p>

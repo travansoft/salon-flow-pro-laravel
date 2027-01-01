@@ -25,7 +25,7 @@ class SalonRegistrationService
         private AdminNotificationService $adminNotifications,
     ) {}
 
-    /** @param array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string, billing_period?: ?string} $data */
+    /** @param array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string, billing_period?: ?string, source?: array<string, string>} $data */
     public function register(array $data): Tenant
     {
         $tenant = $this->provisioning->provision($data)['tenant'];

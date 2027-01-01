@@ -1,4 +1,4 @@
-<form action="{{ route('registration.store') }}" method="POST" class="signup-form" novalidate>
+<form action="{{ route('registration.store') }}" method="POST" class="signup-form" data-clarity-mask="True" novalidate>
     @csrf
 
     @if ($errors->any())

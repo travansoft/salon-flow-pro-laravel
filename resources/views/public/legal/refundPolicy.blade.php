@@ -1,6 +1,7 @@
 @extends('public.legal.page')
 
 @section('title', 'Cancellation & Refund Policy')
+@section('description', 'How to cancel a Trava Salon subscription and when a payment is refunded.')
 
 @section('legal')
     <p>This policy applies to subscriptions to Trava Salon bought from Travansoft Solutions ("Travansoft", "we", "us").</p>

@@ -125,7 +125,7 @@ class ExpenseServiceTest extends TestCase
         $branchContext = app(BranchContext::class);
         $branchContext->set(Branch::factory()->create(['tenant_id' => $tenant->id]));
 
-        $expense = Expense::factory()->recurring('monthly')->create(['tenant_id' => $tenant->id]);
+        $expense = Expense::factory()->recurring('monthly')->create(['tenant_id' => $tenant->id])->fresh();
 
         $expenseRepository = Mockery::mock(ExpenseRepositoryInterface::class);
         $expenseRepository->shouldReceive('update')

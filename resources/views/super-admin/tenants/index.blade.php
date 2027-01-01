@@ -25,6 +25,16 @@
             <option value="canceled" @selected($filter === 'canceled')>Canceled</option>
             <option value="pending_verification" @selected($filter === 'pending_verification')>Pending verification</option>
         </select>
+        <select name="source" class="sfp-select" style="max-width: 200px;">
+            <option value="">All sources</option>
+            <option value="(direct)" @selected(($activeFilters['source'] ?? '') === '(direct)')>Direct (no source)</option>
+            @foreach($sources as $source)
+                <option value="{{ $source }}" @selected(($activeFilters['source'] ?? '') === $source)>{{ $source }}</option>
+            @endforeach
+        </select>
+        <input type="date" name="from" class="sfp-input" style="max-width: 170px;" aria-label="Signed up from" value="{{ $activeFilters['from'] ?? '' }}">
+        <input type="date" name="to" class="sfp-input" style="max-width: 170px;" aria-label="Signed up to" value="{{ $activeFilters['to'] ?? '' }}">
+        <button type="submit" class="sfp-btn-outline">Filter</button>
     </form>
 
     @if (count($activeFilters) > 0)
@@ -38,17 +48,18 @@
     @endif
 
     <div class="sfp-table-wrap">
-        <div class="sfp-table-head-row" style="grid-template-columns: 2fr 1.2fr 1fr 1.2fr 1.2fr 1.5fr;">
+        <div class="sfp-table-head-row" style="grid-template-columns: 2fr 1.2fr 1fr 1.2fr 1.2fr 1.2fr 1.5fr;">
             <div>Name</div>
             <div>Subdomain</div>
             <div>Status</div>
             <div>Subscription</div>
             <div>Valid until</div>
+            <div>Source</div>
             <div></div>
         </div>
 
         @foreach ($tenants as $tenant)
-            <div class="sfp-table-row" style="grid-template-columns: 2fr 1.2fr 1fr 1.2fr 1.2fr 1.5fr;">
+            <div class="sfp-table-row" style="grid-template-columns: 2fr 1.2fr 1fr 1.2fr 1.2fr 1.2fr 1.5fr;">
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <div class="sfp-avatar-chip">{{ strtoupper(substr($tenant->name, 0, 1)) }}</div>
                     <span>{{ $tenant->name }}</span>
@@ -68,6 +79,12 @@
                     @endif
                 </div>
                 <div>{{ $validUntil[$tenant->id]?->format('d M Y') ?? '—' }}</div>
+                <div>
+                    {{ $tenant->utm_source ?? '—' }}
+                    @if($tenant->utm_campaign)
+                        <div style="color: #66736F; font-size: 12px;">{{ $tenant->utm_campaign }}</div>
+                    @endif
+                </div>
                 <div style="display: flex; gap: 12px; align-items: center;">
                     <a href="{{ $superAdminUrl->route('superAdmin.tenants.show', $tenant) }}" class="sfp-btn-outline">View</a>
                     <a href="{{ $superAdminUrl->route('superAdmin.tenants.edit', $tenant) }}" class="sfp-btn-outline">Edit</a>

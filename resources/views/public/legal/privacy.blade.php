@@ -1,6 +1,7 @@
 @extends('public.legal.page')
 
 @section('title', 'Privacy Policy')
+@section('description', 'How Trava Salon collects, uses and protects personal data.')
 
 @section('legal')
     <p>This Privacy Policy explains how Travansoft Solutions ("Travansoft", "we", "us") collects and uses personal data through Trava Salon (the "Service") and this website. We handle personal data in line with applicable Indian law, including the Digital Personal Data Protection Act, 2023, as it applies to us.</p>

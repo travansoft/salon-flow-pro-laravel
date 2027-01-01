@@ -41,6 +41,10 @@ class Tenant extends Model
         'signup_mode',
         'billing_period',
         'membership_expiry_alert_days',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'utm_content',
     ];
 
     /** @var array<string, mixed> */

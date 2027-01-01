@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Trava Salon - Salon billing, bookings and stock from your phone')
+@section('description', 'Run your salon from your phone: GST billing, appointments, stock, staff and reports in one app.')
 
 @section('styles')
     .hero {
@@ -328,7 +329,7 @@
         <div class="rule"></div>
         <p>Billing, bookings, stock and staff for your salon, all in one place. Everything runs from your phone, so you do not need a front-desk PC.</p>
         <div class="hero-actions">
-            <a class="btn" href="{{ route('registration.create') }}">{{ $trial_days > 0 ? 'Start free trial' : 'Get started' }}</a>
+            <a class="btn" href="{{ route('registration.create') }}" @if($trial_days > 0) data-event="trial_click" data-position="hero" @endif >{{ $trial_days > 0 ? 'Start free trial' : 'Get started' }}</a>
             <a class="btn btn-outline" href="{{ route('pricing') }}">See pricing</a>
         </div>
     </section>
@@ -577,7 +578,7 @@
         <h2 id="cta-title">{{ $trial_days > 0 ? "Start your {$trial_days}-day free trial" : 'Get started with Trava Salon' }}</h2>
         <p>Set up your salon in minutes and run it from your phone.</p>
         <div class="hero-actions">
-            <a class="btn" href="{{ route('registration.create') }}">{{ $trial_days > 0 ? 'Start free trial' : 'Get started' }}</a>
+            <a class="btn" href="{{ route('registration.create') }}" @if($trial_days > 0) data-event="trial_click" data-position="bottom" @endif >{{ $trial_days > 0 ? 'Start free trial' : 'Get started' }}</a>
             <a class="btn btn-outline" href="{{ route('pricing') }}">View plans</a>
         </div>
     </section>

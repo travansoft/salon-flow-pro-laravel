@@ -40,7 +40,7 @@ class VerifySalonEmailTest extends TestCase
     {
         $tenant = $this->registerTenant();
 
-        $response = $this->get($this->verificationUrl($tenant));
+        $response = $this->followingRedirects()->get($this->verificationUrl($tenant));
 
         $response->assertOk()->assertSee('glowstudio')->assertSee('/glowstudio/login');
         $tenant->refresh();
@@ -54,7 +54,7 @@ class VerifySalonEmailTest extends TestCase
         $tenant = $this->registerTenant();
         $mainDomain = config('tenancy.main_domain');
 
-        $response = $this->get($this->verificationUrl($tenant));
+        $response = $this->followingRedirects()->get($this->verificationUrl($tenant));
 
         $response->assertOk()
             ->assertSee('Sign in to your salon')
@@ -81,7 +81,7 @@ class VerifySalonEmailTest extends TestCase
         $tenant = $this->registerTenant();
 
         Mail::assertQueued(VerifySalonMail::class, function (VerifySalonMail $mail) use ($tenant): bool {
-            $this->get($mail->verificationUrl)->assertOk();
+            $this->followingRedirects()->get($mail->verificationUrl)->assertOk();
 
             return $mail->tenant->is($tenant);
         });
@@ -96,7 +96,7 @@ class VerifySalonEmailTest extends TestCase
         $this->get($url);
         $firstEnd = $tenant->refresh()->trial_ends_at;
         $this->travel(3)->days();
-        $this->get($url)->assertOk();
+        $this->followingRedirects()->get($url)->assertOk();
 
         $this->assertTrue($tenant->refresh()->trial_ends_at->equalTo($firstEnd));
         $this->assertDatabaseCount('subscription_events', 1);

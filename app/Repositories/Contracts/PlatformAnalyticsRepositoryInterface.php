@@ -10,6 +10,14 @@ use Illuminate\Support\Carbon;
 
 interface PlatformAnalyticsRepositoryInterface
 {
+    /**
+     * Self-registered salons, each with has_bill and has_payment flags.
+     *
+     * @param  array<int, int>  $excludedIds
+     * @return Collection<int, Tenant>
+     */
+    public function signupsForExport(array $excludedIds): Collection;
+
     /** @return array<string, int> */
     public function signupsByDay(Carbon $from, Carbon $to): array;
 

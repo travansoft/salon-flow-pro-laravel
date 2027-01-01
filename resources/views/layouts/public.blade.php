@@ -5,7 +5,20 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title>@yield('title', 'Trava Salon')</title>
-        <meta name="description" content="Trava Salon by Travansoft: billing, appointments, stock and staff for your salon.">
+        <meta name="description" content="@yield('description', 'Trava Salon by Travansoft: billing, appointments, stock and staff for your salon.')">
+        <link rel="canonical" href="{{ $site->url(request()->path()) }}">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Trava Salon">
+        <meta property="og:title" content="@yield('title', 'Trava Salon')">
+        <meta property="og:description" content="@yield('description', 'Trava Salon by Travansoft: billing, appointments, stock and staff for your salon.')">
+        <meta property="og:url" content="{{ $site->url(request()->path()) }}">
+        <meta property="og:image" content="{{ $site->url('images/trava-salon-logo.png') }}">
+        @hasSection('noindex')
+            <meta name="robots" content="noindex">
+        @endif
+        @if($site->verificationCode())
+            <meta name="google-site-verification" content="{{ $site->verificationCode() }}">
+        @endif
         <link rel="icon" type="image/png" href="{{ asset('images/trava-salon-badge.png') }}">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,6 +144,49 @@
                 text-transform: uppercase;
             }
 
+            .consent-banner {
+                position: fixed;
+                left: 16px;
+                right: 16px;
+                bottom: 16px;
+                z-index: 20;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                align-items: center;
+                justify-content: space-between;
+                max-width: 900px;
+                margin: 0 auto;
+                padding: 16px 20px;
+                background: #fff;
+                border: 1px solid var(--brand-line);
+                border-radius: 16px;
+                box-shadow: 0 18px 40px -20px rgba(43, 43, 43, .45);
+            }
+
+            .consent-banner[hidden] {
+                display: none;
+            }
+
+            .consent-banner p {
+                margin: 0;
+                flex: 1 1 320px;
+            }
+
+            .whatsapp-button {
+                position: fixed;
+                right: 18px;
+                bottom: 18px;
+                z-index: 10;
+                background: #1F8B4C;
+                color: #fff;
+                text-decoration: none;
+                font-weight: 600;
+                padding: 12px 18px;
+                border-radius: 999px;
+                box-shadow: 0 10px 24px -10px rgba(31, 139, 76, .7);
+            }
+
             @yield('styles')
         </style>
     </head>
@@ -142,7 +198,7 @@
                     <a href="{{ route('landing') }}#features">Features</a>
                     <a href="{{ route('pricing') }}">Pricing</a>
                     <a href="{{ route('about') }}">About</a>
-                    <a class="nav-cta" href="{{ route('registration.create') }}">{{ $navTrialDays > 0 ? 'Start free trial' : 'Get started' }}</a>
+                    <a class="nav-cta" href="{{ route('registration.create') }}" @if($navTrialDays > 0) data-event="trial_click" data-position="header" @endif>{{ $navTrialDays > 0 ? 'Start free trial' : 'Get started' }}</a>
                 </nav>
             </header>
 
@@ -150,6 +206,17 @@
         </div>
 
         @include('public.partials.site-footer')
+
+        @if($site->whatsappUrl())
+            <a class="whatsapp-button" href="{{ $site->whatsappUrl() }}" target="_blank" rel="noopener">WhatsApp us</a>
+        @endif
+
         @yield('scripts')
+        @include('public.partials.keep-source')
+
+        @hasSection('noAnalytics')
+        @elseif($site->analytics())
+            @include('public.partials.analytics', ['analytics' => $site->analytics()])
+        @endif
     </body>
 </html>

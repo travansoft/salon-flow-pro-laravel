@@ -1,9 +1,11 @@
 @extends('layouts.public')
 
 @section('title', 'Account activated - Trava Salon')
+@section('description', 'Your Trava Salon account is active.')
+@section('noindex', '1')
 
 @section('content')
-    <section class="card" style="max-width:640px;margin:40px auto;text-align:center">
+    <section class="card" data-clarity-mask="True" style="max-width:640px;margin:40px auto;text-align:center">
         <h1 style="margin-top:0">Your salon is ready</h1>
         <p>Thanks for confirming your email. Your account for <strong>{{ $tenant->name }}</strong> is now active{{ $due ? ' and waiting for your first payment' : '' }}.</p>
 
