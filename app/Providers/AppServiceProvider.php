@@ -210,8 +210,12 @@ class AppServiceProvider extends ServiceProvider
             $view->with('subscriptionBanner', $tenant ? $this->app->make(SalonSubscriptionService::class)->banner($tenant) : null);
         });
 
-        View::composer('layouts.public', function ($view): void {
+        // Child views fill their sections before the layout renders, so the ones that print contacts need $site too.
+        View::composer(['layouts.public', 'public.about', 'public.legal.*'], function ($view): void {
             $view->with('site', $this->app->make(PublicSite::class));
+        });
+
+        View::composer('layouts.public', function ($view): void {
             $view->with('navTrialDays', $this->app->make(LaunchOfferService::class)->advertisedTrialDays());
         });
 

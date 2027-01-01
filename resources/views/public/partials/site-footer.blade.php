@@ -107,8 +107,8 @@
             <h4>TravanSoft</h4>
             <ul>
                 <li><a href="https://travansoft.com/" target="_blank" rel="noopener">www.travansoft.com</a></li>
-                <li><a href="mailto:support@travansoft.com">support@travansoft.com</a></li>
-                <li><a href="tel:+919495356380">+91 94953 56380</a></li>
+                <li><a href="mailto:{{ $site->supportEmail() }}">{{ $site->supportEmail() }}</a></li>
+                <li><a href="{{ $site->supportPhoneLink() }}">{{ $site->supportPhone() }}</a></li>
             </ul>
         </div>
     </div>

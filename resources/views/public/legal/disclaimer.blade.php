@@ -28,5 +28,5 @@
     <p>To the extent permitted by law, Travansoft is not liable for indirect, incidental, special or consequential losses, including loss of profit, revenue, goodwill or data. Our total liability is limited as set out in our <a href="{{ route('terms') }}">Terms &amp; Conditions</a>.</p>
 
     <h2>Contact</h2>
-    <p>Questions about this Disclaimer: <a href="mailto:support@travansoft.com">support@travansoft.com</a>.</p>
+    <p>Questions about this Disclaimer: <a href="mailto:{{ $site->supportEmail() }}">{{ $site->supportEmail() }}</a>.</p>
 @endsection

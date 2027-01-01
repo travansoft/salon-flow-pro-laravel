@@ -17,7 +17,7 @@
     </ul>
 
     <h2>3. Cancellation</h2>
-    <p>You can stop using the Service at any time by not renewing. Your salon keeps full access until the end of the period you have paid for. After that, the account becomes read-only for 30 days, and data is then deleted or anonymised as described in our <a href="{{ route('privacy') }}">Privacy Policy</a>. To close your account earlier, email <a href="mailto:support@travansoft.com">support@travansoft.com</a> from the registered owner email address.</p>
+    <p>You can stop using the Service at any time by not renewing. Your salon keeps full access until the end of the period you have paid for. After that, the account becomes read-only for 30 days, and data is then deleted or anonymised as described in our <a href="{{ route('privacy') }}">Privacy Policy</a>. To close your account earlier, email <a href="mailto:{{ $site->supportEmail() }}">{{ $site->supportEmail() }}</a> from the registered owner email address.</p>
 
     <h2>4. Refunds</h2>
     <p>Subscription fees are non-refundable once paid, including for unused time in a period, downgrades, or closing your account early.</p>
@@ -29,7 +29,7 @@
 
     <h2>5. How to request a refund</h2>
     <ul>
-        <li>Email <a href="mailto:support@travansoft.com">support@travansoft.com</a> within 7 days of the payment from the registered owner email address.</li>
+        <li>Email <a href="mailto:{{ $site->supportEmail() }}">{{ $site->supportEmail() }}</a> within 7 days of the payment from the registered owner email address.</li>
         <li>Include your salon name, the order number shown under Subscription &rarr; Online transactions, the amount and the payment date.</li>
         <li>We will verify the payment with our payment gateway and reply with the outcome.</li>
     </ul>
@@ -44,5 +44,5 @@
     <p>If we suspend or terminate an account for breach of our <a href="{{ route('terms') }}">Terms &amp; Conditions</a>, fees already paid are not refunded.</p>
 
     <h2>9. Contact</h2>
-    <p>Travansoft Solutions, Sankar Lane, Sasthamangalam, Thiruvananthapuram, Kerala 695010, India. Email: <a href="mailto:support@travansoft.com">support@travansoft.com</a>. Phone: <a href="tel:+919495356380">+91 94953 56380</a>.</p>
+    <p>Travansoft Solutions, Sankar Lane, Sasthamangalam, Thiruvananthapuram, Kerala 695010, India. Email: <a href="mailto:{{ $site->supportEmail() }}">{{ $site->supportEmail() }}</a>. Phone: <a href="{{ $site->supportPhoneLink() }}">{{ $site->supportPhone() }}</a>.</p>
 @endsection

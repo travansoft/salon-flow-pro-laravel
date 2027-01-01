@@ -37,9 +37,11 @@ class MarketingFields
         return [
             'website' => [
                 'title' => 'Website',
-                'help' => 'Address used in search tags, the WhatsApp button and the app download link.',
+                'help' => 'Address used in search tags, the support contacts, the WhatsApp button and the app download link.',
                 'fields' => [
                     'public_url' => self::field('Public site URL', self::Text, 'The live address, for example https://salon.trava.co.in. Used for canonical tags and the sitemap.', ['max:100', 'regex:#^https://[a-z0-9.-]+\.[a-z]{2,}/?$#']),
+                    'support_phone' => self::field('Support phone', self::Text, 'Shown on the website, for example +91 96561 96174. Empty uses that number.', ['max:20', 'regex:/^\+?[0-9][0-9 ]{8,17}[0-9]$/']),
+                    'support_email' => self::field('Support email', self::Text, 'Shown on the website. Empty uses salon@trava.co.in.', ['max:100', 'email']),
                     'whatsapp_number' => self::field('WhatsApp number', self::Text, 'Digits only, starting with the country code, for example 919876543210.', ['regex:/^[1-9][0-9]{10,14}$/']),
                     'whatsapp_message' => self::field('WhatsApp message', self::Text, 'The message already typed for the visitor when WhatsApp opens.', ['max:300', $plain]),
                     'play_store_url' => self::field('Play Store link', self::Text, 'Open the app in Google Play, choose Share and copy the link.', ['max:200', 'regex:#^https://play\.google\.com/store/apps/details\?id=[A-Za-z0-9._]+([&A-Za-z0-9=_-]*)$#']),
