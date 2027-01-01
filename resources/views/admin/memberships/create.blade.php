@@ -32,7 +32,7 @@
                 <select name="plan_id" class="sfp-select">
                     <option value="">Select plan…</option>
                     @foreach ($plans as $plan)
-                        <option value="{{ $plan->id }}" @selected(old('plan_id') == $plan->id)>{{ $plan->name }} — ₹{{ number_format((float) $plan->fee, 2) }} / {{ $plan->duration_years }} yr</option>
+                        <option value="{{ $plan->id }}" @selected(old('plan_id') == $plan->id)>{{ $plan->name }} — {{ Format::money((float) $plan->fee) }} / {{ $plan->duration_years }} yr</option>
                     @endforeach
                 </select>
                 @error('plan_id')

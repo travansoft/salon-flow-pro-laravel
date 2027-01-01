@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Repositories\Contracts\GatewayTransactionRepositoryInterface;
 use App\Repositories\Contracts\PaymentGatewayRepositoryInterface;
 use App\Repositories\Contracts\PlanRepositoryInterface;
+use App\Services\Formatter;
 use App\Services\Payments\Data\CheckoutSession;
 use App\Services\Payments\Data\GatewayRefundResult;
 use App\Services\Payments\Data\GatewayStatusResult;
@@ -183,7 +184,7 @@ class GatewayPaymentService
         }
 
         if ($amount > $refundable) {
-            throw new DomainException('The refund cannot exceed the remaining refundable amount of ₹'.number_format($refundable, 2).'.');
+            throw new DomainException('The refund cannot exceed the remaining refundable amount of ₹'.Formatter::number($refundable).'.');
         }
 
         $gateway = $this->gatewayFor($transaction);

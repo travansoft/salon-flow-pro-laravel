@@ -5,6 +5,7 @@ namespace App\Services\Marketing;
 use App\Enums\SubscriptionStatus;
 use App\Exceptions\MarketingApiException;
 use App\Repositories\Contracts\PlatformAnalyticsRepositoryInterface;
+use App\Services\Formatter;
 use App\Services\Marketing\Clients\AnalyticsClient;
 use App\Services\Marketing\Clients\ClarityClient;
 use App\Services\Marketing\Clients\SearchConsoleClient;
@@ -298,7 +299,7 @@ class MarketingSyncService
     private function remember(array $results): void
     {
         $this->platformSettings->setMany([
-            self::StatusKey => json_encode(['at' => now(MarketingSettings::Timezone)->format('d M Y H:i'), 'results' => $results]),
+            self::StatusKey => json_encode(['at' => now(MarketingSettings::Timezone)->format(Formatter::DateTimeFormat), 'results' => $results]),
         ]);
         $this->settings->forget();
     }

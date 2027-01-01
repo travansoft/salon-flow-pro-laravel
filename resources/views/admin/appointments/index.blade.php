@@ -56,7 +56,7 @@
 
         @foreach ($appointments as $appointment)
             <div class="sfp-table-row" style="grid-template-columns: 110px 1.4fr 1.2fr 1.6fr 130px 70px">
-                <div class="sfp-mono">{{ $appointment->start_at->format('H:i') }}&ndash;{{ $appointment->end_at->format('H:i') }}</div>
+                <div class="sfp-mono">{{ $appointment->start_at->format(Format::TimeFormat) }}&ndash;{{ $appointment->end_at->format(Format::TimeFormat) }}</div>
                 <div>{{ $appointment->client->name }}</div>
                 <div>{{ $appointment->staffProfiles->pluck('name')->join(', ') }}</div>
                 <div>{{ $appointment->services->pluck('name')->join(', ') }}</div>

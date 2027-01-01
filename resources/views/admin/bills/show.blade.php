@@ -18,7 +18,7 @@
             <h1 style="font-family:'Bricolage Grotesque',Outfit,sans-serif;font-weight:600;font-size:30px;margin:0;letter-spacing:-.01em">Bill &middot; {{ $bill->invoiceNumber() }}</h1>
             <p style="font-size:13.5px;color:#66736F;margin:6px 0 0">
                 {{ $bill->client->name }}
-                &middot; {{ $bill->created_at->format('d M Y, h:i A') }}
+                &middot; {{ $bill->created_at->format(Format::DateTimeFormat) }}
                 @if ($bill->createdBy)
                     &middot; Billed by {{ $bill->createdBy->name }}
                 @endif
@@ -68,8 +68,8 @@
                             </div>
                         </div>
                         <span class="sfp-mono" style="text-align:center;font-size:13px">{{ $item->quantity }}</span>
-                        <span class="sfp-mono" style="text-align:right;font-size:13px;color:#66736F">&#8377;{{ number_format($item->unit_price, 2) }}</span>
-                        <span class="sfp-mono" style="text-align:right;font-size:13.5px">&#8377;{{ number_format($item->line_total, 2) }}</span>
+                        <span class="sfp-mono" style="text-align:right;font-size:13px;color:#66736F">{{ Format::money($item->unit_price) }}</span>
+                        <span class="sfp-mono" style="text-align:right;font-size:13.5px">{{ Format::money($item->line_total) }}</span>
                     </div>
                 @endforeach
             </div>
@@ -78,37 +78,37 @@
                 <div style="display:grid;gap:11px;font-size:14px">
                     <div style="display:flex;justify-content:space-between">
                         <span style="color:#66736F">Subtotal</span>
-                        <span class="sfp-mono">&#8377;{{ number_format($bill->subtotal, 2) }}</span>
+                        <span class="sfp-mono">{{ Format::money($bill->subtotal) }}</span>
                     </div>
                     @if ($bill->discount_amount > 0)
                         <div style="display:flex;justify-content:space-between">
-                            <span style="color:#A8506B">Discount ({{ number_format($bill->discount_percent, 2) }}%)</span>
-                            <span class="sfp-mono" style="color:#A8506B">&minus;&#8377;{{ number_format($bill->discount_amount, 2) }}</span>
+                            <span style="color:#A8506B">Discount ({{ Format::number($bill->discount_percent) }}%)</span>
+                            <span class="sfp-mono" style="color:#A8506B">&minus;{{ Format::money($bill->discount_amount) }}</span>
                         </div>
                     @endif
                     @if ($bill->igst_amount > 0)
                         <div style="display:flex;justify-content:space-between">
                             <span style="color:#66736F">IGST</span>
-                            <span class="sfp-mono">&#8377;{{ number_format($bill->igst_amount, 2) }}</span>
+                            <span class="sfp-mono">{{ Format::money($bill->igst_amount) }}</span>
                         </div>
                     @else
                         <div style="display:flex;justify-content:space-between">
                             <span style="color:#66736F">CGST</span>
-                            <span class="sfp-mono">&#8377;{{ number_format($bill->cgst_amount, 2) }}</span>
+                            <span class="sfp-mono">{{ Format::money($bill->cgst_amount) }}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between">
                             <span style="color:#66736F">SGST</span>
-                            <span class="sfp-mono">&#8377;{{ number_format($bill->sgst_amount, 2) }}</span>
+                            <span class="sfp-mono">{{ Format::money($bill->sgst_amount) }}</span>
                         </div>
                     @endif
                     <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:13px;margin-top:4px;border-top:1px solid #E3EAE8">
                         <span style="font-size:15px">Total payable</span>
-                        <span style="font-family:'Bricolage Grotesque',Outfit,sans-serif;font-weight:600;font-size:30px">&#8377;{{ number_format($bill->total, 2) }}</span>
+                        <span style="font-family:'Bricolage Grotesque',Outfit,sans-serif;font-weight:600;font-size:30px">{{ Format::money($bill->total) }}</span>
                     </div>
                 </div>
                 <p style="font-size:12.5px;color:#66736F;margin:14px 0 0">
-                    Paid <span class="sfp-mono">&#8377;{{ number_format($bill->amount_paid, 2) }}</span>
-                    &middot; Balance due <span class="sfp-mono">&#8377;{{ number_format($bill->balanceDue(), 2) }}</span>
+                    Paid <span class="sfp-mono">{{ Format::money($bill->amount_paid) }}</span>
+                    &middot; Balance due <span class="sfp-mono">{{ Format::money($bill->balanceDue()) }}</span>
                 </p>
             </div>
         </div>
@@ -124,8 +124,8 @@
 
                 @forelse ($bill->payments as $payment)
                     <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EDF1F0;font-size:13.5px">
-                        <span style="color:#66736F">{{ ucfirst($payment->method) }}</span>
-                        <span class="sfp-mono">&#8377;{{ number_format($payment->amount, 2) }}</span>
+                        <span style="color:#66736F">{{ Format::paymentMethod($payment->method) }}</span>
+                        <span class="sfp-mono">{{ Format::money($payment->amount) }}</span>
                     </div>
                 @empty
                     <p style="color:#66736F;font-size:13.5px;margin:0">No payments recorded yet.</p>
@@ -143,20 +143,20 @@
                     @endif
 
                     @if ($bill->amount_refunded > 0)
-                        <p style="color:#A8506B;font-size:12.5px;margin:0 0 8px">Refunded &#8377;{{ number_format($bill->amount_refunded, 2) }} &ndash; credit reduced in proportion.</p>
+                        <p style="color:#A8506B;font-size:12.5px;margin:0 0 8px">Refunded {{ Format::money($bill->amount_refunded) }} &ndash; credit reduced in proportion.</p>
                     @endif
 
                     @foreach ($incentiveSplit as $row)
                         <div style="padding:10px 0;border-bottom:1px solid #EDF1F0;font-size:13.5px">
-                            <div style="color:#66736F;font-size:12.5px;margin-bottom:4px">{{ $row['lineItem']->description }} &middot; <span class="sfp-mono">&#8377;{{ number_format((float) $row['basis'], 2) }}</span></div>
+                            <div style="color:#66736F;font-size:12.5px;margin-bottom:4px">{{ $row['lineItem']->description }} &middot; <span class="sfp-mono">{{ Format::money((float) $row['basis']) }}</span></div>
                             <div style="display:flex;justify-content:space-between">
-                                <span>{{ $row['lineItem']->staffProfile?->name ?? 'No staff' }} <span style="color:#94A19D">(servicing {{ number_format((float) $row['servicingPercent'], 0) }}%)</span></span>
-                                <span class="sfp-mono">&#8377;{{ number_format((float) $row['servicingAmount'], 2) }}</span>
+                                <span>{{ $row['lineItem']->staffProfile?->name ?? 'No staff' }} <span style="color:#94A19D">(servicing {{ Format::number((float) $row['servicingPercent'], 0) }}%)</span></span>
+                                <span class="sfp-mono">{{ Format::money((float) $row['servicingAmount']) }}</span>
                             </div>
                             @if ($row['referrerAmount'] !== null)
                                 <div style="display:flex;justify-content:space-between">
-                                    <span>{{ $row['lineItem']->referredByStaffProfile?->name }} <span style="color:#94A19D">(referring {{ number_format((float) $row['referringPercent'], 0) }}%)</span></span>
-                                    <span class="sfp-mono">&#8377;{{ number_format((float) $row['referrerAmount'], 2) }}</span>
+                                    <span>{{ $row['lineItem']->referredByStaffProfile?->name }} <span style="color:#94A19D">(referring {{ Format::number((float) $row['referringPercent'], 0) }}%)</span></span>
+                                    <span class="sfp-mono">{{ Format::money((float) $row['referrerAmount']) }}</span>
                                 </div>
                             @endif
                         </div>
@@ -172,7 +172,7 @@
                         <div style="padding:10px 0;border-bottom:1px solid #EDF1F0;font-size:13.5px">
                             <div style="display:flex;justify-content:space-between">
                                 <span style="color:#66736F">Refund</span>
-                                <span class="sfp-mono">&#8377;{{ number_format($refund->amount, 2) }}</span>
+                                <span class="sfp-mono">{{ Format::money($refund->amount) }}</span>
                             </div>
                             <div style="color:#94A19D;font-size:12.5px;margin-top:3px">{{ $refund->reason }}</div>
                         </div>
@@ -221,10 +221,10 @@
                             @elseif ($entry->field === 'referring_staff')
                                 <div style="color:#66736F">Referred by changed: <span style="color:#3A4744">{{ $entry->old_value }}</span> &rarr; <span style="color:#3A4744">{{ $entry->new_value }}</span></div>
                             @elseif ($entry->field === 'bill_date')
-                                <div style="color:#66736F">Bill date changed: <span style="color:#3A4744">{{ $entry->old_value }}</span> &rarr; <span style="color:#3A4744">{{ $entry->new_value }}</span></div>
+                                <div style="color:#66736F">Bill date changed: <span style="color:#3A4744">{{ Format::date($entry->old_value) }}</span> &rarr; <span style="color:#3A4744">{{ Format::date($entry->new_value) }}</span></div>
                             @endif
                             <div style="color:#94A19D;font-size:11.5px;margin-top:2px">
-                                {{ $entry->created_at->format('d M Y, h:i A') }}
+                                {{ $entry->created_at->format(Format::DateTimeFormat) }}
                                 @if ($entry->changedBy)
                                     &middot; by {{ $entry->changedBy->name }}
                                 @endif

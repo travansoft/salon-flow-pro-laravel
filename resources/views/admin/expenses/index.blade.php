@@ -6,7 +6,7 @@
     <div class="sfp-page-header">
         <div>
             <h1 class="sfp-page-title">Expenses</h1>
-            <p class="sfp-page-subtitle">{{ $from->format('d M Y') }} &ndash; {{ $to->format('d M Y') }} &middot; {{ $expenses->count() }} expenses: <span class="sfp-mono">&#8377;{{ number_format((float) $total, 2) }}</span></p>
+            <p class="sfp-page-subtitle">{{ $from->format('d M Y') }} &ndash; {{ $to->format('d M Y') }} &middot; {{ $expenses->count() }} expenses: <span class="sfp-mono">{{ Format::money((float) $total) }}</span></p>
         </div>
         <div class="sfp-row">
             @can('dashboard.view')
@@ -68,9 +68,9 @@
                 <span style="font-size:13.5px">{{ $expense->party_name ?: '—' }}</span>
                 <span class="sfp-mono" style="font-size:12.5px;color:#66736F">{{ $expense->gst_number ?: '—' }}</span>
                 <span style="font-size:13.5px;color:#66736F">{{ $expense->category?->name ?: 'Uncategorised' }}</span>
-                <span class="sfp-mono" style="font-size:13.5px">&#8377;{{ number_format($expense->base_amount, 2) }}</span>
-                <span class="sfp-mono" style="font-size:13.5px">&#8377;{{ number_format($expense->gst_amount, 2) }}</span>
-                <span class="sfp-mono" style="font-size:13.5px">&#8377;{{ number_format($expense->amount, 2) }}</span>
+                <span class="sfp-mono" style="font-size:13.5px">{{ Format::money($expense->base_amount) }}</span>
+                <span class="sfp-mono" style="font-size:13.5px">{{ Format::money($expense->gst_amount) }}</span>
+                <span class="sfp-mono" style="font-size:13.5px">{{ Format::money($expense->amount) }}</span>
                 <span style="font-size:13.5px;color:#66736F">{{ $expense->expense_date->format('d M Y') }}</span>
                 <a href="{{ $tenantUrl->route('expenses.show', $expense) }}" style="font-size:12.5px;color:#9F005D">View</a>
             </div>

@@ -102,7 +102,7 @@
             <div class="sfp-card-title" style="margin-top: 20px;">Compensation &amp; documents</div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; font-size: 13.5px; color: #66736F;">
                 @if ($staff->base_salary)
-                    <div><strong>Base salary:</strong> &#8377;{{ number_format((float) $staff->base_salary, 2) }}</div>
+                    <div><strong>Base salary:</strong> {{ Format::money((float) $staff->base_salary) }}</div>
                 @endif
                 @if ($staff->bank_account_number)
                     <div><strong>Bank account:</strong> {{ $staff->bank_account_number }} ({{ $staff->bank_ifsc }})</div>

@@ -4,6 +4,7 @@ namespace App\Services\SuperAdmin;
 
 use App\Models\Tenant;
 use App\Repositories\Contracts\PlatformAnalyticsRepositoryInterface;
+use App\Services\Formatter;
 use App\Services\PlanPricing;
 use Illuminate\Support\Carbon;
 
@@ -137,7 +138,7 @@ class PlatformDashboardService
                 'label' => $month->format('M'),
                 'value' => $amount,
                 'display' => $amount >= 1000 ? round($amount / 1000, 1).'k' : (string) round($amount),
-                'title' => "{$month->format('M Y')}: ₹".number_format($amount, 2),
+                'title' => "{$month->format('M Y')}: ".Formatter::money($amount),
                 'month' => $month->format('Y-m'),
             ];
         }

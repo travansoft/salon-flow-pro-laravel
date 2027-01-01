@@ -72,8 +72,8 @@
             @else
                 <p style="font-size:14px;margin:0 0 14px">
                     <strong>{{ $result['bills'] }}</strong> bill(s), <strong>{{ $result['lines'] }}</strong> line(s) will change.
-                    Total GST goes from <span class="sfp-mono">&#8377;{{ number_format((float) $result['taxBefore'], 2) }}</span>
-                    to <span class="sfp-mono">&#8377;{{ number_format((float) $result['taxAfter'], 2) }}</span>.
+                    Total GST goes from <span class="sfp-mono">{{ Format::money((float) $result['taxBefore']) }}</span>
+                    to <span class="sfp-mono">{{ Format::money((float) $result['taxAfter']) }}</span>.
                     Customer totals stay the same.
                 </p>
 
@@ -89,9 +89,9 @@
                         <div class="sfp-table-row" style="grid-template-columns:1.4fr 1fr 1fr 1fr 1fr">
                             <span style="font-size:13.5px">{{ $row['invoice'] }}</span>
                             <span style="font-size:13.5px">{{ $row['date'] }}</span>
-                            <span class="sfp-mono" style="text-align:right">&#8377;{{ number_format((float) $row['taxBefore'], 2) }}</span>
-                            <span class="sfp-mono" style="text-align:right">&#8377;{{ number_format((float) $row['taxAfter'], 2) }}</span>
-                            <span class="sfp-mono" style="text-align:right">&#8377;{{ number_format((float) $row['total'], 2) }}</span>
+                            <span class="sfp-mono" style="text-align:right">{{ Format::money((float) $row['taxBefore']) }}</span>
+                            <span class="sfp-mono" style="text-align:right">{{ Format::money((float) $row['taxAfter']) }}</span>
+                            <span class="sfp-mono" style="text-align:right">{{ Format::money((float) $row['total']) }}</span>
                         </div>
                     @endforeach
                 </div>

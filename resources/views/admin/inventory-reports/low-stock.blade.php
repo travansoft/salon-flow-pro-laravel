@@ -50,12 +50,12 @@
                     @endif
                 </div>
                 <span style="font-size:13.5px;color:#66736F">{{ $product->category?->name ?: 'Uncategorised' }}</span>
-                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ number_format($product->quantity_on_hand, 2) }} {{ $product->unit }}</span>
-                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ number_format($product->reorder_level, 2) }} {{ $product->unit }}</span>
-                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ number_format($suggested, 2) }} {{ $product->unit }}</span>
+                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ Format::quantity($product->quantity_on_hand, $product->unit) }}</span>
+                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ Format::quantity($product->reorder_level, $product->unit) }}</span>
+                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ Format::quantity($suggested, $product->unit) }}</span>
                 <div style="font-size:12.5px;color:#66736F">
                     {{ $stats['last_counted_at'] ? \Illuminate\Support\Carbon::parse($stats['last_counted_at'])->format('d M Y') : 'Never' }}
-                    <div class="sfp-mono" style="font-size:11.5px;color:#94A19D">{{ number_format((float) $stats['usage_since_count'], 2) }} est. used since</div>
+                    <div class="sfp-mono" style="font-size:11.5px;color:#94A19D">{{ Format::number((float) $stats['usage_since_count']) }} est. used since</div>
                 </div>
                 <div style="display:flex;align-items:center;gap:14px">
                     @can('inventory.edit')
@@ -92,7 +92,7 @@
                             </div>
 
                             <div class="modal-body">
-                                <p style="font-size:13px;color:#66736F;margin:0 0 12px">System stock is {{ number_format($product->quantity_on_hand, 2) }} {{ $product->unit }}. Enter what is actually on the shelf and the system figure is reset to it. A count never counts as a purchase.</p>
+                                <p style="font-size:13px;color:#66736F;margin:0 0 12px">System stock is {{ Format::quantity($product->quantity_on_hand, $product->unit) }}. Enter what is actually on the shelf and the system figure is reset to it. A count never counts as a purchase.</p>
 
                                 <div class="sfp-field">
                                     <label class="sfp-label">Counted quantity ({{ $product->unit }})</label>

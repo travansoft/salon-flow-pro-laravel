@@ -8,6 +8,7 @@ use App\Models\Bill;
 use App\Models\BridalEngagement;
 use App\Repositories\Contracts\BillRepositoryInterface;
 use App\Services\BridalEngagementService;
+use App\Services\Formatter;
 use App\Services\TenantUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -48,8 +49,8 @@ class BridalEngagementBillsController extends Controller
                 'invoice_number' => $bill->invoiceNumber(),
                 'client' => $bill->client?->name,
                 'date' => $bill->created_at->format('d M Y'),
-                'total' => number_format((float) $bill->total, 2),
-                'paid' => number_format((float) $bill->amount_paid, 2),
+                'total' => Formatter::money($bill->total),
+                'paid' => Formatter::money($bill->amount_paid),
                 'status' => ucfirst($bill->status),
                 'unavailable_reason' => $unavailableReason,
             ],

@@ -29,15 +29,15 @@
         <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">
             <div>
                 <div class="sfp-label" style="margin-bottom:6px">Amount (excl. GST)</div>
-                <div class="sfp-mono" style="font-size:20px">&#8377;{{ number_format($expense->base_amount, 2) }}</div>
+                <div class="sfp-mono" style="font-size:20px">{{ Format::money($expense->base_amount) }}</div>
             </div>
             <div>
                 <div class="sfp-label" style="margin-bottom:6px">GST</div>
-                <div class="sfp-mono" style="font-size:20px">&#8377;{{ number_format($expense->gst_amount, 2) }}</div>
+                <div class="sfp-mono" style="font-size:20px">{{ Format::money($expense->gst_amount) }}</div>
             </div>
             <div>
                 <div class="sfp-label" style="margin-bottom:6px">Total</div>
-                <div class="sfp-mono" style="font-size:20px">&#8377;{{ number_format($expense->amount, 2) }}</div>
+                <div class="sfp-mono" style="font-size:20px">{{ Format::money($expense->amount) }}</div>
             </div>
             <div>
                 <div class="sfp-label" style="margin-bottom:6px">Party</div>
@@ -53,7 +53,7 @@
             </div>
             <div>
                 <div class="sfp-label" style="margin-bottom:6px">Entered on</div>
-                <div class="sfp-mono" style="font-size:20px">{{ $expense->created_at->format('d M Y, h:i A') }}</div>
+                <div class="sfp-mono" style="font-size:20px">{{ $expense->created_at->format(Format::DateTimeFormat) }}</div>
             </div>
             <div>
                 <div class="sfp-label" style="margin-bottom:6px">Type</div>

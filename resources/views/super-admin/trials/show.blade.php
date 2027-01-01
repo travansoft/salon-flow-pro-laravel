@@ -48,7 +48,7 @@
                         <span class="sfp-list-sub">&rarr; {{ $event->new_ends_at?->format('d M Y') }}</span>
                         <div class="sfp-list-sub">{{ $event->reason }}</div>
                     </span>
-                    <span class="sfp-list-sub" style="text-align: right;">{{ $event->created_at->format('d M Y, H:i') }}<br>{{ $event->actor_name ?? 'System' }}</span>
+                    <span class="sfp-list-sub" style="text-align: right;">{{ $event->created_at->format(Format::DateTimeFormat) }}<br>{{ $event->actor_name ?? 'System' }}</span>
                 </div>
             @empty
                 <p class="sfp-empty-note">This trial has not been extended.</p>

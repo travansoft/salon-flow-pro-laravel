@@ -21,7 +21,7 @@
         @foreach (['taxable' => 'Taxable value', 'cgst' => 'CGST', 'sgst' => 'SGST', 'igst' => 'IGST', 'tax' => 'Total tax'] as $key => $label)
             <div class="sfp-card">
                 <div class="sfp-label" style="margin-bottom:12px">{{ $label }}</div>
-                <div class="sfp-heading" style="font-size:26px;line-height:1">&#8377;{{ number_format((float) $totals[$key], 2) }}</div>
+                <div class="sfp-heading" style="font-size:26px;line-height:1">{{ Format::money((float) $totals[$key]) }}</div>
             </div>
         @endforeach
     </div>
@@ -33,10 +33,10 @@
         @forelse ($rateSummary as $rate => $amounts)
             <div style="display:grid;grid-template-columns:repeat(5,1fr);padding:13px 20px;border-bottom:1px solid #EDF1F0;font-size:13.5px">
                 <span>{{ (float) $rate }}%</span>
-                <span class="sfp-mono" style="text-align:right">&#8377;{{ number_format((float) $amounts['taxable'], 2) }}</span>
-                <span class="sfp-mono" style="text-align:right">&#8377;{{ number_format((float) $amounts['cgst'], 2) }}</span>
-                <span class="sfp-mono" style="text-align:right">&#8377;{{ number_format((float) $amounts['sgst'], 2) }}</span>
-                <span class="sfp-mono" style="text-align:right">&#8377;{{ number_format((float) $amounts['igst'], 2) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::money((float) $amounts['taxable']) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::money((float) $amounts['cgst']) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::money((float) $amounts['sgst']) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::money((float) $amounts['igst']) }}</span>
             </div>
         @empty
             <div style="padding:20px;color:#94A19D;font-size:13.5px">No invoices in this month.</div>
@@ -54,11 +54,11 @@
                 <span style="color:#66736F">{{ $invoice['date']->format('d M Y') }}</span>
                 <span>{{ $invoice['client'] }}</span>
                 <span class="sfp-mono" style="font-size:12.5px">{{ $invoice['gstin'] ?? '-' }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ number_format((float) $invoice['taxable'], 2) }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ number_format((float) $invoice['cgst'], 2) }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ number_format((float) $invoice['sgst'], 2) }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ number_format((float) $invoice['igst'], 2) }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ number_format((float) $invoice['total'], 2) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $invoice['taxable']) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $invoice['cgst']) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $invoice['sgst']) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $invoice['igst']) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $invoice['total']) }}</span>
             </div>
         @empty
             <div style="padding:20px;color:#94A19D;font-size:13.5px">No invoices in this month.</div>

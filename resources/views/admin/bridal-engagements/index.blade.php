@@ -51,10 +51,10 @@
                     <div style="display:flex;gap:12px;padding:13px 15px;border-radius:13px;background:#F6E7EF;border:1px solid #EBCFDF">
                         <span class="sfp-mono" style="font-size:10px;color:#9F005D;width:42px;flex:none;padding-top:3px">AMOUNT</span>
                         <div style="font-size:13px;line-height:1.5">
-                            Total {{ number_format((float) $engagement->total_amount, 2) }}
-                            &middot; Advance {{ number_format((float) $engagement->advance_amount, 2) }}
-                            &middot; Balance {{ number_format((float) $engagement->balanceAmount(), 2) }}
-                            &middot; Billed {{ number_format((float) $engagement->billedAmount(), 2) }}
+                            <div>Total {{ Format::money($engagement->total_amount) }}</div>
+                            <div>Advance {{ Format::money($engagement->advance_amount) }}</div>
+                            <div>Balance {{ Format::money($engagement->balanceAmount()) }}</div>
+                            <div>Billed {{ Format::money($engagement->billedAmount()) }}</div>
                         </div>
                     </div>
                 </div>

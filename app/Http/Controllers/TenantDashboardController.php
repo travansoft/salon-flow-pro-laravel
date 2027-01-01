@@ -6,6 +6,7 @@ use App\Http\Requests\Dashboard\DashboardRangeRequest;
 use App\Repositories\Contracts\ProductRepositoryInterface;
 use App\Services\BillDraftService;
 use App\Services\DashboardService;
+use App\Services\Formatter;
 use App\Services\MembershipService;
 use App\Services\ReportService;
 use App\Services\SalesInsightsService;
@@ -38,7 +39,7 @@ class TenantDashboardController extends Controller
                 'label' => $day['label'],
                 'value' => $day['amount'],
                 'display' => $day['short'],
-                'title' => '₹'.number_format((float) $day['amount'], 2),
+                'title' => Formatter::money((float) $day['amount']),
             ], $insights['dailyRevenue']),
             'footfallPoints' => array_map(fn (array $day): array => [
                 'label' => $day['label'],

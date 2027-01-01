@@ -20,7 +20,7 @@
 
     @if($returned_transaction)
         @if($returned_transaction->status === \App\Enums\GatewayTransactionStatus::Success)
-            <div class="sfp-alert-success">Payment of &#8377;{{ number_format($returned_transaction->amount, 2) }} received. Your validity has been extended. Order {{ $returned_transaction->order_id }}.</div>
+            <div class="sfp-alert-success">Payment of {{ Format::money($returned_transaction->amount) }} received. Your validity has been extended. Order {{ $returned_transaction->order_id }}.</div>
         @elseif($returned_transaction->status === \App\Enums\GatewayTransactionStatus::Failed)
             <div class="sfp-alert-error">Payment failed{{ $returned_transaction->response_message ? ': '.$returned_transaction->response_message : '' }}. Nothing was charged to you for order {{ $returned_transaction->order_id }}; please try again.</div>
         @else

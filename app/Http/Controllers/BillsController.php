@@ -16,6 +16,7 @@ use App\Repositories\Contracts\BillRepositoryInterface;
 use App\Repositories\Contracts\StaffProfileRepositoryInterface;
 use App\Services\BillDraftService;
 use App\Services\BillingService;
+use App\Services\Formatter;
 use App\Services\IncentiveService;
 use App\Services\QuickBillService;
 use App\Services\TenantContext;
@@ -81,7 +82,7 @@ class BillsController extends Controller
             $bill->client->name,
             $bill->client->phone,
             $bill->createdBy->name ?? '',
-            $bill->created_at->format('d M Y, h:i A'),
+            $bill->created_at->format(Formatter::DateTimeFormat),
             (float) $bill->total,
             (float) $bill->amount_paid,
             ucfirst($bill->status),

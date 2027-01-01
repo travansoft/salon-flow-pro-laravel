@@ -22,16 +22,16 @@
         <p><strong>Status:</strong> <span class="sfp-pill {{ $transaction->status->pill() }}">{{ $transaction->status->label() }}</span></p>
         <p><strong>Salon:</strong> <a href="{{ $superAdminUrl->route('superAdmin.tenants.show', $transaction->tenant) }}">{{ $transaction->tenant->name }}</a></p>
         <p><strong>Plan:</strong> {{ $transaction->plan?->name ?? '—' }} ({{ $transaction->months }} {{ $transaction->months === 1 ? 'month' : 'months' }}, {{ $transaction->period }})</p>
-        <p><strong>Amount:</strong> &#8377;{{ number_format($transaction->amount, 2) }} (GST &#8377;{{ number_format($transaction->gst_amount, 2) }})</p>
-        <p><strong>Refunded:</strong> &#8377;{{ number_format($transaction->refunded_amount, 2) }}</p>
+        <p><strong>Amount:</strong> {{ Format::money($transaction->amount) }} (GST {{ Format::money($transaction->gst_amount) }})</p>
+        <p><strong>Refunded:</strong> {{ Format::money($transaction->refunded_amount) }}</p>
         <p><strong>Gateway:</strong> {{ ucfirst($transaction->gateway) }}</p>
         <p><strong>Gateway transaction id:</strong> <span class="sfp-mono">{{ $transaction->gateway_txn_id ?? '—' }}</span></p>
         <p><strong>Bank transaction id:</strong> <span class="sfp-mono">{{ $transaction->bank_txn_id ?? '—' }}</span></p>
         <p><strong>Payment mode:</strong> {{ $transaction->payment_mode ?? '—' }}</p>
         <p><strong>Gateway response:</strong> {{ $transaction->response_code ?? '—' }} {{ $transaction->response_message }}</p>
-        <p><strong>Started:</strong> {{ $transaction->created_at->format('d M Y, H:i') }}</p>
-        <p><strong>Paid:</strong> {{ $transaction->paid_at?->format('d M Y, H:i') ?? '—' }}</p>
-        <p><strong>Last checked:</strong> {{ $transaction->last_checked_at?->format('d M Y, H:i') ?? 'Never' }}</p>
+        <p><strong>Started:</strong> {{ $transaction->created_at->format(Format::DateTimeFormat) }}</p>
+        <p><strong>Paid:</strong> {{ $transaction->paid_at?->format(Format::DateTimeFormat) ?? '—' }}</p>
+        <p><strong>Last checked:</strong> {{ $transaction->last_checked_at?->format(Format::DateTimeFormat) ?? 'Never' }}</p>
     </div>
 
     @if($transaction->isSuccessful())
@@ -41,7 +41,7 @@
                 <form action="{{ $superAdminUrl->route('superAdmin.paymentTransactions.refund', $transaction) }}" method="POST" style="max-width: 460px;">
                     @csrf
                     <div class="sfp-field">
-                        <label class="sfp-label">Amount (max &#8377;{{ number_format($transaction->refundable_amount, 2) }}) *</label>
+                        <label class="sfp-label">Amount (max {{ Format::money($transaction->refundable_amount) }}) *</label>
                         <input type="number" step="0.01" min="0.01" max="{{ $transaction->refundable_amount }}" name="amount" class="sfp-input" value="{{ old('amount', $transaction->refundable_amount) }}">
                         @error('amount')
                             <span class="sfp-invalid-feedback">{{ $message }}</span>
@@ -75,9 +75,9 @@
             </div>
             @foreach($transaction->refunds as $refund)
                 <div class="sfp-table-row" style="grid-template-columns: 1.5fr 1.5fr 1fr 1fr 2fr;">
-                    <div>{{ $refund->created_at->format('d M Y, H:i') }}</div>
+                    <div>{{ $refund->created_at->format(Format::DateTimeFormat) }}</div>
                     <div class="sfp-mono" style="font-size: 12.5px;">{{ $refund->ref_id }}</div>
-                    <div>&#8377;{{ number_format($refund->amount, 2) }}</div>
+                    <div>{{ Format::money($refund->amount) }}</div>
                     <div><span class="sfp-pill {{ $refund->status->pill() }}">{{ $refund->status->label() }}</span></div>
                     <div style="font-size: 13px;">{{ $refund->reason }}{{ $refund->response_message ? ' — '.$refund->response_message : '' }}</div>
                 </div>

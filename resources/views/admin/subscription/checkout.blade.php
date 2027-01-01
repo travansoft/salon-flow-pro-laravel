@@ -6,7 +6,7 @@
     <div class="sfp-page-header">
         <div>
             <h1 class="sfp-page-title">Complete your payment</h1>
-            <p class="sfp-page-subtitle">Order {{ $transaction->order_id }} &middot; &#8377;{{ number_format($transaction->amount, 2) }}</p>
+            <p class="sfp-page-subtitle">Order {{ $transaction->order_id }} &middot; {{ Format::money($transaction->amount) }}</p>
         </div>
     </div>
 

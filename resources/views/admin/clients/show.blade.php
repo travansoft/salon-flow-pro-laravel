@@ -71,11 +71,11 @@
                 <span style="font-size:14px">{{ $row['service_name'] }}</span>
                 <span style="font-size:14px;color:#66736F">{{ $row['staff_name'] ?? '—' }}</span>
                 <span class="sfp-mono">
-                    ₹{{ number_format($row['unit_price'], 2) }}
+                    {{ Format::money($row['unit_price']) }}
                     @if ($row['price_change'] === 'up')
-                        <span style="color:#C0392B" title="Was ₹{{ number_format($row['previous_price'], 2) }}"><i class="bi bi-arrow-up"></i> was ₹{{ number_format($row['previous_price'], 2) }}</span>
+                        <span style="color:#C0392B" title="Was {{ Format::money($row['previous_price']) }}"><i class="bi bi-arrow-up"></i> was {{ Format::money($row['previous_price']) }}</span>
                     @elseif ($row['price_change'] === 'down')
-                        <span style="color:#2E7D5B" title="Was ₹{{ number_format($row['previous_price'], 2) }}"><i class="bi bi-arrow-down"></i> was ₹{{ number_format($row['previous_price'], 2) }}</span>
+                        <span style="color:#2E7D5B" title="Was {{ Format::money($row['previous_price']) }}"><i class="bi bi-arrow-down"></i> was {{ Format::money($row['previous_price']) }}</span>
                     @endif
                 </span>
             </div>
@@ -98,7 +98,7 @@
 
                 @forelse ($client->appointments as $appointment)
                     <div class="sfp-table-row" style="grid-template-columns:160px 1fr 140px">
-                        <span class="sfp-mono" style="font-size:13px;color:#66736F">{{ $appointment->start_at->format('d M Y, H:i') }}</span>
+                        <span class="sfp-mono" style="font-size:13px;color:#66736F">{{ $appointment->start_at->format(Format::DateTimeFormat) }}</span>
                         <span style="font-size:14px">{{ $appointment->services->pluck('name')->join(', ') }}</span>
                         <span class="sfp-pill sfp-pill-blue">{{ ucfirst(str_replace('_', ' ', $appointment->status)) }}</span>
                     </div>

@@ -18,18 +18,18 @@
     <div class="sfp-kpi-grid">
         <a class="sfp-card sfp-kpi" href="{{ $superAdminUrl->route('superAdmin.tenants.index', ['subscription' => 'active']) }}">
             <div class="sfp-label">MRR</div>
-            <div class="sfp-heading sfp-kpi-value">&#8377;{{ number_format($mrr) }}</div>
-            <div class="sfp-kpi-note">ARR &#8377;{{ number_format($arr) }} &middot; {{ $payingSubscribers }} paying &middot; ARPA &#8377;{{ number_format($arpa) }}</div>
+            <div class="sfp-heading sfp-kpi-value">{{ Format::money($mrr, 0) }}</div>
+            <div class="sfp-kpi-note">ARR {{ Format::money($arr, 0) }} &middot; {{ $payingSubscribers }} paying &middot; ARPA {{ Format::money($arpa, 0) }}</div>
         </a>
 
         <a class="sfp-card sfp-kpi" href="{{ $superAdminUrl->route('superAdmin.revenue.index') }}">
             <div class="sfp-label">Collected ({{ strtolower($periods[$period]['label']) }})</div>
-            <div class="sfp-heading sfp-kpi-value">&#8377;{{ number_format($revenue) }}</div>
+            <div class="sfp-heading sfp-kpi-value">{{ Format::money($revenue, 0) }}</div>
             <div class="sfp-kpi-note">
                 @if ($revenueChange === null)
                     No prior period to compare
                 @else
-                    <span class="{{ $revenueChange >= 0 ? 'sfp-delta-up' : 'sfp-delta-down' }}">{{ $revenueChange >= 0 ? '↑' : '↓' }} {{ number_format(abs($revenueChange), 1) }}%</span> vs previous &middot; {{ $payingTenants }} tenants paid
+                    <span class="{{ $revenueChange >= 0 ? 'sfp-delta-up' : 'sfp-delta-down' }}">{{ $revenueChange >= 0 ? '↑' : '↓' }} {{ Format::number(abs($revenueChange), 1) }}%</span> vs previous &middot; {{ $payingTenants }} tenants paid
                 @endif
             </div>
         </a>
@@ -41,14 +41,14 @@
                 @if ($signupsChange === null)
                     No prior period to compare
                 @else
-                    <span class="{{ $signupsChange >= 0 ? 'sfp-delta-up' : 'sfp-delta-down' }}">{{ $signupsChange >= 0 ? '↑' : '↓' }} {{ number_format(abs($signupsChange), 1) }}%</span> vs previous
+                    <span class="{{ $signupsChange >= 0 ? 'sfp-delta-up' : 'sfp-delta-down' }}">{{ $signupsChange >= 0 ? '↑' : '↓' }} {{ Format::number(abs($signupsChange), 1) }}%</span> vs previous
                 @endif
             </div>
         </a>
 
         <a class="sfp-card sfp-kpi" href="{{ $superAdminUrl->route('superAdmin.tenants.index', ['paid' => 1, 'from' => $from->toDateString(), 'to' => $to->toDateString()]) }}">
             <div class="sfp-label">Signup → paid</div>
-            <div class="sfp-heading sfp-kpi-value">{{ $conversionRate === null ? '—' : number_format($conversionRate, 1).'%' }}</div>
+            <div class="sfp-heading sfp-kpi-value">{{ $conversionRate === null ? '—' : Format::number($conversionRate, 1).'%' }}</div>
             <div class="sfp-kpi-note">of this period's signups have paid</div>
         </a>
 
@@ -79,7 +79,7 @@
                 <a class="sfp-meter-row" href="{{ $superAdminUrl->route('superAdmin.tenants.index', ['from' => $from->toDateString(), 'to' => $to->toDateString(), 'paid' => $step['label'] === 'Paid' ? 1 : null]) }}">
                     <div class="sfp-meter-head">
                         <span>{{ $step['label'] }}</span>
-                        <span class="sfp-mono">{{ $step['count'] }}@if ($funnel[0]['count'] > 0) &middot; {{ number_format($step['count'] / $funnelPeak * 100) }}%@endif</span>
+                        <span class="sfp-mono">{{ $step['count'] }}@if ($funnel[0]['count'] > 0) &middot; {{ Format::number($step['count'] / $funnelPeak * 100, 0) }}%@endif</span>
                     </div>
                     <div class="sfp-meter-track"><div class="sfp-meter-fill" style="width: {{ $step['count'] / $funnelPeak * 100 }}%"></div></div>
                 </a>
@@ -115,7 +115,7 @@
                 <a class="sfp-meter-row" href="{{ $superAdminUrl->route('superAdmin.tenants.index', ['subscription' => 'active', 'plan' => $plan['plan_id']]) }}">
                     <div class="sfp-meter-head">
                         <span>{{ $plan['name'] }} <span class="sfp-list-sub">{{ $plan['count'] }} {{ Str::plural('tenant', $plan['count']) }}</span></span>
-                        <span class="sfp-mono">&#8377;{{ number_format($plan['mrr']) }}</span>
+                        <span class="sfp-mono">{{ Format::money($plan['mrr'], 0) }}</span>
                     </div>
                     <div class="sfp-meter-track"><div class="sfp-meter-fill" style="width: {{ $mrr > 0 ? $plan['mrr'] / $mrr * 100 : 0 }}%"></div></div>
                 </a>
@@ -157,7 +157,7 @@
             @forelse ($topPayers as $payer)
                 <a class="sfp-list-row" href="{{ $superAdminUrl->route('superAdmin.tenants.show', $payer['tenant_id']) }}">
                     <span>{{ $payer['name'] }}<div class="sfp-list-sub">{{ $payer['payments'] }} {{ Str::plural('payment', $payer['payments']) }}</div></span>
-                    <span class="sfp-mono">&#8377;{{ number_format($payer['amount']) }}</span>
+                    <span class="sfp-mono">{{ Format::money($payer['amount'], 0) }}</span>
                 </a>
             @empty
                 <p class="sfp-empty-note">No payments in this period.</p>
@@ -173,7 +173,7 @@
                 <div class="sfp-meter-row">
                     <div class="sfp-meter-head">
                         <span>{{ $row['name'] }} <span class="sfp-list-sub">{{ $row['payments'] }} {{ Str::plural('payment', $row['payments']) }}</span></span>
-                        <span class="sfp-mono">&#8377;{{ number_format($row['amount']) }}</span>
+                        <span class="sfp-mono">{{ Format::money($row['amount'], 0) }}</span>
                     </div>
                     <div class="sfp-meter-track"><div class="sfp-meter-fill" style="width: {{ $row['amount'] / $planPeak * 100 }}%"></div></div>
                 </div>
@@ -188,8 +188,8 @@
             @forelse ($revenueByMethod as $method => $row)
                 <div class="sfp-meter-row">
                     <div class="sfp-meter-head">
-                        <span style="text-transform: capitalize;">{{ $method }} <span class="sfp-list-sub">{{ $row['payments'] }}</span></span>
-                        <span class="sfp-mono">&#8377;{{ number_format($row['amount']) }}</span>
+                        <span>{{ Format::paymentMethod($method) }} <span class="sfp-list-sub">{{ $row['payments'] }}</span></span>
+                        <span class="sfp-mono">{{ Format::money($row['amount'], 0) }}</span>
                     </div>
                     <div class="sfp-meter-track"><div class="sfp-meter-fill" style="width: {{ $row['amount'] / $methodPeak * 100 }}%"></div></div>
                 </div>

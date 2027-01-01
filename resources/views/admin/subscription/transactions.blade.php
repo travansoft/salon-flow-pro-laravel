@@ -22,14 +22,14 @@
         </div>
         @forelse($transactions as $transaction)
             <div class="sfp-table-row" style="grid-template-columns:1.2fr 1.6fr 1fr 1fr 1fr 1.2fr">
-                <span style="font-size:13.5px">{{ $transaction->created_at->format('d M Y, H:i') }}</span>
+                <span style="font-size:13.5px">{{ $transaction->created_at->format(Format::DateTimeFormat) }}</span>
                 <span class="sfp-mono" style="font-size:12.5px">{{ $transaction->order_id }}</span>
-                <span style="font-size:13.5px">&#8377;{{ number_format($transaction->amount, 2) }}<br><small class="text-muted">{{ $transaction->plan?->name }} / {{ $transaction->months }} {{ $transaction->months === 1 ? 'month' : 'months' }}</small></span>
+                <span style="font-size:13.5px">{{ Format::money($transaction->amount) }}<br><small class="text-muted">{{ $transaction->plan?->name }} / {{ $transaction->months }} {{ $transaction->months === 1 ? 'month' : 'months' }}</small></span>
                 <span style="font-size:13.5px">{{ $transaction->payment_mode ?? '—' }}</span>
                 <span>
                     <span class="sfp-pill {{ $transaction->status->pill() }}">{{ $transaction->status->label() }}</span>
                     @if((float) $transaction->refunded_amount > 0)
-                        <br><small class="text-muted">Refunded &#8377;{{ number_format($transaction->refunded_amount, 2) }}</small>
+                        <br><small class="text-muted">Refunded {{ Format::money($transaction->refunded_amount) }}</small>
                     @endif
                 </span>
                 <span>

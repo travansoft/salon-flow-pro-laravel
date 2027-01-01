@@ -27,7 +27,7 @@
         @forelse ($plans as $plan)
             <div class="sfp-table-row" style="grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 2fr;">
                 <div>{{ $plan->name }} <span style="color: #94A19D;">({{ $plan->slug }})</span></div>
-                <div>&#8377;{{ $plan->price_monthly }}</div>
+                <div>{{ Format::money($plan->price_monthly) }}</div>
                 <div>{{ $plan->price_yearly !== null ? '₹'.$plan->price_yearly : '—' }}</div>
                 <div>{{ $plan->max_users }} / {{ $plan->max_branches }}</div>
                 <div>{{ $tenantCounts[$plan->id] }}</div>

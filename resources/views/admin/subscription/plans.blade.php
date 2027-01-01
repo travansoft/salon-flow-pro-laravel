@@ -34,11 +34,11 @@
                                     <span class="sub-plan-badge">Most popular</span>
                                 @endif
                             </div>
-                            <div class="sub-plan-price">&#8377;{{ number_format($planQuote['base']) }}</div>
+                            <div class="sub-plan-price">{{ Format::money($planQuote['base'], 0) }}</div>
                             <div class="sub-plan-per">per {{ $planQuote['period'] === 'yearly' ? 'year' : 'month' }} + {{ $gst_percent }}% GST</div>
                             <div class="sub-plan-note">
                                 @if($planQuote['period'] === 'yearly' && $planQuote['saving'] > 0)
-                                    Save &#8377;{{ number_format($planQuote['saving']) }} a year
+                                    Save {{ Format::money($planQuote['saving'], 0) }} a year
                                 @endif
                             </div>
                             @if($tenant->plan_id === $plan->id)
@@ -57,9 +57,9 @@
                 @if($selected_quote)
                     <div class="sub-summary-row"><span>Plan</span><strong>{{ $selected_plan->name }}</strong></div>
                     <div class="sub-summary-row"><span>Billing</span><strong>{{ $selected_quote['period'] === 'yearly' ? 'Yearly (12 months)' : 'Monthly (1 month)' }}</strong></div>
-                    <div class="sub-summary-row"><span>Amount</span><span>&#8377;{{ number_format($selected_quote['base'], 2) }}</span></div>
-                    <div class="sub-summary-row"><span>GST ({{ $gst_percent }}%)</span><span>&#8377;{{ number_format($selected_quote['gst'], 2) }}</span></div>
-                    <div class="sub-summary-row sub-summary-total"><span>Total payable</span><strong>&#8377;{{ number_format($selected_quote['total'], 2) }}</strong></div>
+                    <div class="sub-summary-row"><span>Amount</span><span>{{ Format::money($selected_quote['base']) }}</span></div>
+                    <div class="sub-summary-row"><span>GST ({{ $gst_percent }}%)</span><span>{{ Format::money($selected_quote['gst']) }}</span></div>
+                    <div class="sub-summary-row sub-summary-total"><span>Total payable</span><strong>{{ Format::money($selected_quote['total']) }}</strong></div>
 
                     @can('subscription.manage')
                         @if($gateways->isEmpty())
@@ -84,7 +84,7 @@
                                     <input type="hidden" name="gateway" value="{{ $gateways->first()->code }}">
                                 @endif
 
-                                <button type="submit" class="sfp-btn-primary sub-submit">Pay &#8377;{{ number_format($selected_quote['total'], 2) }}</button>
+                                <button type="submit" class="sfp-btn-primary sub-submit">Pay {{ Format::money($selected_quote['total']) }}</button>
                                 <div class="sub-summary-hint">You will be taken to {{ $gateways->count() === 1 ? $gateways->first()->name : 'the payment gateway' }} to complete the payment securely.</div>
                             </form>
                         @endif

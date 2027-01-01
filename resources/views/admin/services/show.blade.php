@@ -22,8 +22,8 @@
         <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">
             <div>
                 <div class="sfp-label" style="margin-bottom:6px">Price ({{ $tenant->gst_inclusive ? 'incl. GST' : 'excl. GST' }})</div>
-                <div class="sfp-mono" style="font-size:20px">&#8377;{{ number_format($service->priceInclusiveOfTax((float) $tenant->default_gst_rate), 2) }}</div>
-                <div style="font-size:11.5px;color:#94A19D;margin-top:2px">&#8377;{{ number_format($service->exclusivePriceForDisplay((float) $tenant->default_gst_rate), 2) }} + {{ $service->effectiveTaxRate((float) $tenant->default_gst_rate) }}% GST</div>
+                <div class="sfp-mono" style="font-size:20px">{{ Format::money($service->priceInclusiveOfTax((float) $tenant->default_gst_rate)) }}</div>
+                <div style="font-size:11.5px;color:#94A19D;margin-top:2px">{{ Format::money($service->exclusivePriceForDisplay((float) $tenant->default_gst_rate)) }} + {{ $service->effectiveTaxRate((float) $tenant->default_gst_rate) }}% GST</div>
             </div>
             @if ($service->isProduct())
                 <div>
@@ -63,7 +63,7 @@
             @foreach ($service->comboItems as $comboItem)
                 <div class="sfp-table-row" style="grid-template-columns:1fr 1fr">
                     <span style="font-size:13.5px">{{ $comboItem->component->name }}</span>
-                    <span class="sfp-mono" style="font-size:13px">&#8377;{{ number_format($comboItem->price, 2) }}</span>
+                    <span class="sfp-mono" style="font-size:13px">{{ Format::money($comboItem->price) }}</span>
                 </div>
             @endforeach
         </div>
@@ -92,7 +92,7 @@
             @forelse ($usages as $usage)
                 <div class="sfp-table-row" style="grid-template-columns:2fr 1.4fr 1.4fr">
                     <span style="font-size:14px">{{ $usage->product->name }}</span>
-                    <span class="sfp-mono" style="font-size:13px">{{ number_format($usage->quantity_used, 2) }} {{ $usage->product->unit }}</span>
+                    <span class="sfp-mono" style="font-size:13px">{{ Format::quantity($usage->quantity_used, $usage->product->unit) }}</span>
                     <span style="display:flex;gap:6px;justify-content:flex-end">
                         @can('services.edit')
                             <button type="button" class="sfp-btn-outline" data-bs-toggle="modal" data-bs-target="#editServiceProductModal{{ $usage->id }}">Edit</button>
@@ -208,8 +208,8 @@
         </div>
         @forelse ($service->priceHistories()->latest('effective_from')->get() as $history)
             <div class="sfp-table-row" style="grid-template-columns:1fr 1fr 1fr">
-                <span class="sfp-mono" style="font-size:13px">&#8377;{{ number_format($history->price, 2) }}</span>
-                <span style="font-size:13.5px;color:#66736F">{{ $history->effective_from->format('d M Y, H:i') }}</span>
+                <span class="sfp-mono" style="font-size:13px">{{ Format::money($history->price) }}</span>
+                <span style="font-size:13.5px;color:#66736F">{{ $history->effective_from->format(Format::DateTimeFormat) }}</span>
                 <span style="font-size:13.5px;color:#66736F">{{ $history->changedBy?->name ?? '—' }}</span>
             </div>
         @empty

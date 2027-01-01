@@ -151,7 +151,7 @@
     <div class="divider"></div>
 
     <div class="totals-row"><span>Inv. No.</span><span>{{ $bill->invoiceNumber() }}</span></div>
-    <div class="totals-row"><span>Date</span><span>{{ $bill->created_at->format('d-M-Y h:i A') }}</span></div>
+    <div class="totals-row"><span>Date</span><span>{{ $bill->created_at->format(Format::DateTimeFormat) }}</span></div>
     @if ($bill->createdBy)
         <div class="totals-row"><span>Billed by</span><span>{{ $bill->createdBy->name }}</span></div>
     @endif
@@ -183,8 +183,8 @@
                         @endif
                     </td>
                     <td class="num">{{ $item->quantity }}</td>
-                    <td class="num">{{ number_format($item->unit_price, 2) }}</td>
-                    <td class="num">{{ number_format($item->line_total, 2) }}</td>
+                    <td class="num">{{ Format::number($item->unit_price) }}</td>
+                    <td class="num">{{ Format::number($item->line_total) }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -197,7 +197,7 @@
     <div class="summary-block">
         <div class="totals-row"><span>Item Qty</span><span>{{ $bill->lineItems->sum('quantity') }}</span></div>
         @if ($bill->discount_amount > 0)
-            <div class="totals-row"><span>Discount ({{ number_format($bill->discount_percent, 2) }}%)</span><span>&minus;{{ number_format($bill->discount_amount, 2) }}</span></div>
+            <div class="totals-row"><span>Discount ({{ Format::number($bill->discount_percent) }}%)</span><span>&minus;{{ Format::number($bill->discount_amount) }}</span></div>
         @endif
 
         @php
@@ -208,31 +208,31 @@
         @if ($showPerRateBreakdown)
             @foreach ($gstBreakdown as $rate => $amounts)
                 <div class="rate-heading bold">{{ $rate }}% GST</div>
-                <div class="totals-row indent"><span>Taxable</span><span>{{ number_format($amounts['taxable'], 2) }}</span></div>
+                <div class="totals-row indent"><span>Taxable</span><span>{{ Format::number($amounts['taxable']) }}</span></div>
                 @if (bccomp($amounts['igst'], '0', 2) > 0)
-                    <div class="totals-row indent"><span>IGST</span><span>{{ number_format($amounts['igst'], 2) }}</span></div>
+                    <div class="totals-row indent"><span>IGST</span><span>{{ Format::number($amounts['igst']) }}</span></div>
                 @else
                     @if (bccomp($amounts['cgst'], '0', 2) > 0)
-                        <div class="totals-row indent"><span>CGST</span><span>{{ number_format($amounts['cgst'], 2) }}</span></div>
+                        <div class="totals-row indent"><span>CGST</span><span>{{ Format::number($amounts['cgst']) }}</span></div>
                     @endif
                     @if (bccomp($amounts['sgst'], '0', 2) > 0)
-                        <div class="totals-row indent"><span>SGST</span><span>{{ number_format($amounts['sgst'], 2) }}</span></div>
+                        <div class="totals-row indent"><span>SGST</span><span>{{ Format::number($amounts['sgst']) }}</span></div>
                     @endif
                 @endif
             @endforeach
         @else
-            <div class="totals-row"><span>Taxable Amt</span><span>{{ number_format($bill->subtotal - $bill->discount_amount, 2) }}</span></div>
+            <div class="totals-row"><span>Taxable Amt</span><span>{{ Format::number($bill->subtotal - $bill->discount_amount) }}</span></div>
             @if ($gstBreakdown->isNotEmpty())
-                <div class="totals-row"><span>GST ({{ $gstBreakdown->keys()->first() }}%)</span><span>{{ number_format($bill->tax_amount, 2) }}</span></div>
+                <div class="totals-row"><span>GST ({{ $gstBreakdown->keys()->first() }}%)</span><span>{{ Format::number($bill->tax_amount) }}</span></div>
             @endif
             @if (bccomp($bill->igst_amount, '0', 2) > 0)
-                <div class="totals-row indent"><span>IGST</span><span>{{ number_format($bill->igst_amount, 2) }}</span></div>
+                <div class="totals-row indent"><span>IGST</span><span>{{ Format::number($bill->igst_amount) }}</span></div>
             @else
                 @if (bccomp($bill->cgst_amount, '0', 2) > 0)
-                    <div class="totals-row indent"><span>CGST</span><span>{{ number_format($bill->cgst_amount, 2) }}</span></div>
+                    <div class="totals-row indent"><span>CGST</span><span>{{ Format::number($bill->cgst_amount) }}</span></div>
                 @endif
                 @if (bccomp($bill->sgst_amount, '0', 2) > 0)
-                    <div class="totals-row indent"><span>SGST</span><span>{{ number_format($bill->sgst_amount, 2) }}</span></div>
+                    <div class="totals-row indent"><span>SGST</span><span>{{ Format::number($bill->sgst_amount) }}</span></div>
                 @endif
             @endif
         @endif
@@ -240,18 +240,18 @@
 
     <div class="divider"></div>
 
-    <div class="totals-row"><span>Total Amt</span><span>{{ number_format($bill->total, 2) }}</span></div>
+    <div class="totals-row"><span>Total Amt</span><span>{{ Format::number($bill->total) }}</span></div>
 
     <div class="divider"></div>
 
-    <div class="totals-row grand-total"><span>Bill Amount</span><span>&#8377;{{ number_format($bill->total, 2) }}</span></div>
+    <div class="totals-row grand-total"><span>Bill Amount</span><span>{{ Format::money($bill->total) }}</span></div>
 
     <div class="amount-words">{{ \App\Services\NumberToWords::rupees((float) $bill->total) }}</div>
 
     <div class="divider"></div>
 
-    <div class="totals-row"><span>Paid</span><span>{{ number_format($bill->amount_paid, 2) }}</span></div>
-    <div class="totals-row"><span>Balance due</span><span>{{ number_format($bill->balanceDue(), 2) }}</span></div>
+    <div class="totals-row"><span>Paid</span><span>{{ Format::number($bill->amount_paid) }}</span></div>
+    <div class="totals-row"><span>Balance due</span><span>{{ Format::number($bill->balanceDue()) }}</span></div>
 
     <div class="divider"></div>
     <div class="center">Thank you, Visit again..</div>

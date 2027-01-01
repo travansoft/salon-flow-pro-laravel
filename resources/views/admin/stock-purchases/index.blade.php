@@ -30,8 +30,8 @@
             <div class="sfp-table-row" style="grid-template-columns:100px 2fr 110px 110px 1.4fr 1fr">
                 <span style="font-size:13px;color:#66736F">{{ $purchase->purchased_at->format('d M Y') }}</span>
                 <span style="font-size:14px">{{ $purchase->product?->name ?? '—' }}</span>
-                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ number_format($purchase->quantity, 2) }} {{ $purchase->product?->unit }}</span>
-                <span class="sfp-mono" style="font-size:13px;text-align:right">&#8377;{{ number_format($purchase->unit_cost, 2) }}</span>
+                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ Format::quantity($purchase->quantity, $purchase->product?->unit) }}</span>
+                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ Format::money($purchase->unit_cost) }}</span>
                 <span style="font-size:13px;color:#66736F">{{ $purchase->supplier_name ?: '—' }}</span>
                 <span class="sfp-mono" style="font-size:12.5px;color:#66736F">{{ $purchase->invoice_no ?: '—' }}</span>
             </div>

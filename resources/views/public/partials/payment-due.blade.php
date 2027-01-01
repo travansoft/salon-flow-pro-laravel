@@ -2,10 +2,10 @@
     @if($due['quote'] !== null)
         @if($due['quote']['months'] === 12)
             <div style="font-size:.85rem;color:var(--brand-muted)">Amount due for 12 months ({{ $due['tenant']->plan?->name }})</div>
-            <div style="font-size:1.6rem;font-weight:700;color:var(--brand-magenta)">&#8377;{{ number_format($due['quote']['amount']) }} <small style="font-size:.9rem;font-weight:400;color:var(--brand-muted)">for 12 months, + {{ $due['gst_percent'] }}% GST</small></div>
+            <div style="font-size:1.6rem;font-weight:700;color:var(--brand-magenta)">{{ Format::money($due['quote']['amount'], 0) }} <small style="font-size:.9rem;font-weight:400;color:var(--brand-muted)">for 12 months, + {{ $due['gst_percent'] }}% GST</small></div>
         @else
             <div style="font-size:.85rem;color:var(--brand-muted)">Amount due for the first month ({{ $due['tenant']->plan?->name }})</div>
-            <div style="font-size:1.6rem;font-weight:700;color:var(--brand-magenta)">&#8377;{{ number_format($due['quote']['amount']) }} <small style="font-size:.9rem;font-weight:400;color:var(--brand-muted)">for the first month, + {{ $due['gst_percent'] }}% GST</small></div>
+            <div style="font-size:1.6rem;font-weight:700;color:var(--brand-magenta)">{{ Format::money($due['quote']['amount'], 0) }} <small style="font-size:.9rem;font-weight:400;color:var(--brand-muted)">for the first month, + {{ $due['gst_percent'] }}% GST</small></div>
         @endif
     @endif
 

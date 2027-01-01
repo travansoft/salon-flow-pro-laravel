@@ -83,6 +83,7 @@ use App\Repositories\Eloquent\TenantUserRepository;
 use App\Repositories\Eloquent\TimeSlotRepository;
 use App\Services\BranchContext;
 use App\Services\Contracts\ReminderChannelInterface;
+use App\Services\Formatter;
 use App\Services\LaunchOfferService;
 use App\Services\LogReminderChannel;
 use App\Services\MailSettingsService;
@@ -92,6 +93,7 @@ use App\Services\SalonSubscriptionService;
 use App\Services\SuperAdminUrl;
 use App\Services\TenantContext;
 use App\Services\TenantUrl;
+use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
@@ -105,6 +107,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        AliasLoader::getInstance()->alias('Format', Formatter::class);
+
         $this->useRequestedMainDomain();
 
         $this->app->singleton(TenantContext::class);
