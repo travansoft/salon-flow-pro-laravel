@@ -8,6 +8,10 @@ namespace App\Services\Marketing;
  */
 class PublicSite
 {
+    public const DefaultSupportPhone = '+91 96561 96174';
+
+    public const DefaultSupportEmail = 'salon@trava.co.in';
+
     private const ConsentDefaults = [
         'text' => 'We use Google Analytics and Microsoft Clarity to understand how visitors use this site. Nothing is loaded unless you accept.',
         'accept_label' => 'Accept',
@@ -31,6 +35,21 @@ class PublicSite
     public function verificationCode(): ?string
     {
         return $this->settings->value('search_console', 'verification_code');
+    }
+
+    public function supportPhone(): string
+    {
+        return $this->settings->value('website', 'support_phone') ?? self::DefaultSupportPhone;
+    }
+
+    public function supportPhoneLink(): string
+    {
+        return 'tel:'.str_replace(' ', '', $this->supportPhone());
+    }
+
+    public function supportEmail(): string
+    {
+        return $this->settings->value('website', 'support_email') ?? self::DefaultSupportEmail;
     }
 
     public function whatsappUrl(): ?string

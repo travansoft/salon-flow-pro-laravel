@@ -166,7 +166,7 @@
             <div class="about-card">
                 <h3>Contact</h3>
                 <p style="margin-bottom:10px"><strong>TravanSoft Solutions</strong><br>Sankar Lane, Sasthamangalam<br>Thiruvananthapuram, Kerala 695010, India</p>
-                <p><a href="tel:+919495356380" style="color:var(--brand-magenta)">+91 94953 56380</a><br><a href="mailto:support@travansoft.com" style="color:var(--brand-magenta)">support@travansoft.com</a><br><a href="https://travansoft.com/" target="_blank" rel="noopener" style="color:var(--brand-magenta)">www.travansoft.com</a></p>
+                <p><a href="{{ $site->supportPhoneLink() }}" style="color:var(--brand-magenta)">{{ $site->supportPhone() }}</a><br><a href="mailto:{{ $site->supportEmail() }}" style="color:var(--brand-magenta)">{{ $site->supportEmail() }}</a><br><a href="https://travansoft.com/" target="_blank" rel="noopener" style="color:var(--brand-magenta)">www.travansoft.com</a></p>
             </div>
         </div>
         <div class="about-kpis">

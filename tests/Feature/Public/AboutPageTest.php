@@ -24,7 +24,7 @@ class AboutPageTest extends TestCase
         $response->assertOk()
             ->assertSee('About Trava Salon')
             ->assertSee('Built by TravanSoft')
-            ->assertSee('support@travansoft.com')
+            ->assertSee('salon@trava.co.in')
             ->assertSee('images/travansoft-logo.png', false);
     }
 

@@ -36,7 +36,7 @@ class LegalPagesTest extends TestCase
             ->assertOk()
             ->assertSee(e($title), false)
             ->assertSee('Travansoft Solutions')
-            ->assertSee('support@travansoft.com')
+            ->assertSee('salon@trava.co.in')
             ->assertSee($phrase, false);
     }
 

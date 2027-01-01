@@ -42,7 +42,7 @@
     <p>You own the data you enter ("Salon Data"). You give us permission to host, process and back it up solely to provide and support the Service. You are responsible for the lawfulness of Salon Data, including having consent to hold and contact your clients. How we handle personal data is described in our <a href="{{ route('privacy') }}">Privacy Policy</a>.</p>
 
     <h2>7. Availability and support</h2>
-    <p>We aim for reliable service but do not guarantee uninterrupted or error-free operation. We may carry out maintenance and updates. Support is provided by email at <a href="mailto:support@travansoft.com">support@travansoft.com</a> during business days.</p>
+    <p>We aim for reliable service but do not guarantee uninterrupted or error-free operation. We may carry out maintenance and updates. Support is provided by email at <a href="mailto:{{ $site->supportEmail() }}">{{ $site->supportEmail() }}</a> during business days.</p>
 
     <h2>8. Expiry, suspension and termination</h2>
     <ul>
@@ -71,5 +71,5 @@
     <p>These Terms are governed by the laws of India. The courts at Thiruvananthapuram, Kerala have exclusive jurisdiction over any dispute arising from them, subject to applicable law.</p>
 
     <h2>15. Contact</h2>
-    <p>Travansoft Solutions, Sankar Lane, Sasthamangalam, Thiruvananthapuram, Kerala 695010, India. Email: <a href="mailto:support@travansoft.com">support@travansoft.com</a>. Phone: <a href="tel:+919495356380">+91 94953 56380</a>.</p>
+    <p>Travansoft Solutions, Sankar Lane, Sasthamangalam, Thiruvananthapuram, Kerala 695010, India. Email: <a href="mailto:{{ $site->supportEmail() }}">{{ $site->supportEmail() }}</a>. Phone: <a href="{{ $site->supportPhoneLink() }}">{{ $site->supportPhone() }}</a>.</p>
 @endsection

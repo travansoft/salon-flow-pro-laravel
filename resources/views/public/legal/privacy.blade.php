@@ -50,7 +50,7 @@
     <p>We keep Salon Data while your subscription or trial is active. After expiry, data stays available in read-only mode for 30 days and is then deleted or anonymised unless you renew. Billing and transaction records may be retained for longer where tax, accounting or other laws require.</p>
 
     <h2>8. Your rights</h2>
-    <p>Subject to law, you may ask us to access, correct, export or delete your personal data, and to withdraw consent. If you are a client of a salon, please contact that salon first, as it controls your information. To make a request to us, email <a href="mailto:support@travansoft.com">support@travansoft.com</a>; we may need to verify your identity and will respond within a reasonable time.</p>
+    <p>Subject to law, you may ask us to access, correct, export or delete your personal data, and to withdraw consent. If you are a client of a salon, please contact that salon first, as it controls your information. To make a request to us, email <a href="mailto:{{ $site->supportEmail() }}">{{ $site->supportEmail() }}</a>; we may need to verify your identity and will respond within a reasonable time.</p>
 
     <h2>9. Children</h2>
     <p>The Service is intended for businesses and is not directed to children. Salons are responsible for obtaining any required parental consent before recording a child's personal data.</p>
@@ -59,5 +59,5 @@
     <p>We may update this policy and will publish the new version here with a revised "last updated" date.</p>
 
     <h2>11. Grievances and contact</h2>
-    <p>For privacy questions or complaints, contact Travansoft Solutions, Sankar Lane, Sasthamangalam, Thiruvananthapuram, Kerala 695010, India, at <a href="mailto:support@travansoft.com">support@travansoft.com</a>. See also our <a href="{{ route('terms') }}">Terms &amp; Conditions</a>.</p>
+    <p>For privacy questions or complaints, contact Travansoft Solutions, Sankar Lane, Sasthamangalam, Thiruvananthapuram, Kerala 695010, India, at <a href="mailto:{{ $site->supportEmail() }}">{{ $site->supportEmail() }}</a>. See also our <a href="{{ route('terms') }}">Terms &amp; Conditions</a>.</p>
 @endsection

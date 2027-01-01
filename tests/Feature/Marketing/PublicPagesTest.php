@@ -73,6 +73,15 @@ class PublicPagesTest extends TestCase
             ->assertSee('<meta name="google-site-verification" content="verification-code-1234567890">', false);
     }
 
+    public function test_footer_shows_the_saved_support_contacts(): void
+    {
+        $this->settings(['website.enabled' => '1', 'website.support_phone' => '+91 98765 43210', 'website.support_email' => 'help@example.com']);
+
+        $this->get(route('landing'))->assertOk()
+            ->assertSee('+91 98765 43210')
+            ->assertSee('mailto:help@example.com', false);
+    }
+
     public function test_nothing_loads_while_the_consent_banner_is_off(): void
     {
         $this->everythingOn();
