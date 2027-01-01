@@ -19,14 +19,14 @@ class ServiceRepository implements ServiceRepositoryInterface
     /** @return Collection<int, Service> */
     public function getActive(): Collection
     {
-        return $this->model->active()->ofType(CatalogItemType::Service)->with('category')->get();
+        return $this->model->active()->ofType(CatalogItemType::Service)->with(['category', 'taxRates'])->get();
     }
 
     /** @return Collection<int, Service> */
     public function getActiveFiltered(?string $term, ?int $categoryId, ?CatalogItemType $type = null): Collection
     {
         return $this->model->active()
-            ->with('category')
+            ->with(['category', 'taxRates'])
             ->when($type, fn ($query) => $query->ofType($type))
             ->when($term, fn ($query) => $query->search($term))
             ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
@@ -44,7 +44,7 @@ class ServiceRepository implements ServiceRepositoryInterface
     {
         return $this->model->active()
             ->when($servicesOnly, fn ($query) => $query->ofType(CatalogItemType::Service))
-            ->with(['comboItems.component', 'category'])
+            ->with(['comboItems.component.taxRates', 'category', 'taxRates'])
             ->search($term)->orderBy('name')->limit(10)->get();
     }
 

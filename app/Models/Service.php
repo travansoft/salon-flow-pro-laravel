@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\CatalogItemType;
 use App\Models\Scopes\BranchScope;
 use App\Models\Scopes\TenantScope;
+use Carbon\CarbonInterface;
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
@@ -64,6 +65,12 @@ class Service extends Model
     public function priceHistories(): HasMany
     {
         return $this->hasMany(ServicePriceHistory::class);
+    }
+
+    /** @return HasMany<ServiceTaxRate, $this> */
+    public function taxRates(): HasMany
+    {
+        return $this->hasMany(ServiceTaxRate::class)->orderByDesc('effective_from')->orderByDesc('id');
     }
 
     /** @return HasMany<ServiceComboItem, $this> */
@@ -127,9 +134,22 @@ class Service extends Model
         });
     }
 
-    public function effectiveTaxRate(float $tenantDefaultGstRate): string
+    /**
+     * The dated rate in force on the given day, else the item's own rate.
+     * Null means the salon's default applies.
+     */
+    public function taxRateOn(?CarbonInterface $date = null): ?string
     {
-        return (string) ($this->tax_rate ?? $tenantDefaultGstRate);
+        $day = ($date ?? now())->toDateString();
+        $dated = $this->taxRates->first(fn (ServiceTaxRate $rate): bool => $rate->effective_from->toDateString() <= $day);
+        $rate = $dated?->tax_rate ?? $this->tax_rate;
+
+        return $rate === null ? null : (string) $rate;
+    }
+
+    public function effectiveTaxRate(float $tenantDefaultGstRate, ?CarbonInterface $date = null): string
+    {
+        return $this->taxRateOn($date) ?? (string) $tenantDefaultGstRate;
     }
 
     /**

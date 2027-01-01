@@ -209,9 +209,11 @@ class BillingService
         $igstAmount = '0';
         $lines = [];
 
+        $datedRates = $this->datedTaxRates($lineItems, (float) $tenant->default_gst_rate, $billDate);
+
         foreach (array_values($lineItems) as $index => $item) {
             $quantity = $item['quantity'] ?? 1;
-            $taxRate = (string) ($item['tax_rate'] ?? $tenant->default_gst_rate);
+            $taxRate = (string) ($datedRates[$item['service_id'] ?? 0] ?? $item['tax_rate'] ?? $tenant->default_gst_rate);
 
             // The discount applies to the amount the customer sees as the price:
             // the GST-inclusive line total when prices include GST, the
@@ -309,6 +311,22 @@ class BillingService
                 'blocks_manual_discount' => $blocksManualDiscount,
             ],
         ];
+    }
+
+    /**
+     * Rates for billed items that have dated GST rates. These win over the
+     * rate sent with the line, which may be today's on a backdated bill.
+     *
+     * @param  array<int, array<string, mixed>>  $lineItems
+     * @return array<int, string>
+     */
+    private function datedTaxRates(array $lineItems, float $defaultGstRate, ?CarbonInterface $billDate): array
+    {
+        $serviceIds = array_filter(array_column($lineItems, 'service_id'));
+
+        return Service::query()->whereIn('id', $serviceIds)->whereHas('taxRates')->with('taxRates')->get()
+            ->mapWithKeys(fn (Service $service): array => [$service->id => $service->effectiveTaxRate($defaultGstRate, $billDate)])
+            ->all();
     }
 
     /**

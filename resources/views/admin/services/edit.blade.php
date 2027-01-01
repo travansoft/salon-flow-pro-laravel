@@ -70,6 +70,9 @@
                 <div class="sfp-field">
                     <label class="sfp-label">GST rate (%)</label>
                     <input type="number" step="0.01" min="0" max="100" name="tax_rate" id="service-tax-rate" class="sfp-input" value="{{ old('tax_rate', $service->tax_rate) }}" placeholder="Uses tenant default if blank">
+                    @if ($service->taxRates->isNotEmpty())
+                        <span style="font-size:12px;color:#66736F">Dated GST rates on this item override this field. Change them from the item's page.</span>
+                    @endif
                     @error('tax_rate')
                         <span class="sfp-invalid-feedback">{{ $message }}</span>
                     @enderror

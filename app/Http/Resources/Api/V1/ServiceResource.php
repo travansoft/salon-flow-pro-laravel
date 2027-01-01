@@ -22,7 +22,7 @@ class ServiceResource extends JsonResource
             'type' => $this->type()->value,
             'category' => $this->category ? ['id' => $this->category->id, 'name' => $this->category->name] : null,
             'price' => (float) $this->price,
-            'tax_rate' => $this->tax_rate === null ? null : (float) $this->tax_rate,
+            'tax_rate' => $this->taxRateOn() === null ? null : (float) $this->taxRateOn(),
             'effective_tax_rate' => (float) $this->effectiveTaxRate($defaultGstRate),
             'hsn_sac_code' => $this->hsn_sac_code,
             'duration_minutes' => (int) $this->duration_minutes,

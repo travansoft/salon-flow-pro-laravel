@@ -199,6 +199,41 @@
         @endcan
     @endunless
 
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
+        <h2 class="sfp-card-title" id="gst-rates" style="margin:0">GST rate changes</h2>
+        @can('services.edit')
+            <a href="{{ $tenantUrl->route('services.taxRates.create', $service) }}" class="sfp-btn-outline">+ Add GST rate</a>
+        @endcan
+    </div>
+    <div class="sfp-table-wrap" style="margin-bottom:16px">
+        <div class="sfp-table-head-row" style="grid-template-columns:1fr 1fr 1fr 1fr">
+            <span>GST rate</span>
+            <span>Bills dated from</span>
+            <span>Added by</span>
+            <span></span>
+        </div>
+        @forelse ($service->taxRates()->with('creator')->get() as $taxRate)
+            <div class="sfp-table-row" style="grid-template-columns:1fr 1fr 1fr 1fr">
+                <span class="sfp-mono" style="font-size:13px">{{ $taxRate->tax_rate }}%</span>
+                <span style="font-size:13.5px;color:#66736F">{{ Format::date($taxRate->effective_from) }}</span>
+                <span style="font-size:13.5px;color:#66736F">{{ $taxRate->creator?->name ?? '—' }}</span>
+                <span style="display:flex;justify-content:flex-end">
+                    @can('services.edit')
+                        <form action="{{ $tenantUrl->route('services.taxRates.destroy', ['service' => $service, 'taxRate' => $taxRate]) }}" method="POST" onsubmit="return confirm('Remove this GST rate? Issued bills are not changed.')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="sfp-btn-outline">Remove</button>
+                        </form>
+                    @endcan
+                </span>
+            </div>
+        @empty
+            <div class="sfp-table-row" style="grid-template-columns:1fr">
+                <span style="color:#94A19D;font-size:13.5px">No dated rates. {{ $service->tax_rate === null ? "The salon's default GST rate applies." : "This item's own rate of {$service->tax_rate}% applies." }}</span>
+            </div>
+        @endforelse
+    </div>
+
     <h2 class="sfp-card-title">Price history</h2>
     <div class="sfp-table-wrap">
         <div class="sfp-table-head-row" style="grid-template-columns:1fr 1fr 1fr">
