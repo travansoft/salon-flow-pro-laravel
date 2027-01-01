@@ -32,44 +32,50 @@
                 <nav class="sfp-sidebar">
                     <div class="sfp-sidebar-label">PLATFORM</div>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.dashboard') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.dashboard*') ? 'active' : '' }}">
-                        <span class="sfp-nav-bar"></span>Dashboard
-                    </a>
+                    @if(! auth('super_admin')->user()?->isOperations())
+                        <a href="{{ $superAdminUrl->route('superAdmin.dashboard') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.dashboard*') ? 'active' : '' }}">
+                            <span class="sfp-nav-bar"></span>Dashboard
+                        </a>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.tenants.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.tenants.*') ? 'active' : '' }}">
-                        <span class="sfp-nav-bar"></span>Tenants
-                    </a>
+                        <a href="{{ $superAdminUrl->route('superAdmin.tenants.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.tenants.*') ? 'active' : '' }}">
+                            <span class="sfp-nav-bar"></span>Tenants
+                        </a>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.plans.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.plans.*') ? 'active' : '' }}">
-                        <span class="sfp-nav-bar"></span>Plans &amp; pricing
-                    </a>
+                        <a href="{{ $superAdminUrl->route('superAdmin.plans.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.plans.*') ? 'active' : '' }}">
+                            <span class="sfp-nav-bar"></span>Plans &amp; pricing
+                        </a>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.paymentTransactions.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.paymentTransactions.*') ? 'active' : '' }}">
-                        <span class="sfp-nav-bar"></span>Online payments
-                    </a>
+                        <a href="{{ $superAdminUrl->route('superAdmin.paymentTransactions.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.paymentTransactions.*') ? 'active' : '' }}">
+                            <span class="sfp-nav-bar"></span>Online payments
+                        </a>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.paymentGateways.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.paymentGateways.*') ? 'active' : '' }}">
-                        <span class="sfp-nav-bar"></span>Payment gateways
-                    </a>
+                        <a href="{{ $superAdminUrl->route('superAdmin.paymentGateways.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.paymentGateways.*') ? 'active' : '' }}">
+                            <span class="sfp-nav-bar"></span>Payment gateways
+                        </a>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.subscriptionSettings.show') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.subscriptionSettings.*') ? 'active' : '' }}">
-                        <span class="sfp-nav-bar"></span>Trial settings
-                    </a>
+                        <a href="{{ $superAdminUrl->route('superAdmin.subscriptionSettings.show') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.subscriptionSettings.*') ? 'active' : '' }}">
+                            <span class="sfp-nav-bar"></span>Trial settings
+                        </a>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.emailSettings.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.emailSettings.*') ? 'active' : '' }}">
-                        <span class="sfp-nav-bar"></span>Email settings
-                    </a>
+                        <a href="{{ $superAdminUrl->route('superAdmin.emailSettings.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.emailSettings.*') ? 'active' : '' }}">
+                            <span class="sfp-nav-bar"></span>Email settings
+                        </a>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.roles.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.roles.*') ? 'active' : '' }}">
-                        <span class="sfp-nav-bar"></span>Roles
-                    </a>
+                        <a href="{{ $superAdminUrl->route('superAdmin.roles.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.roles.*') ? 'active' : '' }}">
+                            <span class="sfp-nav-bar"></span>Roles
+                        </a>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.platformAdmins.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.platformAdmins.*') ? 'active' : '' }}">
-                        <span class="sfp-nav-bar"></span>Admin users
-                    </a>
+                        <a href="{{ $superAdminUrl->route('superAdmin.platformAdmins.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.platformAdmins.*') ? 'active' : '' }}">
+                            <span class="sfp-nav-bar"></span>Admin users
+                        </a>
 
-                    <a href="{{ $superAdminUrl->route('superAdmin.activity.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.activity.*') ? 'active' : '' }}">
-                        <span class="sfp-nav-bar"></span>Activity log
+                        <a href="{{ $superAdminUrl->route('superAdmin.activity.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.activity.*') ? 'active' : '' }}">
+                            <span class="sfp-nav-bar"></span>Activity log
+                        </a>
+                    @endif
+
+                    <a href="{{ $superAdminUrl->route('superAdmin.marketing.show') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.marketing.*') ? 'active' : '' }}">
+                        <span class="sfp-nav-bar"></span>Marketing
                     </a>
 
                     <a href="{{ $superAdminUrl->route('superAdmin.profile.show') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.profile.*') ? 'active' : '' }}">

@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Controllers\SuperAdmin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\SuperAdmin\UpdateMarketingSettingsRequest;
+use App\Repositories\Contracts\TenantRepositoryInterface;
+use App\Services\Marketing\MarketingFields;
+use App\Services\Marketing\MarketingSettings;
+use App\Services\SuperAdmin\MarketingSettingsService;
+use App\Services\SuperAdminUrl;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
+class MarketingSettingsController extends Controller
+{
+    public function __construct(
+        private MarketingSettings $settings,
+        private MarketingSettingsService $settingsService,
+        private TenantRepositoryInterface $tenants,
+        private SuperAdminUrl $superAdminUrl,
+    ) {}
+
+    public function show(): View
+    {
+        return view('super-admin.marketing.show', [
+            'groups' => MarketingFields::groups(),
+            'settings' => $this->settings,
+            'salons' => $this->tenants->getFiltered(null, null),
+        ]);
+    }
+
+    public function edit(string $group): View
+    {
+        return view('super-admin.marketing.edit', [
+            'group' => $group,
+            'definition' => MarketingFields::groups()[$group],
+            'settings' => $this->settings,
+            'salons' => $this->tenants->getFiltered(null, null),
+        ]);
+    }
+
+    public function update(UpdateMarketingSettingsRequest $request, string $group): RedirectResponse
+    {
+        $this->settingsService->save($group, $request->boolean('enabled'), $request->validated());
+
+        return $this->backToSettings('Settings saved.');
+    }
+
+    public function destroy(string $group, string $field): RedirectResponse
+    {
+        $type = MarketingFields::groups()[$group]['fields'][$field]['type'] ?? null;
+
+        abort_unless(in_array($type, [MarketingFields::Secret, MarketingFields::KeyFile], true), 404);
+
+        $this->settingsService->removeSecret($group, $field);
+
+        return $this->backToSettings('Removed.');
+    }
+
+    private function backToSettings(string $status): RedirectResponse
+    {
+        return redirect($this->superAdminUrl->route('superAdmin.marketing.show'))->with('status', $status);
+    }
+}

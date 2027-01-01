@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureApiUserBelongsToTenant;
 use App\Http\Middleware\EnsureBranchRequest;
+use App\Http\Middleware\EnsureSuperAdminHasFullAccess;
 use App\Http\Middleware\EnsureSuperAdminRequest;
 use App\Http\Middleware\EnsureTenantRequest;
 use App\Http\Middleware\EnsureTenantSubscriptionActive;
@@ -71,6 +72,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'super_admin.only' => EnsureSuperAdminRequest::class,
+            'super_admin.full' => EnsureSuperAdminHasFullAccess::class,
             'tenant.only' => EnsureTenantRequest::class,
             'subscription.active' => EnsureTenantSubscriptionActive::class,
             'branch.only' => EnsureBranchRequest::class,
@@ -101,6 +103,9 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Secrets typed into the marketing settings must not be flashed back to the session.
+        $exceptions->dontFlash(['token']);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*', '*/api/v1/*') || $request->expectsJson(),
         );

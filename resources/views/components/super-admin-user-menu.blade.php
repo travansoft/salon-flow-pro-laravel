@@ -5,7 +5,7 @@
     <div class="sfp-user-menu-panel" hidden>
         <div class="sfp-user-menu-head">
             <div class="sfp-user-menu-name">{{ $platformAdmin->name }}</div>
-            <div class="sfp-user-menu-role">Platform administrator</div>
+            <div class="sfp-user-menu-role">{{ $platformAdmin->isOperations() ? 'Operations' : 'Platform administrator' }}</div>
         </div>
         <a href="{{ $superAdminUrl->route('superAdmin.profile.show') }}" class="sfp-user-menu-item">My profile</a>
         <a href="{{ $superAdminUrl->route('superAdmin.profile.password') }}" class="sfp-user-menu-item">Change password</a>

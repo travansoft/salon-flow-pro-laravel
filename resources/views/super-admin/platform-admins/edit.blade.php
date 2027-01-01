@@ -46,6 +46,18 @@
                 @enderror
             </div>
 
+            <div class="sfp-field">
+                <label class="sfp-label">Access *</label>
+                <select name="role" class="sfp-select">
+                    @foreach(\App\Models\PlatformAdmin::RoleLabels as $value => $label)
+                        <option value="{{ $value }}" @selected(old('role', $platformAdmin->role) === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                @error('role')
+                    <span class="sfp-invalid-feedback">{{ $message }}</span>
+                @enderror
+            </div>
+
             <div class="sfp-form-actions">
                 <button type="submit" class="sfp-btn-primary">Save</button>
             </div>
