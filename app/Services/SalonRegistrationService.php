@@ -30,7 +30,11 @@ class SalonRegistrationService
     /** @param array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string, billing_period?: ?string, source?: array<string, string>} $data */
     public function register(array $data): Tenant
     {
-        $tenant = $this->provisioning->provision($data)['tenant'];
+        $tenant = DB::transaction(function () use ($data): Tenant {
+            $tenant = $this->provisioning->provision($data)['tenant'];
+
+            return $tenant->signup_mode === 'pay_now' ? $tenant : $this->subscriptions->recordTrialTerms($tenant);
+        });
 
         $this->sendVerification($tenant);
 
@@ -140,14 +144,15 @@ class SalonRegistrationService
             ['tenantId' => $tenant->id],
         );
 
-        $offered = $this->launchOffer->isOpen() && $this->launchOffer->isEligible($tenant);
+        $standardDays = $tenant->trial_days ?? $this->settings->trialDays();
+        $offerDays = $this->launchOffer->isOpen() ? $tenant->launch_offer_days : null;
 
         Mail::to($tenant->owner_email)->send(new VerifySalonMail(
             $tenant,
             $url,
-            $offered ? $this->settings->launchOfferDays() : $this->settings->trialDays(),
+            $offerDays ?? $standardDays,
             $tenant->signup_mode === 'pay_now',
-            $offered ? $this->settings->trialDays() : null,
+            $offerDays === null ? null : $standardDays,
         ));
     }
 }

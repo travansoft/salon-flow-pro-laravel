@@ -540,6 +540,10 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
         Route::put('/marketing/{group}', [MarketingSettingsController::class, 'update'])->where('group', $groups)->name("superAdmin.marketing.update{$nameSuffix}");
         Route::delete('/marketing/{group}/{field}', [MarketingSettingsController::class, 'destroy'])->where('group', $groups)->name("superAdmin.marketing.destroy{$nameSuffix}");
 
+        Route::get('/subscription-settings', [SubscriptionSettingsController::class, 'show'])->name("superAdmin.subscriptionSettings.show{$nameSuffix}");
+        Route::get('/subscription-settings/edit', [SubscriptionSettingsController::class, 'edit'])->name("superAdmin.subscriptionSettings.edit{$nameSuffix}");
+        Route::put('/subscription-settings', [SubscriptionSettingsController::class, 'update'])->name("superAdmin.subscriptionSettings.update{$nameSuffix}");
+
         Route::get('/trials', [TrialExtensionsController::class, 'index'])->name("superAdmin.trials.index{$nameSuffix}");
         Route::get('/trials/{tenant}', [TrialExtensionsController::class, 'show'])->name("superAdmin.trials.show{$nameSuffix}");
         Route::get('/trials/{tenant}/extend', [TrialExtensionsController::class, 'create'])->name("superAdmin.trials.extend.create{$nameSuffix}");
@@ -589,10 +593,6 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
             Route::get('/payment-transactions/{transaction}', [PaymentTransactionsController::class, 'show'])->name("superAdmin.paymentTransactions.show{$nameSuffix}");
             Route::post('/payment-transactions/{transaction}/refresh', [PaymentTransactionsController::class, 'refresh'])->middleware('throttle:30,1')->name("superAdmin.paymentTransactions.refresh{$nameSuffix}");
             Route::post('/payment-transactions/{transaction}/refund', [PaymentTransactionsController::class, 'refund'])->middleware('throttle:10,1')->name("superAdmin.paymentTransactions.refund{$nameSuffix}");
-
-            Route::get('/subscription-settings', [SubscriptionSettingsController::class, 'show'])->name("superAdmin.subscriptionSettings.show{$nameSuffix}");
-            Route::get('/subscription-settings/edit', [SubscriptionSettingsController::class, 'edit'])->name("superAdmin.subscriptionSettings.edit{$nameSuffix}");
-            Route::put('/subscription-settings', [SubscriptionSettingsController::class, 'update'])->name("superAdmin.subscriptionSettings.update{$nameSuffix}");
 
             Route::get('/email-settings', [EmailSettingsController::class, 'index'])->name("superAdmin.emailSettings.index{$nameSuffix}");
             Route::post('/email-settings/test', [EmailSettingsController::class, 'test'])->middleware('throttle:10,1')->name("superAdmin.emailSettings.test{$nameSuffix}");

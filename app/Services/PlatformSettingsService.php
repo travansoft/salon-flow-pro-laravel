@@ -20,8 +20,6 @@ class PlatformSettingsService
 
     public const DefaultLaunchOfferLimit = 10;
 
-    public const LaunchOfferStartedAt = 'launch_offer_started_at';
-
     public const TrialPlanSlug = 'trial_plan_slug';
 
     public const MailMailer = 'mail_mailer';
@@ -76,7 +74,7 @@ class PlatformSettingsService
 
     public function launchOfferEnabled(): bool
     {
-        return $this->get(self::LaunchOfferEnabled) === '1';
+        return $this->get(self::LaunchOfferEnabled, '1') === '1';
     }
 
     public function launchOfferDays(): int
@@ -87,11 +85,6 @@ class PlatformSettingsService
     public function launchOfferLimit(): int
     {
         return (int) $this->get(self::LaunchOfferLimit, (string) self::DefaultLaunchOfferLimit);
-    }
-
-    public function launchOfferStartedAt(): ?string
-    {
-        return $this->get(self::LaunchOfferStartedAt);
     }
 
     public function trialPlanSlug(): string

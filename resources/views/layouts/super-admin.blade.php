@@ -53,10 +53,6 @@
                             <span class="sfp-nav-bar"></span>Payment gateways
                         </a>
 
-                        <a href="{{ $superAdminUrl->route('superAdmin.subscriptionSettings.show') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.subscriptionSettings.*') ? 'active' : '' }}">
-                            <span class="sfp-nav-bar"></span>Trial settings
-                        </a>
-
                         <a href="{{ $superAdminUrl->route('superAdmin.emailSettings.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.emailSettings.*') ? 'active' : '' }}">
                             <span class="sfp-nav-bar"></span>Email settings
                         </a>
@@ -73,6 +69,10 @@
                             <span class="sfp-nav-bar"></span>Activity log
                         </a>
                     @endif
+
+                    <a href="{{ $superAdminUrl->route('superAdmin.subscriptionSettings.show') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.subscriptionSettings.*') ? 'active' : '' }}">
+                        <span class="sfp-nav-bar"></span>Trial settings
+                    </a>
 
                     <a href="{{ $superAdminUrl->route('superAdmin.trials.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.trials.*') ? 'active' : '' }}">
                         <span class="sfp-nav-bar"></span>Trials

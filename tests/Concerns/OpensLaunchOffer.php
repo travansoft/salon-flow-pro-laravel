@@ -17,6 +17,11 @@ trait OpensLaunchOffer
         ]);
     }
 
+    protected function closeLaunchOffer(): void
+    {
+        app(PlatformSettingsService::class)->setMany([PlatformSettingsService::LaunchOfferEnabled => '0']);
+    }
+
     protected function takePlaces(int $count): void
     {
         Tenant::factory()->count($count)->create(['launch_offer_at' => now()]);

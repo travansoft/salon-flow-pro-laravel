@@ -4,6 +4,7 @@ namespace Tests\Feature\SuperAdmin;
 
 use App\Models\Plan;
 use App\Models\PlatformAdmin;
+use App\Models\SuperAdminActivityLog;
 use App\Services\PlatformSettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\ActsAsSuperAdmin;
@@ -88,5 +89,26 @@ class SubscriptionSettingsTest extends TestCase
         $response = $this->getFromSuperAdmin('/subscription-settings');
 
         $response->assertRedirect($this->superAdminUrl('/login'));
+    }
+
+    public function test_operations_can_edit_trial_settings_and_the_change_is_recorded(): void
+    {
+        $operations = PlatformAdmin::factory()->create(['role' => 'operations']);
+
+        $this->actingAs($operations, 'super_admin')->getFromSuperAdmin('/subscription-settings/edit')->assertOk()->assertSee('launch_offer_limit');
+        $this->actingAs($operations, 'super_admin')->putToSuperAdmin('/subscription-settings', $this->validSettings())->assertSessionHasNoErrors();
+
+        $this->assertSame(21, app(PlatformSettingsService::class)->trialDays());
+        $log = SuperAdminActivityLog::query()->where('action', 'subscription_settings.updated')->sole();
+        $this->assertSame($operations->id, $log->platform_admin_id);
+        $this->assertStringContainsString('trial_days 30 -> 21', $log->description);
+        $this->assertNotNull($log->created_at);
+    }
+
+    public function test_guest_cannot_change_trial_settings(): void
+    {
+        $this->putToSuperAdmin('/subscription-settings', $this->validSettings())->assertRedirect();
+
+        $this->assertSame(30, app(PlatformSettingsService::class)->trialDays());
     }
 }

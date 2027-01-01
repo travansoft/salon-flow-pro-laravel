@@ -60,16 +60,37 @@ class SubscriptionService
         return max(0, (int) ceil(now()->diffInSeconds($validUntil, false) / 86400));
     }
 
+    /**
+     * Saves the trial terms on a new signup, so later setting changes do not
+     * affect it. The trial counts from registration.
+     */
+    public function recordTrialTerms(Tenant $tenant): Tenant
+    {
+        $days = $this->settings->trialDays();
+
+        return $this->tenants->update($tenant, [
+            'trial_days' => $days,
+            'launch_offer_days' => $this->launchOffer->daysToOffer(),
+            'trial_ends_at' => $days > 0 ? $tenant->created_at->copy()->addDays($days) : null,
+        ]);
+    }
+
+    /**
+     * Called when the email is verified. Salons that registered before trial
+     * terms were saved keep the old rule: default days from verification.
+     */
     public function startTrial(Tenant $tenant): Tenant
     {
         return DB::transaction(function () use ($tenant): Tenant {
             $offerDays = $this->launchOffer->claim($tenant);
-            $days = $offerDays ?? $this->settings->trialDays();
+            $days = $offerDays ?? $tenant->trial_days ?? $this->settings->trialDays();
+            $startsAt = $tenant->trial_days === null ? now() : $tenant->created_at;
 
             $updated = $this->tenants->update($tenant, [
                 'is_active' => true,
                 'subscription_status' => $days > 0 ? SubscriptionStatus::Trialing : SubscriptionStatus::Locked,
-                'trial_ends_at' => now()->addDays($days),
+                'trial_ends_at' => $startsAt->copy()->addDays($days),
+                'trial_days' => $days,
                 'launch_offer_at' => $offerDays === null ? null : now(),
             ]);
 

@@ -107,7 +107,7 @@ class MarketingSettingsTest extends TestCase
             $this->putToSuperAdmin("/marketing/{$group}", $input)->assertSessionHasErrors($fields);
         }
 
-        $this->assertSame(0, PlatformSetting::query()->count());
+        $this->assertSame(0, PlatformSetting::query()->where('key', 'like', 'mkt.%')->count());
     }
 
     public function test_a_key_file_pointing_elsewhere_is_rejected(): void

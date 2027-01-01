@@ -11,11 +11,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
+use Tests\Concerns\OpensLaunchOffer;
 use Tests\Concerns\RegistersSalons;
 use Tests\TestCase;
 
 class SignupPlanSelectionTest extends TestCase
 {
+    use OpensLaunchOffer;
     use RefreshDatabase, RegistersSalons;
 
     protected function setUp(): void
@@ -24,6 +26,7 @@ class SignupPlanSelectionTest extends TestCase
 
         $this->setUpRegistration();
         Mail::fake();
+        $this->closeLaunchOffer();
     }
 
     private function setting(string $key, string $value): void

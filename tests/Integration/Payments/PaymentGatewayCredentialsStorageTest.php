@@ -61,7 +61,7 @@ class PaymentGatewayCredentialsStorageTest extends TestCase
         foreach (['payment_upi_id', 'payment_bank_ifsc', 'payment_note'] as $key) {
             DB::table('platform_settings')->insert(['key' => $key, 'value' => 'x', 'created_at' => now(), 'updated_at' => now()]);
         }
-        DB::table('platform_settings')->insert(['key' => 'trial_days', 'value' => '14', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('platform_settings')->updateOrInsert(['key' => 'trial_days'], ['value' => '14', 'created_at' => now(), 'updated_at' => now()]);
 
         (require database_path('migrations/2026_12_05_200056_drop_manual_payment_settings.php'))->up();
 
