@@ -27,7 +27,7 @@ class ActivationNoLongerLinksToSubdomainFixTest extends TestCase
         $tenant = Tenant::query()->where('slug', 'glowstudio')->firstOrFail();
         $mainDomain = config('tenancy.main_domain');
 
-        $response = $this->get(URL::temporarySignedRoute('registration.verify', now()->addHours(48), ['tenantId' => $tenant->id]));
+        $response = $this->followingRedirects()->get(URL::temporarySignedRoute('registration.verify', now()->addHours(48), ['tenantId' => $tenant->id]));
 
         $response->assertDontSee("//{$tenant->subdomain}.{$mainDomain}", false)
             ->assertSee("//{$mainDomain}/{$tenant->slug}/login", false);

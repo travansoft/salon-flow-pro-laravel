@@ -26,7 +26,7 @@ class AdminMailFailureNeverBlocksSignupFixTest extends TestCase
 
         Mail::swap(\Mockery::mock(MailManager::class)->shouldReceive('to')->andThrow(new \RuntimeException('smtp down'))->getMock());
 
-        $response = $this->get(URL::temporarySignedRoute('registration.verify', now()->addHours(48), ['tenantId' => $tenant->id]));
+        $response = $this->followingRedirects()->get(URL::temporarySignedRoute('registration.verify', now()->addHours(48), ['tenantId' => $tenant->id]));
 
         $response->assertOk()->assertSee('Your salon is ready');
         $this->assertSame(SubscriptionStatus::Trialing, $tenant->refresh()->subscription_status);

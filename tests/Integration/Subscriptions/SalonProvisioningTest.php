@@ -81,7 +81,7 @@ class SalonProvisioningTest extends TestCase
     {
         Mail::fake();
         $tenant = app(SalonRegistrationService::class)->register($this->data());
-        $this->get(URL::temporarySignedRoute('registration.verify', now()->addHour(), ['tenantId' => $tenant->id]))->assertOk();
+        $this->followingRedirects()->get(URL::temporarySignedRoute('registration.verify', now()->addHour(), ['tenantId' => $tenant->id]))->assertOk();
 
         $response = $this->post("http://{$tenant->subdomain}.salonflow.test/login", ['username' => 'asha', 'password' => 'secret-pass-1']);
 
