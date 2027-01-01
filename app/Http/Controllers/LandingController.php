@@ -9,6 +9,6 @@ class LandingController extends Controller
 {
     public function show(PlanCatalogService $catalog): View
     {
-        return view('welcome', ['trial_days' => $catalog->trialDays()]);
+        return view('welcome', $catalog->landingListing());
     }
 }

@@ -244,6 +244,7 @@
                 Pick a plan and start right away.
             @endif
         </p>
+        @include('public.partials.launch-offer')
     </section>
 
     <section aria-labelledby="plans-title">
@@ -369,7 +370,7 @@
             <h3>How does the trial work?</h3>
             <p>
                 @if($trial_days > 0)
-                    Sign up, verify your email and use your plan free for {{ $trial_days }} days. No payment is needed to start.
+                    Sign up, verify your email and use your plan free for {{ $trial_days }} days. No payment is needed to start.@if($launch_offer && $standard_trial_days > 0) If the launch offer places are all taken before you confirm, your trial is {{ $standard_trial_days }} days.@endif
                 @else
                     There is no free trial at the moment. Choose a plan and your account starts once your payment is confirmed.
                 @endif

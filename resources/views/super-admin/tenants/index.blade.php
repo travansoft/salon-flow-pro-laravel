@@ -7,6 +7,7 @@
         <div>
             <h1 class="sfp-page-title">Tenants</h1>
             <p class="sfp-page-subtitle">Every salon studio on the platform.</p>
+            <p class="sfp-page-subtitle">Launch offer ({{ $launchOffer['enabled'] ? 'on' : 'off' }}): {{ $launchOffer['used'] }} of {{ $launchOffer['limit'] }} places used, {{ $launchOffer['left'] }} left.</p>
         </div>
         <div>
             <a href="{{ $superAdminUrl->route('superAdmin.tenants.create') }}" class="sfp-btn-pill-dark">+ Add tenant</a>
@@ -63,6 +64,7 @@
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <div class="sfp-avatar-chip">{{ strtoupper(substr($tenant->name, 0, 1)) }}</div>
                     <span>{{ $tenant->name }}</span>
+                    @include('super-admin.tenants._launchOfferPill')
                 </div>
                 <div>{{ $tenant->subdomain }}</div>
                 <div>

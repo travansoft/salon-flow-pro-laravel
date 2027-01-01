@@ -2,6 +2,7 @@
 
 namespace Tests\Regression\SuperAdmin;
 
+use App\Models\Branch;
 use App\Models\PlatformAdmin;
 use App\Models\Tenant;
 use Database\Seeders\PermissionSeeder;
@@ -44,6 +45,7 @@ class SuperAdminRedirectStaysOnPathHostFixTest extends TestCase
                 'username' => 'jane',
                 'password' => 'secret',
                 'roles' => ['Owner'],
+                'branch_ids' => [Branch::factory()->create(['tenant_id' => $this->tenant->id])->id],
             ]);
 
         $response->assertRedirect($this->superAdminByPathUrl("/tenants/{$this->tenant->id}/users"));

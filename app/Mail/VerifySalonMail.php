@@ -15,12 +15,18 @@ class VerifySalonMail extends Mailable implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
+    /** Set when the quoted length depends on a launch offer place still being free. */
+    public ?int $fallbackTrialDays = null;
+
     public function __construct(
         public Tenant $tenant,
         public string $verificationUrl,
         public int $trialDays,
         public bool $payNow = false,
-    ) {}
+        ?int $fallbackTrialDays = null,
+    ) {
+        $this->fallbackTrialDays = $fallbackTrialDays;
+    }
 
     public function envelope(): Envelope
     {

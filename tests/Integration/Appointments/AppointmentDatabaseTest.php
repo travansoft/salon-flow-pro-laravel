@@ -56,8 +56,7 @@ class AppointmentDatabaseTest extends TestCase
         Appointment::factory()->create(['tenant_id' => $tenantB->id]);
 
         app(TenantContext::class)->set($tenantA);
-        $branchA = Branch::factory()->create(['tenant_id' => $tenantA->id]);
-        app(BranchContext::class)->set($branchA);
+        app(BranchContext::class)->bypass();
 
         $this->assertSame(1, Appointment::count());
     }
@@ -71,6 +70,7 @@ class AppointmentDatabaseTest extends TestCase
 
         $appointment = Appointment::factory()->create(['tenant_id' => $tenant->id]);
         $appointment->statusHistories()->create([
+            'branch_id' => $branch->id,
             'tenant_id' => $tenant->id,
             'from_status' => 'booked',
             'to_status' => 'cancelled',

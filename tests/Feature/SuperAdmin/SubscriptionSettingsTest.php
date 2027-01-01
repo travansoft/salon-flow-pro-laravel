@@ -30,6 +30,7 @@ class SubscriptionSettingsTest extends TestCase
         return array_merge([
             'trial_days' => 21,
             'trial_plan_slug' => 'growth',
+            'launch_offer_enabled' => 0, 'launch_offer_days' => 90, 'launch_offer_limit' => 10,
             'upi_enabled' => 1,
             'upi_id' => 'trava@okbank',
             'bank_enabled' => 1,

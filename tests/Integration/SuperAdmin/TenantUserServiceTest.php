@@ -4,6 +4,7 @@ namespace Tests\Integration\SuperAdmin;
 
 use App\Models\Tenant;
 use App\Services\SuperAdmin\TenantUserService;
+use App\Services\TenantContext;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,7 @@ class TenantUserServiceTest extends TestCase
 
         $this->seed(PermissionSeeder::class);
         $this->tenant = Tenant::factory()->create();
+        app(TenantContext::class)->bypass();
         $this->service = app(TenantUserService::class);
     }
 

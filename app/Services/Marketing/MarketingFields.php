@@ -90,7 +90,7 @@ class MarketingFields
             ],
             'test_salons' => [
                 'title' => 'Test salons',
-                'help' => 'Salons left out of the results sheet.',
+                'help' => 'Salons left out of the results sheet. Ticked salons never count towards the launch offer, even when this is switched off.',
                 'fields' => [
                     'salon_ids' => self::field('Salons to exclude', self::Salons, 'Tick every salon created for testing.', [Rule::exists(Tenant::class, 'id')]),
                 ],

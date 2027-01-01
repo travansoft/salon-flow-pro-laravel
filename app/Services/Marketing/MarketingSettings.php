@@ -99,7 +99,13 @@ class MarketingSettings
     /** @return array<int, int> */
     public function testSalonIds(): array
     {
-        return array_map('intval', json_decode($this->value('test_salons', 'salon_ids') ?? '[]', true) ?: []);
+        return $this->enabled('test_salons') ? $this->tickedTestSalonIds() : [];
+    }
+
+    /** @return array<int, int> */
+    public function tickedTestSalonIds(): array
+    {
+        return array_map('intval', json_decode($this->saved('test_salons', 'salon_ids') ?? '[]', true) ?: []);
     }
 
     public function publicUrl(): string

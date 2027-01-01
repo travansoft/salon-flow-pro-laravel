@@ -30,7 +30,7 @@ class LandingAndPricingPagesTest extends TestCase
             ->assertSee('Built for your phone')
             ->assertSee('How it works')
             ->assertSee('Who it is for')
-            ->assertSee('Start your 14-day free trial')
+            ->assertSee('Start your 30-day free trial')
             ->assertSee('See pricing')
             ->assertSee('View plans')
             ->assertSee('id="features"', false)

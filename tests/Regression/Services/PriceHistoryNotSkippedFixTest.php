@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Service;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Repositories\Contracts\ServiceComboItemRepositoryInterface;
 use App\Repositories\Contracts\ServiceRepositoryInterface;
 use App\Services\BranchContext;
 use App\Services\ServiceCatalogService;

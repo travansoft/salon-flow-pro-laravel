@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SuperAdmin\UpdateSubscriptionSettingsRequest;
 use App\Repositories\Contracts\PlanRepositoryInterface;
+use App\Services\LaunchOfferService;
 use App\Services\SuperAdmin\SubscriptionSettingsService;
 use App\Services\SuperAdminUrl;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +17,7 @@ class SubscriptionSettingsController extends Controller
         private SubscriptionSettingsService $settingsService,
         private PlanRepositoryInterface $planRepository,
         private SuperAdminUrl $superAdminUrl,
+        private LaunchOfferService $launchOffer,
     ) {}
 
     public function show(): View
@@ -24,6 +26,7 @@ class SubscriptionSettingsController extends Controller
 
         return view('super-admin.subscription-settings.show', [
             'settings' => $settings,
+            'launchOffer' => $this->launchOffer->summary(),
             'trialPlan' => $this->planRepository->getActive()->firstWhere('slug', $settings['trial_plan_slug']),
         ]);
     }

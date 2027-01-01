@@ -83,11 +83,11 @@ use App\Repositories\Eloquent\TenantUserRepository;
 use App\Repositories\Eloquent\TimeSlotRepository;
 use App\Services\BranchContext;
 use App\Services\Contracts\ReminderChannelInterface;
+use App\Services\LaunchOfferService;
 use App\Services\LogReminderChannel;
 use App\Services\MailSettingsService;
 use App\Services\MainDomainResolver;
 use App\Services\Marketing\PublicSite;
-use App\Services\PlatformSettingsService;
 use App\Services\SalonSubscriptionService;
 use App\Services\SuperAdminUrl;
 use App\Services\TenantContext;
@@ -212,7 +212,7 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('layouts.public', function ($view): void {
             $view->with('site', $this->app->make(PublicSite::class));
-            $view->with('navTrialDays', $this->app->make(PlatformSettingsService::class)->trialDays());
+            $view->with('navTrialDays', $this->app->make(LaunchOfferService::class)->advertisedTrialDays());
         });
 
         View::composer('*', function ($view): void {

@@ -20,6 +20,9 @@ class UpdateSubscriptionSettingsRequest extends FormRequest
         return [
             'trial_days' => ['required', 'integer', 'min:0', 'max:365'],
             'trial_plan_slug' => ['required', 'string', Rule::exists('plans', 'slug')->where('is_active', true)],
+            'launch_offer_enabled' => ['required', 'boolean'],
+            'launch_offer_days' => ['required', 'integer', 'min:1', 'max:365'],
+            'launch_offer_limit' => ['required', 'integer', 'min:1', 'max:10000'],
         ];
     }
 
@@ -31,6 +34,9 @@ class UpdateSubscriptionSettingsRequest extends FormRequest
         return [
             PlatformSettingsService::TrialDays => (string) $validated['trial_days'],
             PlatformSettingsService::TrialPlanSlug => $validated['trial_plan_slug'],
+            PlatformSettingsService::LaunchOfferEnabled => $validated['launch_offer_enabled'] ? '1' : '0',
+            PlatformSettingsService::LaunchOfferDays => (string) $validated['launch_offer_days'],
+            PlatformSettingsService::LaunchOfferLimit => (string) $validated['launch_offer_limit'],
         ];
     }
 }

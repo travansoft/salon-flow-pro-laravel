@@ -118,7 +118,7 @@ class SalonProvisioningTest extends TestCase
             $html = $mail->render();
 
             $this->assertStringContainsString('glowstudio', $html);
-            $this->assertStringContainsString('14-day free trial', $html);
+            $this->assertStringContainsString('30-day free trial', $html);
             $this->assertStringContainsString('signature=', $html);
 
             return true;

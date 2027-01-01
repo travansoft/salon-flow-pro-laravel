@@ -33,13 +33,14 @@ class GuestOnMainDomainNoLongerRedirectLoopsFixTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function test_guest_hitting_a_real_tenant_slug_on_main_domain_redirects_to_landing_not_login(): void
+    public function test_guest_hitting_a_real_tenant_slug_on_main_domain_redirects_to_that_salons_login(): void
     {
         MainDomain::factory()->create(['domain' => config('tenancy.main_domain')]);
         $tenant = Tenant::factory()->create(['slug' => 'mejora']);
 
         $response = $this->get('http://'.config('tenancy.main_domain').'/mejora');
 
-        $response->assertRedirect('http://'.config('tenancy.main_domain').'/');
+        $response->assertRedirect('http://'.config('tenancy.main_domain').'/mejora/login');
+        $this->get('http://'.config('tenancy.main_domain').'/mejora/login')->assertOk();
     }
 }

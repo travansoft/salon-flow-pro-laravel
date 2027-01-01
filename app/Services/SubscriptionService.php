@@ -22,6 +22,7 @@ class SubscriptionService
         private TenantRepositoryInterface $tenants,
         private SubscriptionRepositoryInterface $subscriptions,
         private PlatformSettingsService $settings,
+        private LaunchOfferService $launchOffer,
     ) {}
 
     public function validUntil(Tenant $tenant): ?Carbon
@@ -61,17 +62,21 @@ class SubscriptionService
 
     public function startTrial(Tenant $tenant): Tenant
     {
-        $days = $this->settings->trialDays();
+        return DB::transaction(function () use ($tenant): Tenant {
+            $offerDays = $this->launchOffer->claim($tenant);
+            $days = $offerDays ?? $this->settings->trialDays();
 
-        $updated = $this->tenants->update($tenant, [
-            'is_active' => true,
-            'subscription_status' => $days > 0 ? SubscriptionStatus::Trialing : SubscriptionStatus::Locked,
-            'trial_ends_at' => now()->addDays($days),
-        ]);
+            $updated = $this->tenants->update($tenant, [
+                'is_active' => true,
+                'subscription_status' => $days > 0 ? SubscriptionStatus::Trialing : SubscriptionStatus::Locked,
+                'trial_ends_at' => now()->addDays($days),
+                'launch_offer_at' => $offerDays === null ? null : now(),
+            ]);
 
-        $this->event($updated, 'verified', days: $days, newEndsAt: $updated->trial_ends_at, reason: 'Email verified');
+            $this->event($updated, 'verified', days: $days, newEndsAt: $updated->trial_ends_at, reason: $offerDays === null ? 'Email verified' : 'Email verified (launch offer)');
 
-        return $updated;
+            return $updated;
+        });
     }
 
     public function activateAwaitingPayment(Tenant $tenant): Tenant

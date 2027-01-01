@@ -10,16 +10,19 @@ class PlanCatalogService
     public function __construct(
         private PlanRepositoryInterface $plans,
         private PlatformSettingsService $settings,
+        private LaunchOfferService $launchOffer,
     ) {}
 
     public function trialDays(): int
     {
-        return $this->settings->trialDays();
+        return $this->launchOffer->advertisedTrialDays();
     }
 
     /**
      * @return array{
      *     trial_days: int,
+     *     standard_trial_days: int,
+     *     launch_offer: ?string,
      *     plans: array<int, array<string, mixed>>,
      *     features: array<string, string>,
      * }
@@ -53,6 +56,8 @@ class PlanCatalogService
     /**
      * @return array{
      *     trial_days: int,
+     *     standard_trial_days: int,
+     *     launch_offer: ?string,
      *     plans: array<int, array<string, mixed>>,
      * }
      */
@@ -75,6 +80,8 @@ class PlanCatalogService
     /**
      * @return array{
      *     trial_days: int,
+     *     standard_trial_days: int,
+     *     launch_offer: ?string,
      *     plans: array<int, array<string, mixed>>,
      *     billing_period: string,
      *     selected_slug: ?string,
@@ -103,6 +110,8 @@ class PlanCatalogService
     /**
      * @return array{
      *     trial_days: int,
+     *     standard_trial_days: int,
+     *     launch_offer: ?string,
      *     plans: array<int, array{
      *         slug: string,
      *         name: string,
@@ -131,7 +140,9 @@ class PlanCatalogService
         ])->values()->all();
 
         return [
-            'trial_days' => $this->settings->trialDays(),
+            'trial_days' => $this->launchOffer->advertisedTrialDays(),
+            'standard_trial_days' => $this->settings->trialDays(),
+            'launch_offer' => $this->launchOffer->headline(),
             'plans' => $plans,
         ];
     }

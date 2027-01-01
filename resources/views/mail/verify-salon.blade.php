@@ -1,7 +1,7 @@
 <x-mail::message>
 # Welcome to Trava Salon
 
-Hi, thanks for registering **{{ $tenant->name }}**. Confirm your email address to activate your account{{ $payNow ? '. You chose to pay now: after confirming, log in and complete your first payment to unlock the account.' : " and start your {$trialDays}-day free trial." }}
+Hi, thanks for registering **{{ $tenant->name }}**. Confirm your email address to activate your account{{ $payNow ? '. You chose to pay now: after confirming, log in and complete your first payment to unlock the account.' : ($fallbackTrialDays === null ? " and start your {$trialDays}-day free trial." : ". Your free trial is {$trialDays} days if a launch offer place is still available when you confirm" . ($fallbackTrialDays > 0 ? ", and {$fallbackTrialDays} days otherwise." : ".")) }}
 
 <x-mail::button :url="$verificationUrl" color="primary">
 Confirm email

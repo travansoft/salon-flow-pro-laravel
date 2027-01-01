@@ -32,10 +32,9 @@ class ReportServiceCalculationIntegrationTest extends TestCase
         $today = Carbon::today();
 
         $staffUser = User::factory()->for($tenant)->create(['name' => 'Priya Nair']);
-        $staffProfile = StaffProfile::factory()->create(['tenant_id' => $tenant->id, 'user_id' => $staffUser->id]);
+        $staffProfile = StaffProfile::factory()->create(['tenant_id' => $tenant->id, 'user_id' => $staffUser->id, 'name' => 'Priya Nair']);
         $appointment = Appointment::factory()->create([
             'tenant_id' => $tenant->id,
-            'staff_profile_id' => $staffProfile->id,
             'status' => Appointment::StatusCompleted,
         ]);
 
@@ -49,6 +48,7 @@ class ReportServiceCalculationIntegrationTest extends TestCase
             'tenant_id' => $tenant->id,
             'bill_id' => $bill->id,
             'description' => 'Hair spa',
+            'staff_profile_id' => $staffProfile->id,
             'line_total' => 1000,
         ]);
         BillPayment::factory()->create([

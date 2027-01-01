@@ -2,6 +2,7 @@
 
 namespace Tests\Regression\SuperAdmin;
 
+use App\Models\Branch;
 use App\Models\PlatformAdmin;
 use App\Models\Tenant;
 use App\Models\User;
@@ -57,6 +58,7 @@ class TenantUserRouteScopedToItsOwnTenantFixTest extends TestCase
             ->putToSuperAdmin("/tenants/{$this->tenantA->id}/users/{$this->userFromTenantB->id}", [
                 'name' => 'Hijacked',
                 'username' => $this->userFromTenantB->username,
+                'branch_ids' => [Branch::factory()->create(['tenant_id' => $this->tenantA->id])->id],
             ]);
 
         $response->assertNotFound();

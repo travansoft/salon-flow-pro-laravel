@@ -53,8 +53,7 @@ class ProductDatabaseTest extends TestCase
         Product::factory()->create(['tenant_id' => $tenantB->id]);
 
         app(TenantContext::class)->set($tenantA);
-        $branchA = Branch::factory()->create(['tenant_id' => $tenantA->id]);
-        app(BranchContext::class)->set($branchA);
+        app(BranchContext::class)->bypass();
 
         $this->assertSame(1, Product::count());
     }
@@ -69,7 +68,7 @@ class ProductDatabaseTest extends TestCase
         $service = Service::factory()->create(['tenant_id' => $tenant->id]);
         $product = Product::factory()->create(['tenant_id' => $tenant->id]);
 
-        $service->products()->attach($product->id, ['quantity_used' => 10, 'tenant_id' => $tenant->id]);
+        $service->products()->attach($product->id, ['quantity_used' => 10, 'tenant_id' => $tenant->id, 'branch_id' => $branch->id]);
 
         $this->assertDatabaseHas('service_product_usages', [
             'service_id' => $service->id,

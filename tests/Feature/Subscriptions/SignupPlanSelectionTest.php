@@ -41,7 +41,7 @@ class SignupPlanSelectionTest extends TestCase
         $response = $this->get($this->mainUrl('/pricing'));
 
         $response->assertOk()
-            ->assertSee('Start 14-day free trial')
+            ->assertSee('Start 30-day free trial')
             ->assertSee('/register?plan=starter&amp;mode=trial', false)
             ->assertSee('/register?plan=pro&amp;mode=pay', false);
         $this->assertSame(Plan::query()->where('is_active', true)->count(), substr_count($response->getContent(), 'Buy now</a>'));

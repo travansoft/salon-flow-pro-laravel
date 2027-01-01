@@ -9,6 +9,9 @@ class SubscriptionSettingsService
     private const Keys = [
         PlatformSettingsService::TrialDays,
         PlatformSettingsService::TrialPlanSlug,
+        PlatformSettingsService::LaunchOfferEnabled,
+        PlatformSettingsService::LaunchOfferDays,
+        PlatformSettingsService::LaunchOfferLimit,
     ];
 
     public function __construct(
@@ -28,6 +31,10 @@ class SubscriptionSettingsService
         $current[PlatformSettingsService::TrialDays] ??= (string) PlatformSettingsService::DefaultTrialDays;
         $current[PlatformSettingsService::TrialPlanSlug] = $this->settings->trialPlanSlug();
 
+        $current[PlatformSettingsService::LaunchOfferEnabled] ??= '0';
+        $current[PlatformSettingsService::LaunchOfferDays] ??= (string) PlatformSettingsService::DefaultLaunchOfferDays;
+        $current[PlatformSettingsService::LaunchOfferLimit] ??= (string) PlatformSettingsService::DefaultLaunchOfferLimit;
+
         return $current;
     }
 
@@ -37,6 +44,10 @@ class SubscriptionSettingsService
         $before = $this->current();
 
         $this->settings->setMany($values);
+
+        if ($this->settings->launchOfferEnabled() && $this->settings->launchOfferStartedAt() === null) {
+            $this->settings->setMany([PlatformSettingsService::LaunchOfferStartedAt => now()->startOfSecond()->toIso8601String()]);
+        }
 
         $this->logChanges($before, $this->current());
     }

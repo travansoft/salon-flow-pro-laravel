@@ -24,6 +24,7 @@ class ServiceCatalogDatabaseTest extends TestCase
 
         $service = Service::factory()->create(['tenant_id' => $tenant->id, 'price' => 499]);
         $service->priceHistories()->create([
+            'branch_id' => $branch->id,
             'tenant_id' => $tenant->id,
             'price' => 499,
             'effective_from' => now(),
@@ -41,8 +42,7 @@ class ServiceCatalogDatabaseTest extends TestCase
         Service::factory()->create(['tenant_id' => $tenantB->id]);
 
         app(TenantContext::class)->set($tenantA);
-        $branchA = Branch::factory()->create(['tenant_id' => $tenantA->id]);
-        app(BranchContext::class)->set($branchA);
+        app(BranchContext::class)->bypass();
 
         $this->assertSame(1, Service::count());
     }
@@ -104,6 +104,7 @@ class ServiceCatalogDatabaseTest extends TestCase
 
         $service = Service::factory()->create(['tenant_id' => $tenant->id]);
         $service->priceHistories()->create([
+            'branch_id' => $branch->id,
             'tenant_id' => $tenant->id,
             'price' => $service->price,
             'effective_from' => now(),

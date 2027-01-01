@@ -7,6 +7,7 @@ use App\Mail\VerifySalonMail;
 use App\Models\Tenant;
 use App\Repositories\Contracts\PlanRepositoryInterface;
 use App\Repositories\Contracts\TenantRepositoryInterface;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 
@@ -23,6 +24,7 @@ class SalonRegistrationService
         private PlanRepositoryInterface $plans,
         private PlanPricing $pricing,
         private AdminNotificationService $adminNotifications,
+        private LaunchOfferService $launchOffer,
     ) {}
 
     /** @param array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string, billing_period?: ?string, source?: array<string, string>} $data */
@@ -63,9 +65,22 @@ class SalonRegistrationService
             return $tenant;
         }
 
-        $verified = $tenant->signup_mode === 'pay_now'
-            ? $this->subscriptions->activateAwaitingPayment($tenant)
-            : $this->subscriptions->startTrial($tenant);
+        // Re-read under a lock, so a double-clicked link verifies only once.
+        $verified = DB::transaction(function () use ($tenant): ?Tenant {
+            $pending = $this->tenants->findByIdForUpdate($tenant->id);
+
+            if ($pending?->subscription_status !== SubscriptionStatus::PendingVerification) {
+                return null;
+            }
+
+            return $pending->signup_mode === 'pay_now'
+                ? $this->subscriptions->activateAwaitingPayment($pending)
+                : $this->subscriptions->startTrial($pending);
+        });
+
+        if ($verified === null) {
+            return $tenant->refresh();
+        }
 
         $this->adminNotifications->salonVerified($verified);
 
@@ -112,9 +127,9 @@ class SalonRegistrationService
         return "{$scheme}://{$hostWithPort}/{$tenant->slug}/login";
     }
 
-    public function trialDays(): int
+    public function trialDaysLeft(Tenant $tenant): ?int
     {
-        return $this->settings->trialDays();
+        return $this->subscriptions->daysLeft($tenant);
     }
 
     private function sendVerification(Tenant $tenant): void
@@ -125,6 +140,14 @@ class SalonRegistrationService
             ['tenantId' => $tenant->id],
         );
 
-        Mail::to($tenant->owner_email)->send(new VerifySalonMail($tenant, $url, $this->settings->trialDays(), $tenant->signup_mode === 'pay_now'));
+        $offered = $this->launchOffer->isOpen() && $this->launchOffer->isEligible($tenant);
+
+        Mail::to($tenant->owner_email)->send(new VerifySalonMail(
+            $tenant,
+            $url,
+            $offered ? $this->settings->launchOfferDays() : $this->settings->trialDays(),
+            $tenant->signup_mode === 'pay_now',
+            $offered ? $this->settings->trialDays() : null,
+        ));
     }
 }

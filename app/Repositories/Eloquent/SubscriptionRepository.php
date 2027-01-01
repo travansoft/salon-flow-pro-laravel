@@ -52,4 +52,9 @@ class SubscriptionRepository implements SubscriptionRepositoryInterface
     {
         return $this->payments->where('tenant_id', $tenantId)->exists();
     }
+
+    public function lockedByAdmin(int $tenantId): bool
+    {
+        return $this->events->where('tenant_id', $tenantId)->where('type', 'locked')->latest('id')->value('platform_admin_id') !== null;
+    }
 }

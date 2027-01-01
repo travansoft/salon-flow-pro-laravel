@@ -46,7 +46,7 @@ class VerifySalonEmailTest extends TestCase
         $tenant->refresh();
         $this->assertTrue($tenant->is_active);
         $this->assertSame(SubscriptionStatus::Trialing, $tenant->subscription_status);
-        $this->assertEqualsWithDelta(now()->addDays(14)->timestamp, $tenant->trial_ends_at->timestamp, 5);
+        $this->assertEqualsWithDelta(now()->addDays(30)->timestamp, $tenant->trial_ends_at->timestamp, 5);
     }
 
     public function test_sign_in_button_points_to_the_salon_path_login(): void

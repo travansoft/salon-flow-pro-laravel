@@ -74,6 +74,10 @@
                         </a>
                     @endif
 
+                    <a href="{{ $superAdminUrl->route('superAdmin.trials.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.trials.*') ? 'active' : '' }}">
+                        <span class="sfp-nav-bar"></span>Trials
+                    </a>
+
                     <a href="{{ $superAdminUrl->route('superAdmin.marketing.show') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.marketing.*') ? 'active' : '' }}">
                         <span class="sfp-nav-bar"></span>Marketing
                     </a>

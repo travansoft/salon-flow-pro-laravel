@@ -16,7 +16,7 @@ class PlatformAdmin extends Authenticatable
 
     public const RoleLabels = [
         self::RoleAdmin => 'Full admin',
-        self::RoleOperations => 'Operations (marketing settings only)',
+        self::RoleOperations => 'Operations (marketing and trial extensions)',
     ];
 
     /** @var array<string, mixed> */

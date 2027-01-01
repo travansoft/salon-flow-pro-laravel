@@ -51,7 +51,7 @@ class FormerAddOnsAreIndependentlyBookableFixTest extends TestCase
             'staff_profile_id' => $staffProfile->id,
             'start_at' => $start->toDateTimeString(),
             'services' => [
-                ['service_id' => $headMassage->id],
+                ['service_id' => $headMassage->id, 'staff_profile_id' => $staffProfile->id],
             ],
         ]);
 
