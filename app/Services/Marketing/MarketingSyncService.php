@@ -2,7 +2,6 @@
 
 namespace App\Services\Marketing;
 
-use App\Enums\SubscriptionStatus;
 use App\Exceptions\MarketingApiException;
 use App\Repositories\Contracts\PlatformAnalyticsRepositoryInterface;
 use App\Services\Formatter;
@@ -23,10 +22,11 @@ class MarketingSyncService
 
     private const Headers = [
         'Traffic' => ['date', 'source', 'medium', 'campaign', 'content', 'users', 'sessions', 'engaged sessions', 'average engagement time (seconds)'],
-        'Events' => ['date', 'source', 'campaign', 'event name', 'count'],
+        'Events' => ['date', 'source', 'campaign', 'event name', 'count', 'content'],
         'Search' => ['date', 'query', 'page', 'clicks', 'impressions', 'position'],
         'Clarity' => ['date', 'sessions', 'scroll depth', 'rage clicks', 'dead clicks'],
-        'Signups' => ['date', 'source', 'campaign', 'registered', 'verified', 'first bill made', 'paid'],
+        'Signups' => ['date', 'source', 'campaign', 'registered', 'verified', 'first bill made', 'paid', 'content'],
+        'Posts' => ['date', 'source', 'campaign', 'content', 'link visits', 'registered', 'verified', 'first bill made', 'paid'],
     ];
 
     private const StatusTab = 'Status';
@@ -43,6 +43,7 @@ class MarketingSyncService
         private ClarityClient $clarity,
         private SheetsClient $sheets,
         private PlatformAnalyticsRepositoryInterface $platformAnalytics,
+        private PostReport $posts,
     ) {}
 
     /** @return array{ok: bool, message: string} */
@@ -137,6 +138,7 @@ class MarketingSyncService
             'Search' => $this->replaceDays($sheetId, $tab, $this->day(self::SearchDays), $this->day(1), $this->searchRows()),
             'Clarity' => $this->replaceDays($sheetId, $tab, $this->day(1), $this->day(1), $this->clarityRows()),
             'Signups' => $this->overwrite($sheetId, $tab, $this->signupRows()),
+            'Posts' => $this->overwrite($sheetId, $tab, $this->postRows()),
         };
 
         return 'Updated';
@@ -173,10 +175,12 @@ class MarketingSyncService
         $header = self::Headers[$tab];
         $width = count($header);
 
+        // The Sheets API drops trailing empty cells when reading, so rows are padded back.
+        $rows = array_map(fn (array $row): array => array_pad($row, $width, ''), $rows);
+
         usort($rows, fn (array $a, array $b): int => $a <=> $b);
 
-        // The Sheets API drops trailing empty cells when reading, so rows are padded back.
-        $table = [$header, ...array_map(fn (array $row): array => array_pad($row, $width, ''), $rows)];
+        $table = [$header, ...$rows];
 
         while (count($table) < $previousLength) {
             $table[] = array_fill(0, $width, '');
@@ -211,13 +215,13 @@ class MarketingSyncService
             $this->required('ga4', 'property_id', 'Property ID'),
             $this->day(self::AnalyticsDays),
             $this->day(1),
-            ['date', 'sessionSource', 'sessionCampaignName', 'eventName'],
+            ['date', 'sessionSource', 'sessionCampaignName', 'eventName', 'sessionManualAdContent'],
             ['eventCount'],
         );
 
         return array_map(fn (array $row): array => [
             Carbon::createFromFormat('Ymd', $row[0])->toDateString(),
-            $row[1], $row[2], $row[3], (int) $row[4],
+            $row[1], $row[2], $row[3], (int) $row[5], $row[4],
         ], $rows);
     }
 
@@ -251,16 +255,24 @@ class MarketingSyncService
             $date = $salon->created_at->timezone(MarketingSettings::Timezone)->toDateString();
             $source = $salon->utm_source ?? '(direct)';
             $campaign = $salon->utm_campaign ?? '';
-            $key = "{$date}|{$source}|{$campaign}";
+            $content = $salon->utm_content ?? '';
+            $key = "{$date}|{$source}|{$campaign}|{$content}";
+            $funnel = PostReport::funnel($salon);
 
-            $totals[$key] ??= [$date, $source, $campaign, 0, 0, 0, 0];
-            $totals[$key][3]++;
-            $totals[$key][4] += (int) ($salon->subscription_status !== SubscriptionStatus::PendingVerification);
-            $totals[$key][5] += (int) $salon->has_bill;
-            $totals[$key][6] += (int) $salon->has_payment;
+            $totals[$key] ??= [$date, $source, $campaign, 0, 0, 0, 0, $content];
+            $totals[$key][3] += $funnel['registered'];
+            $totals[$key][4] += $funnel['verified'];
+            $totals[$key][5] += $funnel['first_bill'];
+            $totals[$key][6] += $funnel['paid'];
         }
 
         return array_values($totals);
+    }
+
+    /** @return array<int, array<int, mixed>> */
+    private function postRows(): array
+    {
+        return array_map(fn (array $row): array => array_values($row), $this->posts->rows());
     }
 
     /** @param array<string, array{ok: bool, message: string}> $results */

@@ -74,7 +74,7 @@ class MarketingSyncTest extends TestCase
 
             if (str_contains($url, 'runReport')) {
                 $events = in_array(['name' => 'eventName'], $request['dimensions'], true);
-                $values = $events ? ['20270109', 'google', 'launch', 'sign_up', '4'] : ['20270109', 'google', 'cpc', 'launch', 'ad1', '2', '3', '1', '90'];
+                $values = $events ? ['20270109', 'google', 'launch', 'sign_up', 'ad1', '4'] : ['20270109', 'google', 'cpc', 'launch', 'ad1', '2', '3', '1', '90'];
                 $split = count($request['dimensions']);
 
                 return Http::response(['rowCount' => 1, 'rows' => [[
@@ -135,10 +135,10 @@ class MarketingSyncTest extends TestCase
         $this->artisan('marketing:sync')->assertSuccessful();
 
         $this->assertSame([['2027-01-09', 'google', 'cpc', 'launch', 'ad1', 2, 3, 1, 45.0]], $this->rows('Traffic'));
-        $this->assertSame([['2027-01-09', 'google', 'launch', 'sign_up', 4]], $this->rows('Events'));
+        $this->assertSame([['2027-01-09', 'google', 'launch', 'sign_up', 4, 'ad1']], $this->rows('Events'));
         $this->assertSame([['2027-01-09', '=salon software', 'https://salon.trava.co.in/', 5, 50, 3.3]], $this->rows('Search'));
         $this->assertSame([['2027-01-09', 12, 61.5, '', '']], $this->rows('Clarity'));
-        $this->assertSame([['2027-01-09', 'google', 'launch', 1, 1, 1, 0]], $this->rows('Signups'));
+        $this->assertSame([['2027-01-09', 'google', 'launch', 1, 1, 1, 0, '']], $this->rows('Signups'));
         $this->assertStringNotContainsString($counted->name, json_encode($this->sheet));
         Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'valueInputOption=RAW'));
     }

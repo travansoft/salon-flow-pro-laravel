@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CaptureSignupSource;
+use App\Http\Middleware\CountCampaignVisit;
 use App\Http\Middleware\EnsureApiUserBelongsToTenant;
 use App\Http\Middleware\EnsureBranchRequest;
 use App\Http\Middleware\EnsureSuperAdminHasFullAccess;
@@ -76,6 +77,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'signup.source' => CaptureSignupSource::class,
+            'campaign.count' => CountCampaignVisit::class,
             'super_admin.only' => EnsureSuperAdminRequest::class,
             'super_admin.full' => EnsureSuperAdminHasFullAccess::class,
             'tenant.only' => EnsureTenantRequest::class,

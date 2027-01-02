@@ -32,7 +32,7 @@ class PlatformAnalyticsRepository implements PlatformAnalyticsRepositoryInterfac
         return $this->tenants
             ->whereNotNull('signup_mode')
             ->whereNotIn('id', $excludedIds)
-            ->select(['id', 'created_at', 'subscription_status', 'utm_source', 'utm_campaign'])
+            ->select(['id', 'created_at', 'subscription_status', 'utm_source', 'utm_campaign', 'utm_content'])
             // Only whether a salon has billed is read, across tenants, for the platform totals.
             ->selectRaw('EXISTS (SELECT 1 FROM bills WHERE bills.tenant_id = tenants.id) AS has_bill')
             ->withExists(['subscriptionPayments as has_payment'])
