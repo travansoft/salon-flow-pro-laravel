@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\RememberedSalonService;
 use App\Services\SalonLoginService;
 use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +16,7 @@ class LoginController extends Controller
     public function __construct(
         private SalonLoginService $salonLogin,
         private TenantContext $tenantContext,
+        private RememberedSalonService $rememberedSalon,
     ) {}
 
     public function create(Request $request): View|RedirectResponse
@@ -23,7 +25,7 @@ class LoginController extends Controller
             return redirect($this->pathFor($request, 'dashboard'));
         }
 
-        return view('auth.login', ['salonId' => $this->tenantContext->get()->slug]);
+        return view('auth.login', ['salon' => $this->tenantContext->get()]);
     }
 
     public function store(LoginRequest $request): RedirectResponse
@@ -35,8 +37,9 @@ class LoginController extends Controller
         }
 
         $request->session()->regenerate();
+        $this->rememberedSalon->remember($this->tenantContext->get()->slug);
 
-        return redirect()->intended($this->pathFor($request, 'dashboard'));
+        return redirect($this->destination($request));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -49,6 +52,16 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         return redirect($loginPath);
+    }
+
+    /** Follows the page the visitor was sent away from, but only inside this salon. */
+    private function destination(Request $request): string
+    {
+        $intended = (string) $request->session()->pull('url.intended');
+
+        return str_starts_with($intended, $this->pathFor($request, ''))
+            ? $intended
+            : $this->pathFor($request, 'dashboard');
     }
 
     /**

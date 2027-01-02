@@ -18,7 +18,7 @@ class SalonLoginService
      *
      * @param  array{username: string, password: string}  $credentials
      */
-    public function attempt(string $salonId, array $credentials, string $ip, bool $salonFound = true): ?string
+    public function attempt(string $salonId, array $credentials, string $ip): ?string
     {
         $key = 'login:'.hash('sha256', mb_strtolower("{$salonId}|{$credentials['username']}"))."|{$ip}";
 
@@ -28,7 +28,7 @@ class SalonLoginService
             return "Too many sign-in attempts. Try again in {$seconds} seconds.";
         }
 
-        if (! $salonFound || ! Auth::attempt($credentials)) {
+        if (! Auth::attempt($credentials)) {
             RateLimiter::hit($key, self::LockSeconds);
 
             return self::InvalidMessage;
