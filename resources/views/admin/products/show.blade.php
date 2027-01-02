@@ -157,7 +157,7 @@
         </div>
         @forelse ($product->stockAdjustments()->latest('id')->get() as $adjustment)
             <div class="sfp-table-row" style="grid-template-columns:1fr 1.4fr 1.6fr 1fr 1fr">
-                <span class="sfp-mono" style="font-size:13px">{{ $adjustment->quantity_delta > 0 ? '+' : '' }}{{ Format::number($adjustment->quantity_delta) }}</span>
+                <span class="sfp-mono" style="font-size:13px">{{ $adjustment->quantity_delta > 0 ? '+' : '' }}{{ Format::quantity($adjustment->quantity_delta, $product->unit) }}</span>
                 <span style="font-size:13.5px">{{ $adjustment->type->label() }}</span>
                 <span style="font-size:13.5px;color:#66736F">{{ $adjustment->reason }}</span>
                 <span style="font-size:13.5px;color:#66736F">{{ $adjustment->adjustedBy?->name ?? '—' }}</span>

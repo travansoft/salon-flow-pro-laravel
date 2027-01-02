@@ -13,7 +13,7 @@
                 Actual comes from paid bills for {{ strtolower($type->label()) }} items, including GST, net of discount and refunds.
             </p>
         </div>
-        <form method="GET" action="{{ $tenantUrl->route('reports.targetTracker') }}" style="display:flex;gap:8px;align-items:center">
+        <form method="GET" action="{{ $tenantUrl->route('reports.targetTracker') }}" class="sfp-filters">
             <input type="month" name="month" class="sfp-input" value="{{ $month->format('Y-m') }}">
             <input type="hidden" name="type" value="{{ $type->value }}">
             @if($selectedStaff)

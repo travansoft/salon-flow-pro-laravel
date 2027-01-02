@@ -8,7 +8,7 @@
             <h1 class="sfp-page-title">Day book</h1>
             <p class="sfp-page-subtitle">Money in from bills, money out to refunds and expenses.</p>
         </div>
-        <form method="GET" action="{{ $tenantUrl->route('reports.dayBook') }}" style="display:flex;gap:8px;align-items:center">
+        <form method="GET" action="{{ $tenantUrl->route('reports.dayBook') }}" class="sfp-filters">
             <input type="date" name="from" class="sfp-input" value="{{ $from->format('Y-m-d') }}">
             <span style="color:#94A19D">to</span>
             <input type="date" name="to" class="sfp-input" value="{{ $to->format('Y-m-d') }}">
@@ -20,7 +20,7 @@
         @foreach (['cash' => 'Cash', 'upi' => 'UPI'] as $method => $label)
             <div class="sfp-card">
                 <div class="sfp-label" style="margin-bottom:12px">Closing {{ $label }}</div>
-                <div class="sfp-heading" style="font-size:32px;line-height:1">{{ Format::money((float) $closing[$method]) }}</div>
+                <div class="sfp-heading sfp-amount">{{ Format::money((float) $closing[$method]) }}</div>
                 <div style="margin-top:12px;font-size:12.5px;color:#66736F;display:grid;gap:3px">
                     <div style="display:flex;justify-content:space-between"><span>Opening</span><span class="sfp-mono">{{ Format::money((float) $opening[$method]) }}</span></div>
                     <div style="display:flex;justify-content:space-between"><span>In</span><span class="sfp-mono" style="color:#2F6849">+{{ Format::money((float) $totals[$method]['in']) }}</span></div>

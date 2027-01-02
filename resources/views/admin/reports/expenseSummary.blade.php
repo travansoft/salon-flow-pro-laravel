@@ -8,7 +8,7 @@
             <h1 class="sfp-page-title">Expense summary</h1>
             <p class="sfp-page-subtitle">Category-wise expenses for the selected dates. Select a category to see its expenses.</p>
         </div>
-        <form method="GET" action="{{ $tenantUrl->route('reports.expenseSummary') }}" style="display:flex;gap:8px;align-items:center">
+        <form method="GET" action="{{ $tenantUrl->route('reports.expenseSummary') }}" class="sfp-filters">
             <input type="date" name="from" class="sfp-input" value="{{ $from->format('Y-m-d') }}">
             <span style="color:#94A19D">to</span>
             <input type="date" name="to" class="sfp-input" value="{{ $to->format('Y-m-d') }}">
@@ -19,7 +19,7 @@
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px">
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Total expenses</div>
-            <div class="sfp-heading" style="font-size:32px;line-height:1">{{ Format::money((float) $total) }}</div>
+            <div class="sfp-heading sfp-amount">{{ Format::money((float) $total) }}</div>
             <div style="margin-top:12px;font-size:12.5px;color:#66736F">{{ $count }} expenses across {{ $categories->count() }} categories</div>
         </div>
     </div>

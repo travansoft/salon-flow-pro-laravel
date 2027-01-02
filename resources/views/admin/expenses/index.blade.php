@@ -22,24 +22,24 @@
         </div>
     </div>
 
-    <form method="GET" action="{{ $tenantUrl->route('expenses.index') }}" class="sfp-row" style="margin-bottom:14px;flex-wrap:wrap;gap:8px;align-items:center">
-        <input type="date" name="from" class="sfp-input" style="margin-bottom:0;max-width:170px" value="{{ $from->format('Y-m-d') }}">
+    <form method="GET" action="{{ $tenantUrl->route('expenses.index') }}" class="sfp-filters" style="margin-bottom:14px">
+        <input type="date" name="from" class="sfp-input" value="{{ $from->format('Y-m-d') }}">
         <span style="color:#94A19D">to</span>
-        <input type="date" name="to" class="sfp-input" style="margin-bottom:0;max-width:170px" value="{{ $to->format('Y-m-d') }}">
-        <select name="category_id" class="sfp-input" style="margin-bottom:0;max-width:200px">
+        <input type="date" name="to" class="sfp-input" value="{{ $to->format('Y-m-d') }}">
+        <select name="category_id" class="sfp-input">
             <option value="">All categories</option>
             <option value="none" @selected($filters['category_id'] === 'none')>Uncategorised</option>
             @foreach ($categories as $category)
                 <option value="{{ $category->id }}" @selected((string) $filters['category_id'] === (string) $category->id)>{{ $category->name }}</option>
             @endforeach
         </select>
-        <select name="payment_method" class="sfp-input" style="margin-bottom:0;max-width:160px">
+        <select name="payment_method" class="sfp-input">
             <option value="">All payment modes</option>
             @foreach (['cash' => 'Cash', 'upi' => 'UPI', 'card' => 'Card', 'bank_transfer' => 'Bank Transfer'] as $method => $label)
                 <option value="{{ $method }}" @selected($filters['payment_method'] === $method)>{{ $label }}</option>
             @endforeach
         </select>
-        <input type="text" name="search" class="sfp-input" style="margin-bottom:0;max-width:220px" placeholder="Search description or party" value="{{ $filters['search'] }}">
+        <input type="text" name="search" class="sfp-input" placeholder="Search description or party" value="{{ $filters['search'] }}">
         <button type="submit" class="sfp-btn-primary">Filter</button>
         <a href="{{ $tenantUrl->route('expenses.index') }}" class="sfp-btn-outline">Reset</a>
     </form>

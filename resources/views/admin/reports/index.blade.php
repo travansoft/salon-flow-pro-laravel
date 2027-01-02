@@ -8,13 +8,13 @@
             <h1 class="sfp-page-title">Sales summary</h1>
             <p class="sfp-page-subtitle">{{ $from->format('d M Y') }} &ndash; {{ $to->format('d M Y') }}. Figures update as bills are settled.</p>
         </div>
-        <form id="rangeForm" method="GET" action="{{ $tenantUrl->route('reports.index') }}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <form id="rangeForm" method="GET" action="{{ $tenantUrl->route('reports.index') }}" class="sfp-filters">
             <button type="button" class="sfp-btn-outline" data-preset="today">Today</button>
             <button type="button" class="sfp-btn-outline" data-preset="week">This week</button>
             <button type="button" class="sfp-btn-outline" data-preset="month">This month</button>
-            <input type="date" name="from" id="rangeFrom" class="sfp-input" style="width:auto" value="{{ $from->format('Y-m-d') }}">
+            <input type="date" name="from" id="rangeFrom" class="sfp-input" value="{{ $from->format('Y-m-d') }}">
             <span style="color:#94A19D">to</span>
-            <input type="date" name="to" id="rangeTo" class="sfp-input" style="width:auto" value="{{ $to->format('Y-m-d') }}">
+            <input type="date" name="to" id="rangeTo" class="sfp-input" value="{{ $to->format('Y-m-d') }}">
             <button type="submit" class="sfp-btn-primary">Apply</button>
             @can('reports.consolidated.view')
                 <a href="{{ $tenantUrl->route('reports.consolidated') }}" class="sfp-btn-outline">All branches</a>
@@ -26,10 +26,10 @@
         <div class="sfp-alert-error">{{ $message }}</div>
     @enderror
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px;margin-bottom:14px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px">
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Revenue</div>
-            <div class="sfp-heading" style="font-size:32px;line-height:1">{{ Format::money((float) $totalRevenue) }}</div>
+            <div class="sfp-heading sfp-amount">{{ Format::money((float) $totalRevenue) }}</div>
             @if($revenueChange)
                 <div style="margin-top:8px;font-size:12.5px;color:{{ $revenueChange['direction'] === 'up' ? '#2F6849' : '#A8506B' }}">
                     {{ $revenueChange['direction'] === 'up' ? '▲' : '▼' }} {{ $revenueChange['percent'] }}% vs previous period
@@ -47,11 +47,11 @@
         </div>
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Expenses</div>
-            <div class="sfp-heading" style="font-size:32px;line-height:1">{{ Format::money((float) $expenseTotal) }}</div>
+            <div class="sfp-heading sfp-amount">{{ Format::money((float) $expenseTotal) }}</div>
         </div>
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Net (after refunds &amp; expenses)</div>
-            <div class="sfp-heading" style="font-size:32px;line-height:1;color:{{ (float) $netAmount < 0 ? '#A8506B' : '#2F6849' }}">{{ Format::money((float) $netAmount) }}</div>
+            <div class="sfp-heading sfp-amount" style="color:{{ (float) $netAmount < 0 ? '#A8506B' : '#2F6849' }}">{{ Format::money((float) $netAmount) }}</div>
         </div>
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">GST collected</div>
@@ -64,7 +64,7 @@
         </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:14px">
         <div class="sfp-card">
             <div style="margin-bottom:22px;font-size:15px;font-weight:500">
                 Daily revenue
@@ -101,7 +101,7 @@
         </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:14px">
         <div class="sfp-card">
             <div style="font-size:15px;font-weight:500;margin-bottom:18px">Top services by revenue</div>
             @if (count($topServices) === 0)

@@ -23,7 +23,7 @@
 
     @include('admin.bills.partials.drafts', ['drafts' => $drafts])
 
-    <form method="GET" class="sfp-card" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px">
+    <form method="GET" class="sfp-card sfp-filters" style="align-items:flex-end;gap:12px;margin-bottom:16px">
         <div class="sfp-field" style="margin-bottom:0">
             <label class="sfp-label" for="bills-from-date">From date</label>
             <input type="date" id="bills-from-date" name="from_date" value="{{ $fromDate }}" class="sfp-input" style="margin-bottom:0">

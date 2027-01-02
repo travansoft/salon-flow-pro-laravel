@@ -8,14 +8,14 @@
             <h1 class="sfp-page-title">Good morning, {{ auth()->user()->name }}</h1>
             <p class="sfp-page-subtitle">Here's how {{ $tenant->name ?? 'your studio' }} is doing {{ $periodLabel }}.</p>
         </div>
-        <form id="rangeForm" method="GET" action="{{ $tenantUrl->route('tenant.dashboard') }}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <form id="rangeForm" method="GET" action="{{ $tenantUrl->route('tenant.dashboard') }}" class="sfp-filters">
             <input type="hidden" name="period" id="rangePeriod" value="{{ $period }}">
             <button type="button" class="{{ $period === 'today' ? 'sfp-btn-primary' : 'sfp-btn-outline' }}" data-preset="today">Today</button>
             <button type="button" class="{{ $period === 'week' ? 'sfp-btn-primary' : 'sfp-btn-outline' }}" data-preset="week">This week</button>
             <button type="button" class="{{ $period === 'month' ? 'sfp-btn-primary' : 'sfp-btn-outline' }}" data-preset="month">This month</button>
-            <input type="date" name="from" id="rangeFrom" class="sfp-input" style="width:auto" value="{{ $from->format('Y-m-d') }}">
+            <input type="date" name="from" id="rangeFrom" class="sfp-input" value="{{ $from->format('Y-m-d') }}">
             <span style="color:#94A19D">to</span>
-            <input type="date" name="to" id="rangeTo" class="sfp-input" style="width:auto" value="{{ $to->format('Y-m-d') }}">
+            <input type="date" name="to" id="rangeTo" class="sfp-input" value="{{ $to->format('Y-m-d') }}">
             <button type="submit" class="{{ $period === 'custom' ? 'sfp-btn-primary' : 'sfp-btn-outline' }}" data-custom>Apply</button>
         </form>
     </div>
@@ -24,10 +24,10 @@
         <div class="sfp-alert-error">{{ $errors->first() }}</div>
     @endif
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">{{ $periodTitle }} Revenue</div>
-            <div class="sfp-heading" style="font-size:34px;line-height:1">{{ Format::money((float) $revenue) }}</div>
+            <div class="sfp-heading sfp-amount">{{ Format::money((float) $revenue) }}</div>
             <div style="display:flex;gap:18px;margin-top:10px;font-size:12.5px;color:#66736F">
                 <span>Services <strong class="sfp-mono" style="color:#1F2A27">{{ Format::money((float) $serviceRevenue) }}</strong></span>
                 <span>Products <strong class="sfp-mono" style="color:#1F2A27">{{ Format::money((float) $productRevenue) }}</strong></span>
@@ -46,7 +46,7 @@
 
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Average Bill</div>
-            <div class="sfp-heading" style="font-size:34px;line-height:1">{{ Format::money((float) $averageBill) }}</div>
+            <div class="sfp-heading sfp-amount">{{ Format::money((float) $averageBill) }}</div>
         </div>
 
         <div class="sfp-card">
@@ -66,7 +66,7 @@
 
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Pending Payments</div>
-            <div class="sfp-heading" style="font-size:34px;line-height:1">{{ Format::money((float) $pendingPayments) }}</div>
+            <div class="sfp-heading sfp-amount">{{ Format::money((float) $pendingPayments) }}</div>
         </div>
 
         <div class="sfp-card">

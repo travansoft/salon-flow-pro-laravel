@@ -8,7 +8,7 @@
             <h1 class="sfp-page-title">GST report</h1>
             <p class="sfp-page-subtitle">Tax collected on invoices in {{ $month->format('F Y') }}.</p>
         </div>
-        <form method="GET" action="{{ $tenantUrl->route('reports.gst') }}" style="display:flex;gap:8px;align-items:center">
+        <form method="GET" action="{{ $tenantUrl->route('reports.gst') }}" class="sfp-filters">
             <input type="month" name="month" class="sfp-input" value="{{ $month->format('Y-m') }}">
             <button type="submit" class="sfp-btn-primary">Show</button>
             @can('dashboard.view')
@@ -21,7 +21,7 @@
         @foreach (['taxable' => 'Taxable value', 'cgst' => 'CGST', 'sgst' => 'SGST', 'igst' => 'IGST', 'tax' => 'Total tax'] as $key => $label)
             <div class="sfp-card">
                 <div class="sfp-label" style="margin-bottom:12px">{{ $label }}</div>
-                <div class="sfp-heading" style="font-size:26px;line-height:1">{{ Format::money((float) $totals[$key]) }}</div>
+                <div class="sfp-heading sfp-amount">{{ Format::money((float) $totals[$key]) }}</div>
             </div>
         @endforeach
     </div>

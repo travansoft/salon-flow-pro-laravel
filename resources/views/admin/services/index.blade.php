@@ -18,15 +18,15 @@
         </div>
     </div>
 
-    <form method="GET" action="{{ $tenantUrl->route('services.index') }}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
-        <input type="search" name="search" class="sfp-input" style="max-width:280px" placeholder="Search name or code" value="{{ $search }}">
-        <select name="type" class="sfp-input" style="max-width:160px">
+    <form method="GET" action="{{ $tenantUrl->route('services.index') }}" class="sfp-filters" style="margin-bottom:14px">
+        <input type="search" name="search" class="sfp-input" placeholder="Search name or code" value="{{ $search }}">
+        <select name="type" class="sfp-input">
             <option value="">Services &amp; products</option>
             @foreach (\App\Enums\CatalogItemType::cases() as $itemType)
                 <option value="{{ $itemType->value }}" @selected($type === $itemType)>{{ $itemType->label() }}s</option>
             @endforeach
         </select>
-        <select name="category" class="sfp-input" style="max-width:220px">
+        <select name="category" class="sfp-input">
             <option value="">All categories</option>
             @foreach($categories as $category)
                 <option value="{{ $category->id }}" @selected($categoryId === $category->id)>{{ $category->name }}</option>

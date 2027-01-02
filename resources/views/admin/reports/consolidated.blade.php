@@ -16,10 +16,10 @@
         </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px;margin-bottom:14px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px">
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Revenue (all branches)</div>
-            <div class="sfp-heading" style="font-size:32px;line-height:1">{{ Format::money((float) $totalRevenue) }}</div>
+            <div class="sfp-heading sfp-amount">{{ Format::money((float) $totalRevenue) }}</div>
         </div>
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Bills settled</div>
@@ -31,7 +31,7 @@
         </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:14px">
         <div class="sfp-card">
             <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px">
                 <span style="font-size:15px;font-weight:500">Revenue, last 10 days</span>
