@@ -19,6 +19,8 @@ class EnsureTenantSubscriptionActive
         'login.store',
         'logout',
         'password.update',
+        'profileEmail.update',
+        'profileEmail.resend',
         'impersonation.stop',
         'branchSwitcher.update',
         'subscription.checkout',

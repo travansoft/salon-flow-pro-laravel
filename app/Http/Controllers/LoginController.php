@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\SalonLoginService;
+use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -10,27 +12,26 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
+    public function __construct(
+        private SalonLoginService $salonLogin,
+        private TenantContext $tenantContext,
+    ) {}
+
     public function create(Request $request): View|RedirectResponse
     {
         if (Auth::check()) {
             return redirect($this->pathFor($request, 'dashboard'));
         }
 
-        return view('auth.login');
+        return view('auth.login', ['salonId' => $this->tenantContext->get()->slug]);
     }
 
     public function store(LoginRequest $request): RedirectResponse
     {
-        $credentials = $request->validated();
+        $error = $this->salonLogin->attempt($this->tenantContext->get()->slug, $request->validated(), $request->ip());
 
-        if (! Auth::attempt($credentials)) {
-            return back()->withErrors(['username' => 'Invalid credentials.'])->onlyInput('username');
-        }
-
-        if (! Auth::user()->isLoginEnabled()) {
-            Auth::logout();
-
-            return back()->withErrors(['username' => 'Invalid credentials.'])->onlyInput('username');
+        if ($error !== null) {
+            return back()->withErrors(['username' => $error])->onlyInput('username');
         }
 
         $request->session()->regenerate();

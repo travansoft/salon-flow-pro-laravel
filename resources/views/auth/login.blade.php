@@ -83,6 +83,39 @@
             background: #7A0047;
         }
 
+        .login-label {
+            display: block;
+            font-size: 12.5px;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: #788582;
+            margin-bottom: 8px;
+        }
+
+        .login-forgot {
+            display: block;
+            text-align: right;
+            margin: -10px 0 18px;
+            font-size: 13.5px;
+            color: #9F005D;
+            text-decoration: none;
+        }
+
+        .login-notice {
+            background: #E8F5EC;
+            color: #1E6B3A;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 480px) {
+            .login-grid > div:last-child {
+                padding: 32px 20px !important;
+            }
+        }
+
         .login-error {
             background: #FBEAEA;
             border: 1px solid #E7B9B9;
@@ -110,25 +143,41 @@
                 <h1 class="brand-font" style="font-weight:600;font-size:36px;letter-spacing:-.02em;margin:0 0 8px">{{ __('Welcome back') }}</h1>
                 <p style="font-size:15px;color:#66736F;margin:0 0 32px">{{ __('Sign in to your studio.') }}</p>
 
+                @if (session('status'))
+                    <div class="login-notice">{{ session('status') }}</div>
+                @endif
+
                 @if ($errors->any())
                     <div class="login-error">{{ $errors->first() }}</div>
                 @endif
 
-                <form method="POST" action="{{ $tenantUrl->route('login.store') }}">
+                <form method="POST" action="{{ $salonId ? $tenantUrl->route('login.store') : route('salonLogin.store') }}">
                     @csrf
 
-                    <label style="display:block;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:#788582;margin-bottom:8px">{{ __('Username') }}</label>
-                    <input type="text" name="username" value="{{ old('username') }}" autofocus class="login-form-input">
+                    @if($salonId)
+                        <span class="login-label">{{ __('Salon ID') }}</span>
+                        <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:18px;font-size:15px">
+                            <strong>{{ $salonId }}</strong>
+                            <a href="{{ route('salonLogin') }}" style="color:#9F005D;font-size:13.5px">{{ __('Not your salon?') }}</a>
+                        </div>
+                    @else
+                        <label for="salon_id" class="login-label">{{ __('Salon ID') }}</label>
+                        <input id="salon_id" type="text" name="salon_id" value="{{ old('salon_id') }}" autocapitalize="none" spellcheck="false" autofocus class="login-form-input">
+                    @endif
+                    <a class="login-forgot" href="{{ route('recovery.show') }}">{{ __('Forgot salon ID?') }}</a>
 
-                    <label style="display:block;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:#788582;margin-bottom:8px">{{ __('Password') }}</label>
-                    <input type="password" name="password" class="login-form-input" style="margin-bottom:14px">
+                    <label for="username" class="login-label">{{ __('Username') }}</label>
+                    <input id="username" type="text" name="username" value="{{ old('username') }}" autocomplete="username" autocapitalize="none" @if($salonId && ! old('username')) autofocus @endif class="login-form-input">
+                    <a class="login-forgot" href="{{ route('recovery.show') }}">{{ __('Forgot user name?') }}</a>
 
-                    <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:26px;font-size:13.5px">
-                        <a href="#" style="color:#9F005D;text-decoration:none">{{ __('Forgot password?') }}</a>
-                    </div>
+                    <label for="password" class="login-label">{{ __('Password') }}</label>
+                    <input id="password" type="password" name="password" autocomplete="current-password" @if($salonId && old('username')) autofocus @endif class="login-form-input">
+                    <a class="login-forgot" href="{{ route('recovery.show') }}">{{ __('Forgot password?') }}</a>
 
-                    <button type="submit" class="login-submit">{{ __('Sign in') }}</button>
+                    <button type="submit" class="login-submit" style="margin-top:8px">{{ __('Sign in') }}</button>
                 </form>
+
+                <p style="margin:22px 0 0;text-align:center;font-size:14px;color:#66736F">{{ __('New to Trava Salon?') }} <a href="{{ route('registration.create') }}" style="color:#9F005D">{{ __('Sign up') }}</a></p>
             </div>
         </div>
     </div>

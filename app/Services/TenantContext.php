@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Tenant;
+use Closure;
 
 class TenantContext
 {
@@ -25,6 +26,26 @@ class TenantContext
     public function has(): bool
     {
         return $this->tenant !== null;
+    }
+
+    /**
+     * Runs the callback scoped to one salon, then restores the previous context.
+     *
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
+     */
+    public function runFor(Tenant $tenant, Closure $callback): mixed
+    {
+        $previous = $this->tenant;
+        $this->tenant = $tenant;
+
+        try {
+            return $callback();
+        } finally {
+            $this->tenant = $previous;
+        }
     }
 
     /**

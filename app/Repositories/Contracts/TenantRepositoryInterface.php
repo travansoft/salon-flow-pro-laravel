@@ -54,4 +54,6 @@ interface TenantRepositoryInterface
 
     /** @param array<string, mixed> $data */
     public function update(Tenant $tenant, array $data): Tenant;
+
+    public function ownerEmailTaken(string $email, int $exceptTenantId): bool;
 }

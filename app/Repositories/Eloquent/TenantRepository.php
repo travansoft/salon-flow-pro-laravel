@@ -65,6 +65,14 @@ class TenantRepository implements TenantRepositoryInterface
             ->exists();
     }
 
+    public function ownerEmailTaken(string $email, int $exceptTenantId): bool
+    {
+        return $this->model
+            ->whereKeyNot($exceptTenantId)
+            ->whereRaw('LOWER(owner_email) = ?', [mb_strtolower($email)])
+            ->exists();
+    }
+
     public function findPendingByOwnerEmail(string $email): ?Tenant
     {
         return $this->model

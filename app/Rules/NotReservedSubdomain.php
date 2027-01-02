@@ -8,7 +8,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 class NotReservedSubdomain implements ValidationRule
 {
     /** @var array<int, string> */
-    private const ReservedSlugs = ['login', 'register', 'payments', 'disclaimer', 'terms-and-conditions', 'privacy-policy', 'cancellation-and-refund-policy'];
+    private const ReservedSlugs = ['login', 'register', 'payments', 'disclaimer', 'terms-and-conditions', 'privacy-policy', 'app-privacy-policy', 'cancellation-and-refund-policy'];
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {

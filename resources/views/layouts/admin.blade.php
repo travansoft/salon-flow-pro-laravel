@@ -197,6 +197,13 @@
                         @endif
                     @endif
 
+                    @if ($ownerEmailUnconfirmed ?? false)
+                        <div class="sfp-alert-success" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#FFF6E0;color:#7A5200;">
+                            <span>Confirm your email so you can get back into your account if you forget your login.</span>
+                            <a href="{{ $tenantUrl->route('profile.show') }}" class="sfp-btn-outline">Confirm email</a>
+                        </div>
+                    @endif
+
                     @if (session('error'))
                         <div class="sfp-alert-error">{{ session('error') }}</div>
                     @endif

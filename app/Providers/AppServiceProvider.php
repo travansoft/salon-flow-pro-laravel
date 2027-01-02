@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Mail\Transport\GraphTransport;
+use App\Repositories\Contracts\AccountEmailChangeRepositoryInterface;
+use App\Repositories\Contracts\AccountRecoveryTokenRepositoryInterface;
 use App\Repositories\Contracts\AppointmentRepositoryInterface;
 use App\Repositories\Contracts\BillDraftRepositoryInterface;
 use App\Repositories\Contracts\BillLineItemRepositoryInterface;
@@ -45,6 +47,8 @@ use App\Repositories\Contracts\SuperAdminActivityLogRepositoryInterface;
 use App\Repositories\Contracts\TenantRepositoryInterface;
 use App\Repositories\Contracts\TenantUserRepositoryInterface;
 use App\Repositories\Contracts\TimeSlotRepositoryInterface;
+use App\Repositories\Eloquent\AccountEmailChangeRepository;
+use App\Repositories\Eloquent\AccountRecoveryTokenRepository;
 use App\Repositories\Eloquent\AppointmentRepository;
 use App\Repositories\Eloquent\BillDraftRepository;
 use App\Repositories\Eloquent\BillLineItemRepository;
@@ -100,6 +104,7 @@ use App\Services\SuperAdminUrl;
 use App\Services\TenantContext;
 use App\Services\TenantUrl;
 use Illuminate\Foundation\AliasLoader;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
@@ -123,6 +128,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(SuperAdminUrl::class);
 
         $this->app->bind(BranchRepositoryInterface::class, BranchRepository::class);
+        $this->app->bind(AccountRecoveryTokenRepositoryInterface::class, AccountRecoveryTokenRepository::class);
+        $this->app->bind(AccountEmailChangeRepositoryInterface::class, AccountEmailChangeRepository::class);
         $this->app->bind(TenantRepositoryInterface::class, TenantRepository::class);
         $this->app->bind(PlanRepositoryInterface::class, PlanRepository::class);
         $this->app->bind(PlatformSettingRepositoryInterface::class, PlatformSettingRepository::class);
@@ -220,11 +227,14 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('tenant', $tenant);
             $view->with('currentBranch', $this->app->make(BranchContext::class)->get());
+            $user = Auth::guard('web')->user();
+
+            $view->with('ownerEmailUnconfirmed', $user !== null && $user->email_verified_at === null && $user->hasRole('Owner'));
             $view->with('subscriptionBanner', $tenant ? $this->app->make(SalonSubscriptionService::class)->banner($tenant) : null);
         });
 
         // Child views fill their sections before the layout renders, so the ones that print contacts need $site too.
-        View::composer(['layouts.public', 'public.about', 'public.legal.*'], function ($view): void {
+        View::composer(['layouts.public', 'public.about', 'public.legal.*', 'auth.recovery.*'], function ($view): void {
             $view->with('site', $this->app->make(PublicSite::class));
         });
 

@@ -25,6 +25,7 @@ class SalonRegistrationService
         private PlanPricing $pricing,
         private AdminNotificationService $adminNotifications,
         private LaunchOfferService $launchOffer,
+        private EmailConfirmationService $emailConfirmation,
     ) {}
 
     /** @param array{salon_name: string, owner_name: string, email: string, phone?: ?string, username: string, password: string, plan_slug?: ?string, pay_now?: bool, salon_id?: ?string, billing_period?: ?string, source?: array<string, string>} $data */
@@ -58,6 +59,11 @@ class SalonRegistrationService
         $this->sendVerification($tenant);
     }
 
+    public function resendVerification(Tenant $tenant): void
+    {
+        $this->sendVerification($tenant);
+    }
+
     public function findTenant(int $id): ?Tenant
     {
         return $this->tenants->findById($id);
@@ -85,6 +91,8 @@ class SalonRegistrationService
         if ($verified === null) {
             return $tenant->refresh();
         }
+
+        $this->emailConfirmation->markOwnerVerified($verified);
 
         $this->adminNotifications->salonVerified($verified);
 

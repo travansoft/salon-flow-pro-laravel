@@ -23,14 +23,15 @@ class GuestOnMainDomainNoLongerRedirectLoopsFixTest extends TestCase
      * /login when the request host is the main domain, and (2) excluding
      * reserved words (admin, login, register) from the {slug} route pattern
      * so they can never be mistaken for a tenant slug.
+     * The main domain has since gained its own salon login page at /login.
      */
-    public function test_guest_hitting_login_shaped_path_on_main_domain_404s_instead_of_looping(): void
+    public function test_guest_hitting_login_on_main_domain_gets_a_page_instead_of_looping(): void
     {
         MainDomain::factory()->create(['domain' => config('tenancy.main_domain')]);
 
         $response = $this->get('http://'.config('tenancy.main_domain').'/login');
 
-        $response->assertNotFound();
+        $response->assertOk()->assertSee('salon_id', false);
     }
 
     public function test_guest_hitting_a_real_tenant_slug_on_main_domain_redirects_to_that_salons_login(): void

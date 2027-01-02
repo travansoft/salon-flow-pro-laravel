@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ScreenshotSlot;
+use App\Http\Controllers\AccountRecoveryController;
 use App\Http\Controllers\AppointmentsController;
 use App\Http\Controllers\BillDraftsController;
 use App\Http\Controllers\BillGstCorrectionsController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\BridalEngagementBillsController;
 use App\Http\Controllers\BridalEngagementsController;
 use App\Http\Controllers\ClientsController;
 use App\Http\Controllers\DesignationsController;
+use App\Http\Controllers\EmailConfirmationController;
 use App\Http\Controllers\ExpenseCategoriesController;
 use App\Http\Controllers\ExpensesController;
 use App\Http\Controllers\IncentiveProgressController;
@@ -22,13 +24,16 @@ use App\Http\Controllers\LowStockReportController;
 use App\Http\Controllers\MembershipPlansController;
 use App\Http\Controllers\MembershipsController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PaymentWebhooksController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ProductsController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfileEmailController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\RolesController;
+use App\Http\Controllers\SalonLoginController;
 use App\Http\Controllers\ScreenshotImagesController;
 use App\Http\Controllers\SearchFilesController;
 use App\Http\Controllers\ServiceCategoriesController;
@@ -54,10 +59,12 @@ use App\Http\Controllers\SuperAdmin\GraphSettingsController;
 use App\Http\Controllers\SuperAdmin\MarketingPostsController;
 use App\Http\Controllers\SuperAdmin\MarketingSettingsController;
 use App\Http\Controllers\SuperAdmin\NotificationEmailsController;
+use App\Http\Controllers\SuperAdmin\OwnerEmailController;
 use App\Http\Controllers\SuperAdmin\PaymentGatewaysController;
 use App\Http\Controllers\SuperAdmin\PaymentTransactionsController;
 use App\Http\Controllers\SuperAdmin\PlansController;
 use App\Http\Controllers\SuperAdmin\PlatformAdminsController;
+use App\Http\Controllers\SuperAdmin\RecoverySettingsController;
 use App\Http\Controllers\SuperAdmin\RevenueController;
 use App\Http\Controllers\SuperAdmin\RolesController as SuperAdminRolesController;
 use App\Http\Controllers\SuperAdmin\ScreenshotsController;
@@ -108,6 +115,9 @@ $registerTenantRoutes = function (string $nameSuffix = ''): void {
         Route::get('/profile', [ProfileController::class, 'show'])->name("profile.show{$nameSuffix}");
         Route::get('/change-password', [PasswordController::class, 'edit'])->name("password.edit{$nameSuffix}");
         Route::put('/change-password', [PasswordController::class, 'update'])->name("password.update{$nameSuffix}");
+        Route::get('/profile/email', [ProfileEmailController::class, 'edit'])->name("profileEmail.edit{$nameSuffix}");
+        Route::put('/profile/email', [ProfileEmailController::class, 'update'])->middleware('throttle:6,1')->name("profileEmail.update{$nameSuffix}");
+        Route::post('/profile/email/resend', [ProfileEmailController::class, 'resend'])->middleware('throttle:3,1')->name("profileEmail.resend{$nameSuffix}");
 
         Route::delete('/impersonation', [StopImpersonationController::class, 'destroy'])->name("impersonation.stop{$nameSuffix}");
 
@@ -582,6 +592,13 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
             Route::put('/tenants/{tenant}', [TenantsController::class, 'update'])->name("superAdmin.tenants.update{$nameSuffix}");
             Route::delete('/tenants/{tenant}', [TenantsController::class, 'destroy'])->name("superAdmin.tenants.destroy{$nameSuffix}");
 
+            Route::get('/account-recovery', [RecoverySettingsController::class, 'show'])->name("superAdmin.accountRecovery.show{$nameSuffix}");
+            Route::get('/account-recovery/edit', [RecoverySettingsController::class, 'edit'])->name("superAdmin.accountRecovery.edit{$nameSuffix}");
+            Route::put('/account-recovery', [RecoverySettingsController::class, 'update'])->name("superAdmin.accountRecovery.update{$nameSuffix}");
+
+            Route::get('/tenants/{tenant}/users/{tenantUser}/owner-email', [OwnerEmailController::class, 'edit'])->name("superAdmin.tenants.users.ownerEmail.edit{$nameSuffix}");
+            Route::put('/tenants/{tenant}/users/{tenantUser}/owner-email', [OwnerEmailController::class, 'update'])->name("superAdmin.tenants.users.ownerEmail.update{$nameSuffix}");
+
             Route::get('/tenants/{tenant}/users', [TenantUsersController::class, 'index'])->name("superAdmin.tenants.users.index{$nameSuffix}");
             Route::get('/tenants/{tenant}/users/create', [TenantUsersController::class, 'create'])->name("superAdmin.tenants.users.create{$nameSuffix}");
             Route::post('/tenants/{tenant}/users', [TenantUsersController::class, 'store'])->name("superAdmin.tenants.users.store{$nameSuffix}");
@@ -678,6 +695,24 @@ Route::domain($mainDomain)->group(function () use ($registerTenantRoutes, $regis
     Route::middleware('super_admin.only')->prefix('/admin')->group(function () use ($registerSuperAdminRoutes): void {
         $registerSuperAdminRoutes('.byPath');
     });
+
+    Route::get('/login', [SalonLoginController::class, 'create'])->name('salonLogin');
+    Route::post('/login', [SalonLoginController::class, 'store'])->middleware('throttle:60,1')->name('salonLogin.store');
+
+    Route::get('/login/recover', [AccountRecoveryController::class, 'show'])->name('recovery.show');
+    Route::post('/login/recover', [AccountRecoveryController::class, 'store'])->middleware('throttle:60,1')->name('recovery.store');
+
+    Route::get('/login/reset', [PasswordResetController::class, 'open'])->name('passwordReset.open');
+    Route::post('/login/reset', [PasswordResetController::class, 'verify'])->middleware('throttle:30,1')->name('passwordReset.verify');
+    Route::get('/login/reset/password', [PasswordResetController::class, 'edit'])->name('passwordReset.edit');
+    Route::put('/login/reset/password', [PasswordResetController::class, 'update'])->middleware('throttle:30,1')->name('passwordReset.update');
+    Route::get('/login/reset/invalid', [PasswordResetController::class, 'invalid'])->name('passwordReset.invalid');
+
+    Route::get('/login/confirm-email/{salonId}/{userId}/{hash}', [EmailConfirmationController::class, 'confirm'])
+        ->whereNumber('userId')->middleware('throttle:30,1')->name('emailConfirmation.confirm');
+
+    // For app store listings: Google Play bars any path from this page to pricing or payment.
+    Route::view('/app-privacy-policy', 'public.legal.appPrivacy')->name('appPrivacy');
 
     Route::post('/payments/{gateway}/webhook', [PaymentWebhooksController::class, 'handle'])->middleware('throttle:120,1')->name('payments.webhook');
 
