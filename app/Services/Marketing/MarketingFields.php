@@ -81,6 +81,11 @@ class MarketingFields
                     'policy_url' => self::field('Privacy policy link', self::Text, 'A page on this site such as /privacy-policy, or a full https address.', ['max:200', 'regex:#^(/(?!/)[A-Za-z0-9/_-]*|https://[^\s<>"\']+)$#']),
                 ],
             ],
+            'visit_count' => [
+                'title' => 'Link visit count',
+                'help' => 'Counts on our own server how often each campaign link is opened. Only daily totals are kept: no cookie and nothing about the visitor.',
+                'fields' => [],
+            ],
             'sheet' => [
                 'title' => 'Results sheet',
                 'help' => 'Writes daily totals to a Google Sheet.',

@@ -8,6 +8,9 @@
             <h1 class="sfp-page-title">Marketing</h1>
             <p class="sfp-page-subtitle">Website links, analytics and the daily results sheet. Changes apply straight away.</p>
         </div>
+        <div>
+            <a href="{{ $superAdminUrl->route('superAdmin.marketing.posts') }}" class="sfp-btn-outline">Posts</a>
+        </div>
     </div>
 
     @include('super-admin.marketing.screenshots.card')

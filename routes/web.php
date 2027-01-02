@@ -51,6 +51,7 @@ use App\Http\Controllers\SubscriptionTransactionsController;
 use App\Http\Controllers\SuperAdmin\EmailSenderSettingsController;
 use App\Http\Controllers\SuperAdmin\EmailSettingsController;
 use App\Http\Controllers\SuperAdmin\GraphSettingsController;
+use App\Http\Controllers\SuperAdmin\MarketingPostsController;
 use App\Http\Controllers\SuperAdmin\MarketingSettingsController;
 use App\Http\Controllers\SuperAdmin\NotificationEmailsController;
 use App\Http\Controllers\SuperAdmin\PaymentGatewaysController;
@@ -542,11 +543,12 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
         Route::put('/profile/password', [SuperAdminProfileController::class, 'updatePassword'])->name("superAdmin.profile.password.update{$nameSuffix}");
         Route::put('/profile', [SuperAdminProfileController::class, 'update'])->name("superAdmin.profile.update{$nameSuffix}");
 
-        $groups = 'website|ga4|clarity|search_console|consent|sheet|test_salons';
+        $groups = 'website|ga4|clarity|search_console|consent|sheet|test_salons|visit_count';
 
         Route::post('/marketing/sync', [MarketingSettingsController::class, 'sync'])->middleware('throttle:5,1')->name("superAdmin.marketing.sync{$nameSuffix}");
         Route::post('/marketing/test/{target}', [MarketingSettingsController::class, 'test'])->where('target', 'ga4|search_console|clarity|sheet')->middleware('throttle:10,1')->name("superAdmin.marketing.test{$nameSuffix}");
         Route::get('/marketing', [MarketingSettingsController::class, 'show'])->name("superAdmin.marketing.show{$nameSuffix}");
+        Route::get('/marketing/posts', [MarketingPostsController::class, 'index'])->name("superAdmin.marketing.posts{$nameSuffix}");
         Route::get('/marketing/{group}/edit', [MarketingSettingsController::class, 'edit'])->where('group', $groups)->name("superAdmin.marketing.edit{$nameSuffix}");
         Route::put('/marketing/{group}', [MarketingSettingsController::class, 'update'])->where('group', $groups)->name("superAdmin.marketing.update{$nameSuffix}");
         Route::delete('/marketing/{group}/{field}', [MarketingSettingsController::class, 'destroy'])->where('group', $groups)->name("superAdmin.marketing.destroy{$nameSuffix}");
@@ -679,7 +681,7 @@ Route::domain($mainDomain)->group(function () use ($registerTenantRoutes, $regis
 
     Route::post('/payments/{gateway}/webhook', [PaymentWebhooksController::class, 'handle'])->middleware('throttle:120,1')->name('payments.webhook');
 
-    Route::middleware('signup.source')->group(function (): void {
+    Route::middleware(['signup.source', 'campaign.count'])->group(function (): void {
         Route::get('/', [LandingController::class, 'show'])->name('landing');
         Route::get('/pricing', [PricingController::class, 'show'])->name('pricing');
         Route::view('/about', 'public.about')->name('about');

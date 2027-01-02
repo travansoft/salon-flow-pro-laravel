@@ -1,7 +1,7 @@
 @extends('public.legal.page')
 
 @section('title', 'Privacy Policy')
-@section('updated', '1 January 2027')
+@section('updated', '2 January 2027')
 @section('description', 'How Trava Salon collects, uses and protects personal data.')
 
 @section('legal')
@@ -23,6 +23,7 @@
         <li><strong>Communications:</strong> messages you send to support.</li>
         <li><strong>Website visits (only if you accept):</strong> pages viewed, clicks, device and browser type, approximate location and the link that brought you, collected on our public website through Google Analytics and Microsoft Clarity. Clarity also records how a page is used, such as scrolling and clicks; the registration form is hidden from these recordings.</li>
         <li><strong>Campaign source:</strong> if you arrive through a campaign link, we record its campaign labels with your salon account when you register.</li>
+        <li><strong>Campaign link counts:</strong> we count how many times each campaign link is opened, as a total only, without cookies and without any detail about the visitor.</li>
     </ul>
 
     <h2>3. How we use information</h2>

@@ -59,12 +59,13 @@ Search numbers arrive two to three days late.
 | Website | Public site URL `https://salon.trava.co.in`, WhatsApp number with country code (`91...`), a short message, Play Store link |
 | Consent banner | Leave the text empty to use the standard wording. **It must be switched on**, or Analytics and Clarity never load |
 | Results sheet | Sheet ID, and a sync time (India time, 06:00 if unchanged) |
+| Link visit count | Switch on to count how often each campaign link is opened. The totals are under **Marketing > Posts** and in the sheet's Posts tab |
 | Test salons | Tick every salon made for testing |
 
 ## 7. Check it works
 1. Press **Test connection** under Analytics, Search Console, Clarity and Results sheet.
 2. Press **Sync now**, wait a minute and refresh. **Last sync** lists each source.
-3. Open the sheet. It has the tabs Traffic, Events, Search, Clarity, Signups and Status.
+3. Open the sheet. It has the tabs Traffic, Events, Search, Clarity, Signups, Posts and Status.
 
 | Message | What to do |
 |---|---|
