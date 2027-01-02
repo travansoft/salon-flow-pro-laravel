@@ -6,7 +6,11 @@
     <div class="sfp-page-header">
         <div>
             <h1 class="sfp-page-title">{{ $date->format('D, j M') }}</h1>
-            <div class="sfp-page-subtitle">{{ $appointments->count() }} booked &middot; {{ $date->format('d M Y') }}</div>
+            <div class="sfp-page-subtitle">{{ $appointments->count() }} {{ Str::plural('appointment', $appointments->count()) }}
+                @foreach ($appointments->countBy('status') as $status => $count)
+                    &middot; {{ $count }} {{ $status === 'no_show' ? 'no-show' : str_replace('_', ' ', $status) }}
+                @endforeach
+                &middot; {{ $date->format('d M Y') }}</div>
         </div>
         <div class="sfp-row">
             <form method="GET">

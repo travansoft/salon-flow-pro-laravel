@@ -42,7 +42,7 @@
         <div class="sfp-row" style="flex-wrap:wrap;gap:18px;font-size:13px;color:#66736F">
             <strong style="color:#1F2A27">Slabs</strong>
             @forelse ($slabs as $slab)
-                <span>{{ Format::number($slab->min_achievement_percent, 0) }}% achieved &rarr; <strong class="sfp-mono">{{ Format::number($slab->incentive_percent) }}%</strong></span>
+                <span>{{ (float) $slab->min_achievement_percent }}% achieved &rarr; <strong class="sfp-mono">{{ Format::number($slab->incentive_percent) }}%</strong></span>
             @empty
                 <span>No slabs configured.</span>
             @endforelse
@@ -115,7 +115,7 @@
                                 <span class="sfp-progress-marker" style="left:{{ $slab->min_achievement_percent / $scalePercent * 100 }}%"></span>
                             @endforeach
                         </div>
-                        <div class="sfp-mono" style="font-size:11.5px;color:#66736F;margin-top:4px">{{ Format::number((float) $row['achievementPercent']) }}%</div>
+                        <div class="sfp-mono" style="font-size:11.5px;color:#66736F;margin-top:4px">{{ Format::percent($row['achievementPercent']) }}</div>
                     @else
                         <span style="color:#94A19D">&mdash;</span>
                     @endif
@@ -134,7 +134,7 @@
                 <span class="sfp-mono" style="font-size:12.5px">
                     @if ($row['amountToNextSlab'] !== null)
                         {{ Format::money((float) $row['amountToNextSlab']) }}
-                        <span style="color:#94A19D">for {{ Format::number($row['nextSlab']->incentive_percent, 0) }}%</span>
+                        <span style="color:#94A19D">for {{ (float) $row['nextSlab']->incentive_percent }}%</span>
                     @else
                         &mdash;
                     @endif

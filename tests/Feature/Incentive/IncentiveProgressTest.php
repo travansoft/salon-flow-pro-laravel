@@ -50,7 +50,7 @@ class IncentiveProgressTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Rizwan Khan');
-        $response->assertSee('100.00%');
+        $response->assertSee('100.0%');
         $response->assertSee('5,000.00');
     }
 

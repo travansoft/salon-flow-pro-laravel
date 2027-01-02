@@ -53,7 +53,7 @@
         </div>
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Achieved of target</div>
-            <div class="sfp-heading" style="font-size:26px;line-height:1">{{ $detail['achievementPercent'] !== null ? Format::number((float) $detail['achievementPercent'], 1).'%' : '—' }}</div>
+            <div class="sfp-heading" style="font-size:26px;line-height:1">{{ $detail['achievementPercent'] !== null ? Format::percent($detail['achievementPercent']) : '—' }}</div>
         </div>
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Projected month-end</div>
@@ -74,7 +74,7 @@
             <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $salon['variance']) }}</span>
             <div>
                 <div class="sfp-progress"><div class="sfp-progress-fill {{ (float) $salon['achievementPercent'] >= 100 ? 'sfp-progress-fill-complete' : '' }}" style="width:{{ min(100, (float) $salon['achievementPercent']) }}%"></div></div>
-                <div class="sfp-mono" style="font-size:11.5px;color:#66736F;margin-top:4px">{{ $salon['achievementPercent'] !== null ? Format::number((float) $salon['achievementPercent'], 1).'%' : '—' }}</div>
+                <div class="sfp-mono" style="font-size:11.5px;color:#66736F;margin-top:4px">{{ $salon['achievementPercent'] !== null ? Format::percent($salon['achievementPercent']) : '—' }}</div>
             </div>
             <span style="color:{{ $statusStyles[$salon['status'] ?? 'no-target']['color'] }}">{{ $salon['status'] ? $statusStyles[$salon['status']]['label'] : '—' }}</span>
         </div>
@@ -88,7 +88,7 @@
                 <div>
                     @if($row['achievementPercent'] !== null)
                         <div class="sfp-progress"><div class="sfp-progress-fill {{ (float) $row['achievementPercent'] >= 100 ? 'sfp-progress-fill-complete' : '' }}" style="width:{{ min(100, (float) $row['achievementPercent']) }}%"></div></div>
-                        <div class="sfp-mono" style="font-size:11.5px;color:#66736F;margin-top:4px">{{ Format::number((float) $row['achievementPercent'], 1) }}%</div>
+                        <div class="sfp-mono" style="font-size:11.5px;color:#66736F;margin-top:4px">{{ Format::percent($row['achievementPercent']) }}</div>
                     @else
                         <span style="color:#94A19D">—</span>
                     @endif
@@ -111,7 +111,7 @@
                 <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $week['expected']) }}</span>
                 <span class="sfp-mono" style="text-align:right">{{ $week['actual'] !== null ? Format::number((float) $week['actual']) : '—' }}</span>
                 <span class="sfp-mono" style="text-align:right;color:{{ $week['variance'] !== null && bccomp($week['variance'], '0', 2) < 0 ? '#C0392B' : '#1E7B4F' }}">{{ $week['variance'] !== null ? Format::number((float) $week['variance']) : '—' }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ $week['achievementPercent'] !== null ? Format::number((float) $week['achievementPercent'], 1).'%' : '—' }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ $week['achievementPercent'] !== null ? Format::percent($week['achievementPercent']) : '—' }}</span>
                 <span style="color:{{ $statusStyles[$week['status'] ?? 'no-target']['color'] }}">{{ $week['status'] ? $statusStyles[$week['status']]['label'] : '—' }}</span>
             </div>
         @endforeach
