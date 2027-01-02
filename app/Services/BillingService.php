@@ -91,13 +91,16 @@ class BillingService
             $effectiveDate = $billDate ?? now();
             $financialYear = FinancialYear::forDate($effectiveDate);
 
+            $billNumber = $this->billRepository->nextBillNumber($tenant->id, $branch->id, $financialYear);
+
             $bill = $this->billRepository->create([
                 'tenant_id' => $tenant->id,
                 'branch_id' => $branch->id,
                 'client_id' => $clientId,
                 'appointment_id' => $appointmentId,
-                'bill_number' => $this->billRepository->nextBillNumber($tenant->id, $branch->id, $financialYear),
+                'bill_number' => $billNumber,
                 'financial_year' => $financialYear,
+                'invoice_number' => InvoiceNumber::format($branch->invoice_prefix, $financialYear, $billNumber, (bool) $tenant->short_invoice_number),
                 'subtotal' => $totals['subtotal'],
                 'discount_percent' => $totals['discount_percent'],
                 'discount_amount' => $totals['discount_amount'],

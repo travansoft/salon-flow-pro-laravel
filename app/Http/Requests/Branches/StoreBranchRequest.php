@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Branches;
 
+use App\Services\InvoiceNumber;
 use App\Services\TenantContext;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,6 +43,7 @@ class StoreBranchRequest extends FormRequest
             ],
             'invoice_prefix' => [
                 'required', 'string', 'regex:/^[A-Z0-9\-]{2,10}$/',
+                ...(app(TenantContext::class)->get()->short_invoice_number ? ['max:'.InvoiceNumber::ShortPrefixLength] : []),
                 Rule::unique('branches', 'invoice_prefix')->where('tenant_id', $tenantId)->whereNull('deleted_at'),
             ],
             'address' => ['nullable', 'string', 'max:255'],

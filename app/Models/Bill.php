@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Scopes\BranchScope;
 use App\Models\Scopes\TenantScope;
+use App\Services\InvoiceNumber;
 use Database\Factories\BillFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
-    'tenant_id', 'branch_id', 'client_id', 'appointment_id', 'bridal_engagement_id', 'bill_number', 'financial_year', 'subtotal', 'tax_amount', 'total',
+    'tenant_id', 'branch_id', 'client_id', 'appointment_id', 'bridal_engagement_id', 'bill_number', 'financial_year', 'invoice_number', 'subtotal', 'tax_amount', 'total',
     'cgst_amount', 'sgst_amount', 'igst_amount', 'discount_percent', 'discount_amount',
     'amount_paid', 'amount_refunded', 'status', 'created_by', 'notes', 'prices_include_gst',
 ])]
@@ -123,13 +124,17 @@ class Bill extends Model
 
     public function invoiceNumber(): string
     {
+        if ($this->invoice_number) {
+            return $this->invoice_number;
+        }
+
         if (! $this->financial_year) {
             return (string) $this->bill_number;
         }
 
         $prefix = $this->branch?->invoice_prefix ?? 'INV';
 
-        return "{$prefix}/{$this->financial_year}/".str_pad((string) $this->bill_number, 5, '0', STR_PAD_LEFT);
+        return InvoiceNumber::format($prefix, $this->financial_year, (int) $this->bill_number, short: false);
     }
 
     /** @param Builder<Bill> $query */

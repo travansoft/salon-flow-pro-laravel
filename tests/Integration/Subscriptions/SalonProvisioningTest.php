@@ -70,6 +70,13 @@ class SalonProvisioningTest extends TestCase
         $this->assertTrue($tenant->plan->is(Plan::query()->where('slug', 'growth')->first()));
     }
 
+    public function test_a_new_salon_starts_on_5_percent_gst_and_the_short_invoice_format(): void
+    {
+        $tenant = app(TenantProvisioningService::class)->provision($this->data())['tenant'];
+
+        $this->assertDatabaseHas('tenants', ['id' => $tenant->id, 'default_gst_rate' => 5, 'short_invoice_number' => true]);
+    }
+
     public function test_same_username_can_exist_in_two_tenants(): void
     {
         $service = app(TenantProvisioningService::class);
