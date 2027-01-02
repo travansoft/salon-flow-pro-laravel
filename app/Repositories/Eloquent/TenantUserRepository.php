@@ -2,10 +2,14 @@
 
 namespace App\Repositories\Eloquent;
 
+use App\Models\Scopes\TenantScope;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Repositories\Contracts\TenantUserRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class TenantUserRepository implements TenantUserRepositoryInterface
 {
@@ -54,6 +58,53 @@ class TenantUserRepository implements TenantUserRepositoryInterface
         $user->update($data);
 
         return $user;
+    }
+
+    /** @return Collection<int, User> */
+    public function findRecoverableByEmail(string $email): Collection
+    {
+        return $this->model->withoutGlobalScope(TenantScope::class)
+            ->with('tenant')
+            ->whereNotNull('tenant_id')
+            ->whereNull('disabled_at')
+            ->whereRaw('LOWER(email) = ?', [mb_strtolower($email)])
+            ->orderBy('tenant_id')
+            ->orderBy('id')
+            ->get();
+    }
+
+    public function emailTakenByAnother(Tenant $tenant, string $email, ?int $exceptUserId): bool
+    {
+        return $this->model->where('tenant_id', $tenant->id)
+            ->when($exceptUserId, fn ($query) => $query->whereKeyNot($exceptUserId))
+            ->whereRaw('LOWER(email) = ?', [mb_strtolower($email)])
+            ->exists();
+    }
+
+    public function markEmailVerified(User $user, ?Carbon $at): void
+    {
+        $user->forceFill(['email_verified_at' => $at])->save();
+    }
+
+    public function endSessions(User $user, ?string $exceptSessionId = null): void
+    {
+        DB::table(config('session.table'))
+            ->where('user_id', $user->id)
+            ->when($exceptSessionId, fn ($query) => $query->where('id', '!=', $exceptSessionId))
+            ->delete();
+    }
+
+    public function expireTokens(User $user, ?int $exceptTokenId = null): void
+    {
+        $user->tokens()
+            ->when($exceptTokenId, fn ($query) => $query->whereKeyNot($exceptTokenId))
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->update(['expires_at' => now()->subSecond()]);
+    }
+
+    public function forgetRememberToken(User $user): void
+    {
+        $user->forceFill(['remember_token' => Str::random(60)])->save();
     }
 
     public function delete(User $user): bool

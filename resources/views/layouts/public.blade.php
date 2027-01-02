@@ -198,6 +198,7 @@
                     <a href="{{ route('landing') }}#features">Features</a>
                     <a href="{{ route('pricing') }}">Pricing</a>
                     <a href="{{ route('about') }}">About</a>
+                    <a href="{{ route('salonLogin') }}">Log in</a>
                     <a class="nav-cta" href="{{ route('registration.create') }}" @if($navTrialDays > 0) data-event="trial_click" data-position="header" @endif>{{ $navTrialDays > 0 ? 'Start free trial' : 'Get started' }}</a>
                 </nav>
             </header>

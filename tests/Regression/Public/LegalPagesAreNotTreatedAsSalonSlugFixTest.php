@@ -23,7 +23,7 @@ class LegalPagesAreNotTreatedAsSalonSlugFixTest extends TestCase
      */
     public function test_legal_paths_render_the_page_and_do_not_redirect_to_a_salon_login(): void
     {
-        foreach (['/disclaimer', '/terms-and-conditions', '/privacy-policy', '/cancellation-and-refund-policy'] as $path) {
+        foreach (['/disclaimer', '/terms-and-conditions', '/privacy-policy', '/app-privacy-policy', '/cancellation-and-refund-policy'] as $path) {
             $this->get("http://salonflow.test{$path}")->assertOk();
         }
     }

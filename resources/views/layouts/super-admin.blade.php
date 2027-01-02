@@ -57,6 +57,10 @@
                             <span class="sfp-nav-bar"></span>Email settings
                         </a>
 
+                        <a href="{{ $superAdminUrl->route('superAdmin.accountRecovery.show') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.accountRecovery.*') ? 'active' : '' }}">
+                            <span class="sfp-nav-bar"></span>Account recovery
+                        </a>
+
                         <a href="{{ $superAdminUrl->route('superAdmin.roles.index') }}" class="sfp-nav-item {{ request()->routeIs('superAdmin.roles.*') ? 'active' : '' }}">
                             <span class="sfp-nav-bar"></span>Roles
                         </a>

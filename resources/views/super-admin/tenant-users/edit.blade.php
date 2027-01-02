@@ -32,7 +32,12 @@
 
             <div class="sfp-field">
                 <label class="sfp-label">Email</label>
-                <input type="email" name="email" class="sfp-input" value="{{ old('email', $tenantUser->email) }}">
+                @if($tenantUser->hasRole('Owner'))
+                    <div>{{ $tenantUser->email ?? '—' }}</div>
+                    <a href="{{ $superAdminUrl->route('superAdmin.tenants.users.ownerEmail.edit', [$tenant, $tenantUser]) }}" class="sfp-btn-outline">Change owner email</a>
+                @else
+                    <input type="email" name="email" class="sfp-input" value="{{ old('email', $tenantUser->email) }}">
+                @endif
                 @error('email')
                     <span class="sfp-invalid-feedback">{{ $message }}</span>
                 @enderror
