@@ -17,8 +17,6 @@ class SalonLoginRequest extends FormRequest
     {
         return [
             'salon_id' => ['required', 'string', 'max:255'],
-            'username' => ['required', 'string'],
-            'password' => ['required', 'string'],
         ];
     }
 

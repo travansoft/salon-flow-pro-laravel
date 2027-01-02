@@ -697,7 +697,7 @@ Route::domain($mainDomain)->group(function () use ($registerTenantRoutes, $regis
     });
 
     Route::get('/login', [SalonLoginController::class, 'create'])->name('salonLogin');
-    Route::post('/login', [SalonLoginController::class, 'store'])->middleware('throttle:60,1')->name('salonLogin.store');
+    Route::post('/login', [SalonLoginController::class, 'store'])->middleware('throttle:20,1')->name('salonLogin.store');
 
     Route::get('/login/recover', [AccountRecoveryController::class, 'show'])->name('recovery.show');
     Route::post('/login/recover', [AccountRecoveryController::class, 'store'])->middleware('throttle:60,1')->name('recovery.store');
