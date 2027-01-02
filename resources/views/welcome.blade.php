@@ -134,50 +134,157 @@
         justify-content: center;
     }
 
-    .phone {
-        width: 230px;
+    /* Lazy loading alone fetches these on first paint: Chrome looks far below the screen. */
+    #screenshots {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 1100px;
+    }
+
+    .phone-frame {
+        display: block;
+        width: 100%;
+        max-width: 260px;
+        margin: 0 auto;
+        padding: 0;
         border: 8px solid var(--brand-ink);
         border-radius: 34px;
-        background: #fff;
-        padding: 18px 14px;
+        background: var(--brand-ink);
+        overflow: hidden;
+        cursor: zoom-in;
         box-shadow: 0 30px 50px -28px rgba(159, 0, 93, .5);
     }
 
-    .phone-bar {
-        height: 8px;
-        width: 60px;
-        border-radius: 8px;
-        background: var(--brand-line);
-        margin: 0 auto 16px;
+    .shot-open img {
+        display: block;
+        width: 100%;
+        height: auto;
     }
 
-    .phone-title {
-        font-weight: 600;
-        margin-bottom: 10px;
+    .phone-frame img {
+        border-radius: 26px;
     }
 
-    .phone-tile {
-        border-radius: 12px;
-        background: #F6E7EF;
-        padding: 10px 12px;
-        margin-bottom: 8px;
+    .shot-open:focus-visible,
+    .shots-track:focus-visible,
+    .shots-controls button:focus-visible,
+    .shot-close:focus-visible {
+        outline: 3px solid var(--brand-amber);
+        outline-offset: 3px;
+    }
+
+    .shots-track {
         display: flex;
-        justify-content: space-between;
-        font-size: .9rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 40px 24px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
     }
 
-    .phone-tile strong {
-        color: var(--brand-magenta);
+    .shot {
+        flex: 0 0 calc((100% - 48px) / 3);
     }
 
-    .phone-button {
-        margin-top: 12px;
-        border-radius: 12px;
-        background: var(--brand-magenta);
-        color: #fff;
+    .shot figure,
+    .shot-computer {
+        margin: 0;
         text-align: center;
-        padding: 10px;
+    }
+
+    .shot figcaption,
+    .shot-computer figcaption {
+        margin: 16px auto 0;
+        max-width: 22rem;
+        color: var(--brand-muted);
+    }
+
+    .shot-label {
+        display: table;
+        margin: 8px auto 0;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: #F6E7EF;
+        color: var(--brand-magenta);
+        font-size: .8rem;
         font-weight: 600;
+    }
+
+    .shots-controls {
+        display: none;
+    }
+
+    .shot-computer {
+        margin-top: 40px;
+    }
+
+    .shot-screen {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 1px solid var(--brand-line);
+        border-radius: 18px;
+        background: #fff;
+        overflow: hidden;
+        cursor: zoom-in;
+    }
+
+    .shots-note {
+        margin: 16px 0 0;
+        text-align: center;
+        font-size: .85rem;
+        color: var(--brand-muted);
+    }
+
+    .shot-dialog {
+        width: min(440px, 94vw);
+        max-height: 94vh;
+        padding: 0;
+        border: 0;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .shot-dialog[open] {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .shot-dialog-wide {
+        width: min(1600px, 96vw);
+        max-width: 96vw;
+    }
+
+    .shot-dialog::backdrop {
+        background: rgba(43, 43, 43, .8);
+    }
+
+    .shot-scroll {
+        overflow: auto;
+    }
+
+    .shot-dialog img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .shot-dialog-wide img {
+        min-width: 900px;
+    }
+
+    .shot-close {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        margin: 8px 8px 8px auto;
+        border: 0;
+        border-radius: 50%;
+        background: var(--brand-ink);
+        color: #fff;
+        font-size: 1.4rem;
+        line-height: 1;
+        cursor: pointer;
     }
 
     .modules {
@@ -312,6 +419,42 @@
     }
 
     @media (max-width: 640px) {
+        .shots-track {
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+            gap: 0;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+
+        .shot {
+            flex: 0 0 100%;
+            padding: 0 8px 4px;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+        }
+
+        .shots-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 16px;
+        }
+
+        .shots-controls button {
+            width: 44px;
+            height: 44px;
+            border: 1px solid var(--brand-magenta);
+            border-radius: 50%;
+            background: #fff;
+            color: var(--brand-magenta);
+            font-size: 1.5rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
         .feature-grid,
         .audience {
             grid-template-columns: 1fr;
@@ -388,6 +531,10 @@
         </div>
     </section>
 
+    @if($showScreenshots)
+        @include('public.partials.screenshots')
+    @endif
+
     <section class="section" aria-labelledby="phone-title">
         <div class="phone-section">
             <div>
@@ -400,16 +547,8 @@
                     <li>Each team member gets their own login and access</li>
                 </ul>
             </div>
-            <div class="phone-wrap" aria-hidden="true">
-                <div class="phone">
-                    <div class="phone-bar"></div>
-                    <div class="phone-title">Today</div>
-                    <div class="phone-tile"><span>Bills</span><strong>Billing</strong></div>
-                    <div class="phone-tile"><span>Appointments</span><strong>Day view</strong></div>
-                    <div class="phone-tile"><span>Stock</span><strong>Alerts</strong></div>
-                    <div class="phone-tile"><span>Reports</span><strong>Day book</strong></div>
-                    <div class="phone-button">New bill</div>
-                </div>
+            <div class="phone-wrap">
+                @include('public.partials.screenshot', ['screenshot' => $appScreenshot])
             </div>
         </div>
     </section>
@@ -583,4 +722,8 @@
             <a class="btn btn-outline" href="{{ route('pricing') }}">View plans</a>
         </div>
     </section>
+@endsection
+
+@section('scripts')
+    @include('public.partials.screenshot-viewer')
 @endsection

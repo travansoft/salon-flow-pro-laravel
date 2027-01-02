@@ -10,6 +10,8 @@
         </div>
     </div>
 
+    @include('super-admin.marketing.screenshots.card')
+
     @foreach($groups as $group => $definition)
         <div class="sfp-card">
             <div class="sfp-page-header">
