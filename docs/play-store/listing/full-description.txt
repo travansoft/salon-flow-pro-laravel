@@ -1,0 +1,33 @@
+Trava Salon helps salon and beauty studio teams in India run the day from their phone. Sign in with the Salon ID and username given by your salon.
+
+BILLING
+• Create GST bills for services and products
+• Apply discounts and record payments by cash, UPI, card or bank transfer
+• Share bills, add notes and handle refunds and cancellations
+
+APPOINTMENTS AND WALK-INS
+• See bookings day by day, with the stylist for each
+• Manage the walk-in queue and check-ins
+• Plan bridal events and track advances
+
+CLIENTS AND MEMBERSHIPS
+• Search clients by name or phone number
+• Create membership plans, assign them and see which are expiring
+
+STAFF AND INCENTIVES
+• Manage staff, designations and leave
+• Set targets and track incentives and bonuses
+
+STOCK AND EXPENSES
+• Track products, stock and purchases, with reorder levels
+• Record daily expenses by category
+
+REPORTS
+• Dashboard with revenue, bills and footfall
+• Sales summary, day book and GST figures
+
+Each person sees only what their role allows.
+
+Trava Salon is for salons that already have a Trava Salon account.
+
+Support: salon@trava.co.in
