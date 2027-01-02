@@ -69,15 +69,15 @@ class TenantGstModeSettingsTest extends TestCase
         $response->assertOk()->assertSee('Additional to the service price');
     }
 
-    public function test_new_bill_page_shows_gst_row_only_when_gst_is_additional(): void
+    public function test_new_bill_page_states_how_gst_applies_to_prices(): void
     {
         $owner = $this->userWithRole('Owner');
 
-        $this->actingAs($owner)->getFromTenant('/bills/create')->assertOk()->assertDontSee('GST (added on top)');
+        $this->actingAs($owner)->getFromTenant('/bills/create')->assertOk()->assertSee('Prices include GST.');
 
         $this->tenant->update(['gst_inclusive' => false]);
 
-        $this->actingAs($owner)->getFromTenant('/bills/create')->assertOk()->assertSee('GST (added on top)');
+        $this->actingAs($owner)->getFromTenant('/bills/create')->assertOk()->assertSee('GST is added on top of prices.');
     }
 
     public function test_stylist_cannot_change_gst_mode(): void

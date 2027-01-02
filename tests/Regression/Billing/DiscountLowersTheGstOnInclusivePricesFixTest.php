@@ -3,6 +3,7 @@
 namespace Tests\Regression\Billing;
 
 use App\Models\Bill;
+use App\Models\User;
 use App\Services\BillingService;
 use App\Services\BranchContext;
 use App\Services\TenantContext;
@@ -28,7 +29,7 @@ class DiscountLowersTheGstOnInclusivePricesFixTest extends TestCase
     {
         return app(BillingService::class)->createManualBill(
             $this->client()->id,
-            1,
+            User::factory()->for($this->tenant)->create()->id,
             [['description' => 'Hair Color', 'unit_price' => 1180, 'tax_rate' => 18]],
             discountAmount: $discountAmount,
         );

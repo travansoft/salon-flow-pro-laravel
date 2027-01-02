@@ -7,6 +7,7 @@ use App\Models\Bill;
 use App\Models\Client;
 use App\Models\Service;
 use App\Rules\StaffEligibleForItem;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -128,69 +129,91 @@ class QuickBillService
             throw new InvalidArgumentException('At least one line item is required.');
         }
 
-        $tenant = $this->tenantContext->get();
+        $lineItems = $this->buildLineItems($items);
 
+        $client = $this->resolveClient($clientDetails);
+
+        return $this->billingService->createManualBill($client->id, $staffUserId, $lineItems, $discountPercent, discountAmount: $discountAmount, notes: $notes);
+    }
+
+    /**
+     * The totals a bill would have if saved now, without creating anything.
+     * Staff may still be unpicked. A bill date marks a backdated bill, whose
+     * lines keep the GST rate the form sends.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @param  array{client_id?: int|null, phone?: string|null, gst_number?: string|null}  $clientDetails
+     * @return array<string, mixed>
+     */
+    public function preview(array $items, array $clientDetails, float $discountPercent = 0, ?float $discountAmount = null, ?CarbonInterface $billDate = null): array
+    {
+        $client = empty($clientDetails['client_id'])
+            ? $this->findClientByPhone((string) ($clientDetails['phone'] ?? ''))
+            : Client::query()->find($clientDetails['client_id']);
+
+        return $this->billingService->calculate(
+            $this->buildLineItems($items, requireStaff: false, backdated: $billDate !== null),
+            $client?->id,
+            $client ? $client->gst_number : ($clientDetails['gst_number'] ?? null),
+            $discountPercent,
+            $discountAmount,
+            $billDate,
+        );
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildLineItems(array $items, bool $requireStaff = true, bool $backdated = false): array
+    {
+        $tenant = $this->tenantContext->get();
         $lineItems = [];
+
         foreach ($items as $item) {
             $staffProfileId = $item['staff_profile_id'] ?? null;
             $referredByStaffProfileId = $item['referred_by_staff_profile_id'] ?? null;
+            $service = empty($item['service_id']) ? null : Service::query()->active()->find($item['service_id']);
 
-            if (! empty($item['service_id'])) {
-                $service = Service::query()->active()->find($item['service_id']);
+            if (! empty($item['service_id']) && ! $service) {
+                throw new InvalidArgumentException('One of the selected services is no longer available.');
+            }
 
-                if (! $service) {
-                    throw new InvalidArgumentException('One of the selected services is no longer available.');
-                }
-
-                if ($service->is_combo) {
-                    $lineItems[] = [
-                        'service_id' => $service->id,
-                        'components' => $item['components'] ?? [],
-                        'referred_by_staff_profile_id' => $referredByStaffProfileId,
-                        'unit_price' => $item['unit_price'] ?? null,
-                    ];
-
-                    continue;
-                }
-
-                if (! $staffProfileId) {
-                    throw new InvalidArgumentException('Staff is required for every line.');
-                }
-
-                if (! StaffEligibleForItem::permits($service, (int) $staffProfileId)) {
-                    throw new InvalidArgumentException("The selected staff member is not eligible to perform \"{$service->name}\".");
-                }
-
+            if ($service?->is_combo) {
                 $lineItems[] = [
                     'service_id' => $service->id,
-                    'staff_profile_id' => $staffProfileId,
+                    'components' => $item['components'] ?? [],
                     'referred_by_staff_profile_id' => $referredByStaffProfileId,
-                    'description' => $service->name,
-                    'quantity' => $item['quantity'] ?? 1,
-                    'unit_price' => isset($item['unit_price']) ? (float) $item['unit_price'] : (float) $service->price,
-                    'tax_rate' => (float) ($service->tax_rate ?? $tenant->default_gst_rate),
+                    'unit_price' => $item['unit_price'] ?? null,
+                    'require_staff' => $requireStaff,
                 ];
 
                 continue;
             }
 
-            if (! $staffProfileId) {
+            if (! $staffProfileId && $requireStaff) {
                 throw new InvalidArgumentException('Staff is required for every line.');
             }
 
+            if ($service && $staffProfileId && ! StaffEligibleForItem::permits($service, (int) $staffProfileId)) {
+                throw new InvalidArgumentException("The selected staff member is not eligible to perform \"{$service->name}\".");
+            }
+
+            $rate = $backdated
+                ? ($item['tax_rate'] ?? $tenant->default_gst_rate)
+                : ($service?->tax_rate ?? $tenant->default_gst_rate);
+
             $lineItems[] = [
-                'service_id' => null,
+                'service_id' => $service?->id,
                 'staff_profile_id' => $staffProfileId,
                 'referred_by_staff_profile_id' => $referredByStaffProfileId,
-                'description' => $item['description'] ?? 'Manual item',
+                'description' => $service?->name ?? $item['description'] ?? 'Manual item',
                 'quantity' => $item['quantity'] ?? 1,
-                'unit_price' => (float) ($item['unit_price'] ?? 0),
-                'tax_rate' => (float) $tenant->default_gst_rate,
+                'unit_price' => (float) ($item['unit_price'] ?? $service?->price ?? 0),
+                'tax_rate' => (float) $rate,
             ];
         }
 
-        $client = $this->resolveClient($clientDetails);
-
-        return $this->billingService->createManualBill($client->id, $staffUserId, $lineItems, $discountPercent, discountAmount: $discountAmount, notes: $notes);
+        return $lineItems;
     }
 }

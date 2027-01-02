@@ -338,6 +338,10 @@ $registerTenantRoutes = function (string $nameSuffix = ''): void {
             Route::get('/bills/export', [BillsController::class, 'export'])->name("bills.export{$nameSuffix}");
         });
 
+        Route::middleware('permission:billing.create|billing.backfill')->group(function () use ($nameSuffix): void {
+            Route::post('/bills/preview', [BillsController::class, 'preview'])->name("bills.preview{$nameSuffix}");
+        });
+
         Route::middleware('permission:billing.create')->group(function () use ($nameSuffix): void {
             Route::get('/bills/create', [BillsController::class, 'create'])->name("bills.create{$nameSuffix}");
             Route::get('/services/{service}/eligible-staff', [ServicesController::class, 'eligibleStaff'])->name("services.eligibleStaff{$nameSuffix}");

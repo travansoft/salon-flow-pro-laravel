@@ -22,6 +22,7 @@ class ExpandCombo
      *     components?: array<int, array{service_id: int, staff_profile_id: int|null}>,
      *     referred_by_staff_profile_id?: int|null,
      *     unit_price?: float|string|null,
+     *     require_staff?: bool,
      * }  $item
      * @return array<int, array<string, mixed>>
      */
@@ -51,11 +52,11 @@ class ExpandCombo
             $component = $comboItem->component;
             $staffProfileId = $staffByComponent[$comboItem->component_service_id] ?? null;
 
-            if ($staffProfileId === null) {
+            if ($staffProfileId === null && ($item['require_staff'] ?? true)) {
                 throw new InvalidArgumentException('Staff is required for every line.');
             }
 
-            if (! StaffEligibleForItem::permits($component, $staffProfileId)) {
+            if ($staffProfileId !== null && ! StaffEligibleForItem::permits($component, $staffProfileId)) {
                 throw new InvalidArgumentException("The selected staff member is not eligible to perform \"{$component->name}\".");
             }
 

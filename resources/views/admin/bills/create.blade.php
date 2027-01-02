@@ -84,25 +84,7 @@
                 </div>
             </div>
 
-            <div style="display:flex;justify-content:space-between;font-size:13.5px;color:#66736F;padding-top:4px">
-                <span>Subtotal</span>
-                <span id="bill-subtotal" class="sfp-mono">&#8377;0.00</span>
-            </div>
-            <div id="bill-discount-row" style="display:none;justify-content:space-between;font-size:13.5px;color:#A8506B;padding-top:4px">
-                <span>Discount</span>
-                <span id="bill-discount-amount" class="sfp-mono">&minus;&#8377;0.00</span>
-            </div>
-            @unless($pricesIncludeGst)
-                <div style="display:flex;justify-content:space-between;font-size:13.5px;color:#66736F;padding-top:4px">
-                    <span>GST (added on top)</span>
-                    <span id="bill-tax-amount" class="sfp-mono">&#8377;0.00</span>
-                </div>
-            @endunless
-
-            <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:16px;margin-top:8px;border-top:1px solid #EDF1F0">
-                <span style="font-size:15px">Total</span>
-                <span id="bill-total" class="sfp-heading" style="font-size:26px">&#8377;0.00</span>
-            </div>
+            @include('admin.bills.partials.totals')
 
             <div class="sfp-field" style="margin-top:16px">
                 <label class="sfp-label" for="bill-payment-method">Payment method</label>
@@ -234,6 +216,7 @@
 @endsection
 
 @section('scripts')
+@include('admin.bills.partials.totalsScript')
 <script>
 (function () {
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
@@ -253,15 +236,9 @@
 
     const itemsBox = document.getElementById('bill-items');
     const itemsEmpty = document.getElementById('bill-items-empty');
-    const subtotalEl = document.getElementById('bill-subtotal');
     const discountInput = document.getElementById('bill-discount');
-    const discountRow = document.getElementById('bill-discount-row');
-    const discountAmountEl = document.getElementById('bill-discount-amount');
     const discountModePercentBtn = document.getElementById('bill-discount-mode-percent');
     const discountModeAmountBtn = document.getElementById('bill-discount-mode-amount');
-    const totalEl = document.getElementById('bill-total');
-    const taxAmountEl = document.getElementById('bill-tax-amount');
-    const pricesIncludeGst = @json($pricesIncludeGst);
 
     const paymentMethodSelect = document.getElementById('bill-payment-method');
     const feedback = document.getElementById('bill-feedback');
@@ -359,16 +336,18 @@
         clientPhoneInput.value = client.phone || '';
         clientGstInput.value = client.gst_number || '';
         clientFeedback.textContent = client.membership
-            ? `Active membership: ${client.membership.plan_name} - ${client.membership.discount_percent}% off, expires ${client.membership.ends_on}`
+            ? `Active membership: ${client.membership.plan_name} - ${client.membership.discount_percent}% off, expires ${new Date(client.membership.ends_on + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`
             : '';
         hideSuggestions(clientSuggestions);
         hideSuggestions(clientPhoneSuggestions);
+        updateTotal();
     }
 
     function clearClientSelection() {
         if (clientSelection) {
             clientSelection = null;
             clientIdInput.value = '';
+            updateTotal();
         }
     }
 
@@ -727,46 +706,17 @@
         return Number.isFinite(value) && value >= 0 ? value : 0;
     }
 
+    const totals = billTotals('{{ $tenantUrl->route("bills.preview") }}', csrfToken, () => ({
+        ...buildClientPayload(),
+        items: buildItemsPayload(),
+    }));
+
     function updateTotal() {
-        const subtotal = lines.reduce((sum, line) => sum + (Number(line.priceInclusive) * Number(line.quantity)), 0);
-        const discount = discountMode === 'percent'
-            ? subtotal * (discountValue() / 100)
-            : Math.min(discountValue(), subtotal);
-        const tax = pricesIncludeGst || subtotal === 0 ? 0 : additionalTax(subtotal, discount);
-        const total = subtotal - discount + tax;
-
-        subtotalEl.textContent = money(subtotal);
-        discountRow.style.display = discount > 0 ? 'flex' : 'none';
-        discountAmountEl.textContent = '−' + money(discount);
-        if (taxAmountEl) {
-            taxAmountEl.textContent = money(tax);
-        }
-        totalEl.textContent = money(total);
-    }
-
-    // Preview of the GST added on top of the discounted price; the server
-    // recalculates it per line when the bill is created.
-    function additionalTax(subtotal, discount) {
-        const keptShare = (subtotal - discount) / subtotal;
-
-        return lines.reduce((sum, line) => {
-            const lineBase = Number(line.priceInclusive) * (line.isCombo ? 1 : Number(line.quantity));
-            const components = line.isCombo ? (line.components || []) : [];
-            const componentsTotal = components.reduce((total, component) => total + Number(component.price || 0), 0);
-
-            if (components.length && componentsTotal > 0) {
-                return sum + components.reduce((componentSum, component) => {
-                    const componentBase = lineBase * (Number(component.price || 0) / componentsTotal);
-
-                    return componentSum + componentBase * keptShare * (Number(component.taxRate ?? line.taxRate) / 100);
-                }, 0);
-            }
-
-            return sum + lineBase * keptShare * (Number(line.taxRate) / 100);
-        }, 0);
+        totals.refresh(lines.reduce((sum, line) => sum + (Number(line.priceInclusive) * Number(line.quantity)), 0));
     }
 
     discountInput.addEventListener('input', updateTotal);
+    [clientSearch, clientPhoneInput, clientGstInput].forEach((input) => input.addEventListener('change', updateTotal));
 
     // ----- Submission -----
 

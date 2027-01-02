@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Billing\BackfillBillRequest;
 use App\Http\Requests\Billing\GenerateBillFromAppointmentRequest;
+use App\Http\Requests\Billing\PreviewBillRequest;
 use App\Http\Requests\Billing\RecordPaymentRequest;
 use App\Http\Requests\Billing\RefundBillRequest;
 use App\Http\Requests\Billing\SettleQuickBillRequest;
@@ -25,6 +26,7 @@ use App\Services\XlsxWriter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use InvalidArgumentException;
@@ -182,6 +184,31 @@ class BillsController extends Controller
         }
 
         return redirect($this->tenantUrl->route('bills.show', ['bill' => $bill]))->with('status', 'Bill generated.');
+    }
+
+    public function preview(PreviewBillRequest $request): JsonResponse
+    {
+        abort_unless($request->user()->canAny(['billing.create', 'billing.backfill']), 403);
+
+        $data = $request->validated();
+
+        try {
+            $totals = $this->quickBillService->preview(
+                $data['items'],
+                [
+                    'client_id' => $data['client_id'] ?? null,
+                    'phone' => $data['client_phone'] ?? null,
+                    'gst_number' => $data['client_gst_number'] ?? null,
+                ],
+                (float) ($data['discount_percent'] ?? 0),
+                isset($data['discount_amount']) ? (float) $data['discount_amount'] : null,
+                isset($data['bill_date']) ? Carbon::parse($data['bill_date'])->startOfDay() : null,
+            );
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        return response()->json(Arr::only($totals, ['discount_amount', 'taxable_amount', 'cgst_amount', 'sgst_amount', 'igst_amount', 'total', 'membership']));
     }
 
     public function settle(SettleQuickBillRequest $request): JsonResponse
