@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ScreenshotSlot;
 use App\Http\Controllers\AppointmentsController;
 use App\Http\Controllers\BillDraftsController;
 use App\Http\Controllers\BillGstCorrectionsController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\RolesController;
+use App\Http\Controllers\ScreenshotImagesController;
 use App\Http\Controllers\SearchFilesController;
 use App\Http\Controllers\ServiceCategoriesController;
 use App\Http\Controllers\ServiceProductsController;
@@ -57,6 +59,7 @@ use App\Http\Controllers\SuperAdmin\PlansController;
 use App\Http\Controllers\SuperAdmin\PlatformAdminsController;
 use App\Http\Controllers\SuperAdmin\RevenueController;
 use App\Http\Controllers\SuperAdmin\RolesController as SuperAdminRolesController;
+use App\Http\Controllers\SuperAdmin\ScreenshotsController;
 use App\Http\Controllers\SuperAdmin\SmtpSettingsController;
 use App\Http\Controllers\SuperAdmin\SubscriptionSettingsController;
 use App\Http\Controllers\SuperAdmin\SuperAdminActivityLogsController;
@@ -548,6 +551,13 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
         Route::put('/marketing/{group}', [MarketingSettingsController::class, 'update'])->where('group', $groups)->name("superAdmin.marketing.update{$nameSuffix}");
         Route::delete('/marketing/{group}/{field}', [MarketingSettingsController::class, 'destroy'])->where('group', $groups)->name("superAdmin.marketing.destroy{$nameSuffix}");
 
+        $slots = implode('|', array_column(ScreenshotSlot::cases(), 'value'));
+
+        Route::get('/marketing/screenshots/section/edit', [ScreenshotsController::class, 'editSection'])->name("superAdmin.screenshots.section.edit{$nameSuffix}");
+        Route::put('/marketing/screenshots/section', [ScreenshotsController::class, 'updateSection'])->name("superAdmin.screenshots.section.update{$nameSuffix}");
+        Route::get('/marketing/screenshots/{slot}/edit', [ScreenshotsController::class, 'edit'])->where('slot', $slots)->name("superAdmin.screenshots.edit{$nameSuffix}");
+        Route::put('/marketing/screenshots/{slot}', [ScreenshotsController::class, 'update'])->where('slot', $slots)->name("superAdmin.screenshots.update{$nameSuffix}");
+
         Route::get('/subscription-settings', [SubscriptionSettingsController::class, 'show'])->name("superAdmin.subscriptionSettings.show{$nameSuffix}");
         Route::get('/subscription-settings/edit', [SubscriptionSettingsController::class, 'edit'])->name("superAdmin.subscriptionSettings.edit{$nameSuffix}");
         Route::put('/subscription-settings', [SubscriptionSettingsController::class, 'update'])->name("superAdmin.subscriptionSettings.update{$nameSuffix}");
@@ -640,6 +650,13 @@ $registerSuperAdminRoutes = function (string $nameSuffix = ''): void {
 
 Route::get('/sitemap.xml', [SearchFilesController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SearchFilesController::class, 'robots'])->name('robots');
+
+// On every host, so the platform panel can show the same images as the public site.
+Route::get('/images/screenshots/uploaded/{screenshotId}/{variant}', [ScreenshotImagesController::class, 'show'])
+    ->whereNumber('screenshotId')
+    ->where('variant', 'small\.webp|large\.webp|full\.png')
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class, PreventRequestForgery::class])
+    ->name('screenshots.image');
 
 Route::domain('admin.'.$mainDomain)->middleware('super_admin.only')->group(function () use ($registerSuperAdminRoutes): void {
     $registerSuperAdminRoutes();

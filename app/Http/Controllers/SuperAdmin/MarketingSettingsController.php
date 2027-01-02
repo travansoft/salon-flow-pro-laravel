@@ -9,6 +9,7 @@ use App\Repositories\Contracts\TenantRepositoryInterface;
 use App\Services\Marketing\MarketingFields;
 use App\Services\Marketing\MarketingSettings;
 use App\Services\Marketing\MarketingSyncService;
+use App\Services\Marketing\ScreenshotService;
 use App\Services\SuperAdmin\MarketingSettingsService;
 use App\Services\SuperAdminUrl;
 use Illuminate\Http\RedirectResponse;
@@ -24,13 +25,15 @@ class MarketingSettingsController extends Controller
         private SuperAdminUrl $superAdminUrl,
     ) {}
 
-    public function show(): View
+    public function show(ScreenshotService $screenshots): View
     {
         return view('super-admin.marketing.show', [
             'groups' => MarketingFields::groups(),
             'settings' => $this->settings,
             'salons' => $this->tenants->getFiltered(null, null),
             'lastRun' => $this->syncService->lastRun(),
+            'screenshots' => $screenshots->all(),
+            'screenshotsEnabled' => $screenshots->sectionEnabled(),
         ]);
     }
 
