@@ -21,7 +21,7 @@
             <div class="sfp-table-row" style="grid-template-columns: 1.5fr 3fr 1.5fr;">
                 <div>{{ $log->platformAdmin?->name ?? $log->platform_admin_name }}</div>
                 <div>{{ $log->description }}</div>
-                <div>{{ $log->created_at->format('d M Y, H:i') }}</div>
+                <div>{{ $log->created_at->format(Format::DateTimeFormat) }}</div>
             </div>
         @empty
             <div class="sfp-table-row" style="grid-template-columns: 1fr;">

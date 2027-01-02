@@ -42,6 +42,12 @@
             'display' => $tenant->gst_inclusive ? 'Inclusive in the service price' : 'Additional to the service price',
         ],
         [
+            'key' => 'short_invoice_number',
+            'label' => 'Invoice number format',
+            'value' => $tenant->short_invoice_number ? 1 : 0,
+            'display' => $tenant->short_invoice_number ? 'Short, like INV/26-27/00001' : 'Long, like INV/2026-27/00001',
+        ],
+        [
             'key' => 'check_staff_availability',
             'label' => 'Check staff availability',
             'value' => $tenant->check_staff_availability ? 1 : 0,
@@ -163,6 +169,17 @@
                                             <option value="0" @selected((string) old($item['key'], $item['value']) === '0')>Additional — GST is added on top of the service price</option>
                                         </select>
                                         <p style="font-size:12.5px;color:#66736F;margin:6px 0 0">Applies to every new bill straight away. Bills already created keep the GST they were billed with.</p>
+                                        @error($item['key'])
+                                            <span class="sfp-invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                @elseif ($item['key'] === 'short_invoice_number')
+                                    <div class="sfp-field">
+                                        <select name="{{ $item['key'] }}" class="sfp-input">
+                                            <option value="1" @selected((string) old($item['key'], $item['value']) === '1')>Short, like INV/26-27/00001 (within the GST limit of 16 characters)</option>
+                                            <option value="0" @selected((string) old($item['key'], $item['value']) === '0')>Long, like INV/2026-27/00001 (17 characters or more)</option>
+                                        </select>
+                                        <p style="font-size:12.5px;color:#66736F;margin:6px 0 0">Applies to new bills only. Issued bills keep their number and the running number continues.</p>
                                         @error($item['key'])
                                             <span class="sfp-invalid-feedback">{{ $message }}</span>
                                         @enderror

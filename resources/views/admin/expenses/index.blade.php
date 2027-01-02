@@ -6,7 +6,7 @@
     <div class="sfp-page-header">
         <div>
             <h1 class="sfp-page-title">Expenses</h1>
-            <p class="sfp-page-subtitle">{{ $from->format('d M Y') }} &ndash; {{ $to->format('d M Y') }} &middot; {{ $expenses->count() }} expenses: <span class="sfp-mono">&#8377;{{ number_format((float) $total, 2) }}</span></p>
+            <p class="sfp-page-subtitle">{{ $from->format('d M Y') }} &ndash; {{ $to->format('d M Y') }} &middot; {{ $expenses->count() }} expenses: <span class="sfp-mono">{{ Format::money((float) $total) }}</span></p>
         </div>
         <div class="sfp-row">
             @can('dashboard.view')
@@ -22,24 +22,24 @@
         </div>
     </div>
 
-    <form method="GET" action="{{ $tenantUrl->route('expenses.index') }}" class="sfp-row" style="margin-bottom:14px;flex-wrap:wrap;gap:8px;align-items:center">
-        <input type="date" name="from" class="sfp-input" style="margin-bottom:0;max-width:170px" value="{{ $from->format('Y-m-d') }}">
+    <form method="GET" action="{{ $tenantUrl->route('expenses.index') }}" class="sfp-filters" style="margin-bottom:14px">
+        <input type="date" name="from" class="sfp-input" value="{{ $from->format('Y-m-d') }}">
         <span style="color:#94A19D">to</span>
-        <input type="date" name="to" class="sfp-input" style="margin-bottom:0;max-width:170px" value="{{ $to->format('Y-m-d') }}">
-        <select name="category_id" class="sfp-input" style="margin-bottom:0;max-width:200px">
+        <input type="date" name="to" class="sfp-input" value="{{ $to->format('Y-m-d') }}">
+        <select name="category_id" class="sfp-input">
             <option value="">All categories</option>
             <option value="none" @selected($filters['category_id'] === 'none')>Uncategorised</option>
             @foreach ($categories as $category)
                 <option value="{{ $category->id }}" @selected((string) $filters['category_id'] === (string) $category->id)>{{ $category->name }}</option>
             @endforeach
         </select>
-        <select name="payment_method" class="sfp-input" style="margin-bottom:0;max-width:160px">
+        <select name="payment_method" class="sfp-input">
             <option value="">All payment modes</option>
             @foreach (['cash' => 'Cash', 'upi' => 'UPI', 'card' => 'Card', 'bank_transfer' => 'Bank Transfer'] as $method => $label)
                 <option value="{{ $method }}" @selected($filters['payment_method'] === $method)>{{ $label }}</option>
             @endforeach
         </select>
-        <input type="text" name="search" class="sfp-input" style="margin-bottom:0;max-width:220px" placeholder="Search description or party" value="{{ $filters['search'] }}">
+        <input type="text" name="search" class="sfp-input" placeholder="Search description or party" value="{{ $filters['search'] }}">
         <button type="submit" class="sfp-btn-primary">Filter</button>
         <a href="{{ $tenantUrl->route('expenses.index') }}" class="sfp-btn-outline">Reset</a>
     </form>
@@ -68,9 +68,9 @@
                 <span style="font-size:13.5px">{{ $expense->party_name ?: '—' }}</span>
                 <span class="sfp-mono" style="font-size:12.5px;color:#66736F">{{ $expense->gst_number ?: '—' }}</span>
                 <span style="font-size:13.5px;color:#66736F">{{ $expense->category?->name ?: 'Uncategorised' }}</span>
-                <span class="sfp-mono" style="font-size:13.5px">&#8377;{{ number_format($expense->base_amount, 2) }}</span>
-                <span class="sfp-mono" style="font-size:13.5px">&#8377;{{ number_format($expense->gst_amount, 2) }}</span>
-                <span class="sfp-mono" style="font-size:13.5px">&#8377;{{ number_format($expense->amount, 2) }}</span>
+                <span class="sfp-mono" style="font-size:13.5px">{{ Format::money($expense->base_amount) }}</span>
+                <span class="sfp-mono" style="font-size:13.5px">{{ Format::money($expense->gst_amount) }}</span>
+                <span class="sfp-mono" style="font-size:13.5px">{{ Format::money($expense->amount) }}</span>
                 <span style="font-size:13.5px;color:#66736F">{{ $expense->expense_date->format('d M Y') }}</span>
                 <a href="{{ $tenantUrl->route('expenses.show', $expense) }}" style="font-size:12.5px;color:#9F005D">View</a>
             </div>

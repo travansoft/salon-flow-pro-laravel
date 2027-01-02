@@ -13,7 +13,7 @@
                 Actual comes from paid bills for {{ strtolower($type->label()) }} items, including GST, net of discount and refunds.
             </p>
         </div>
-        <form method="GET" action="{{ $tenantUrl->route('reports.targetTracker') }}" style="display:flex;gap:8px;align-items:center">
+        <form method="GET" action="{{ $tenantUrl->route('reports.targetTracker') }}" class="sfp-filters">
             <input type="month" name="month" class="sfp-input" value="{{ $month->format('Y-m') }}">
             <input type="hidden" name="type" value="{{ $type->value }}">
             @if($selectedStaff)
@@ -53,7 +53,7 @@
         </div>
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Achieved of target</div>
-            <div class="sfp-heading" style="font-size:26px;line-height:1">{{ $detail['achievementPercent'] !== null ? number_format((float) $detail['achievementPercent'], 1).'%' : '—' }}</div>
+            <div class="sfp-heading" style="font-size:26px;line-height:1">{{ $detail['achievementPercent'] !== null ? Format::percent($detail['achievementPercent']) : '—' }}</div>
         </div>
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Projected month-end</div>
@@ -68,27 +68,27 @@
         </div>
         <div style="display:grid;grid-template-columns:minmax(110px,1.2fr) repeat(4,minmax(90px,1fr)) minmax(120px,1.2fr) minmax(70px,.8fr);column-gap:16px;padding:13px 20px;border-bottom:1px solid #EDF1F0;align-items:center;font-size:13.5px;font-weight:600">
             <a href="{{ $tenantUrl->route('reports.targetTracker') }}?{{ http_build_query($monthQuery) }}" class="sfp-action-link">Salon (all staff)</a>
-            <span class="sfp-mono" style="text-align:right">{{ number_format((float) $salon['target'], 2) }}</span>
-            <span class="sfp-mono" style="text-align:right">{{ number_format((float) $salon['expectedToDate'], 2) }}</span>
-            <span class="sfp-mono" style="text-align:right">{{ number_format((float) $salon['actual'], 2) }}</span>
-            <span class="sfp-mono" style="text-align:right">{{ number_format((float) $salon['variance'], 2) }}</span>
+            <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $salon['target']) }}</span>
+            <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $salon['expectedToDate']) }}</span>
+            <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $salon['actual']) }}</span>
+            <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $salon['variance']) }}</span>
             <div>
                 <div class="sfp-progress"><div class="sfp-progress-fill {{ (float) $salon['achievementPercent'] >= 100 ? 'sfp-progress-fill-complete' : '' }}" style="width:{{ min(100, (float) $salon['achievementPercent']) }}%"></div></div>
-                <div class="sfp-mono" style="font-size:11.5px;color:#66736F;margin-top:4px">{{ $salon['achievementPercent'] !== null ? number_format((float) $salon['achievementPercent'], 1).'%' : '—' }}</div>
+                <div class="sfp-mono" style="font-size:11.5px;color:#66736F;margin-top:4px">{{ $salon['achievementPercent'] !== null ? Format::percent($salon['achievementPercent']) : '—' }}</div>
             </div>
             <span style="color:{{ $statusStyles[$salon['status'] ?? 'no-target']['color'] }}">{{ $salon['status'] ? $statusStyles[$salon['status']]['label'] : '—' }}</span>
         </div>
         @forelse ($staffRows as $row)
             <div style="display:grid;grid-template-columns:minmax(110px,1.2fr) repeat(4,minmax(90px,1fr)) minmax(120px,1.2fr) minmax(70px,.8fr);column-gap:16px;padding:13px 20px;border-bottom:1px solid #EDF1F0;align-items:center;font-size:13.5px;{{ $selectedStaff && $selectedStaff['staff']->id === $row['staff']->id ? 'background:#F3F8F6' : '' }}">
                 <a href="{{ $tenantUrl->route('reports.targetTracker') }}?{{ http_build_query([...$monthQuery, 'staff' => $row['staff']->id]) }}" class="sfp-action-link">{{ $row['staff']->name }}</a>
-                <span class="sfp-mono" style="text-align:right">{{ $row['hasTarget'] ? number_format((float) $row['target'], 2) : '—' }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ number_format((float) $row['expectedToDate'], 2) }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ number_format((float) $row['actual'], 2) }}</span>
-                <span class="sfp-mono" style="text-align:right;color:{{ bccomp($row['variance'], '0', 2) >= 0 ? '#1E7B4F' : '#C0392B' }}">{{ number_format((float) $row['variance'], 2) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ $row['hasTarget'] ? Format::number((float) $row['target']) : '—' }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $row['expectedToDate']) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $row['actual']) }}</span>
+                <span class="sfp-mono" style="text-align:right;color:{{ bccomp($row['variance'], '0', 2) >= 0 ? '#1E7B4F' : '#C0392B' }}">{{ Format::number((float) $row['variance']) }}</span>
                 <div>
                     @if($row['achievementPercent'] !== null)
                         <div class="sfp-progress"><div class="sfp-progress-fill {{ (float) $row['achievementPercent'] >= 100 ? 'sfp-progress-fill-complete' : '' }}" style="width:{{ min(100, (float) $row['achievementPercent']) }}%"></div></div>
-                        <div class="sfp-mono" style="font-size:11.5px;color:#66736F;margin-top:4px">{{ number_format((float) $row['achievementPercent'], 1) }}%</div>
+                        <div class="sfp-mono" style="font-size:11.5px;color:#66736F;margin-top:4px">{{ Format::percent($row['achievementPercent']) }}</div>
                     @else
                         <span style="color:#94A19D">—</span>
                     @endif
@@ -108,10 +108,10 @@
         @foreach ($detail['weeks'] as $week)
             <div style="display:grid;grid-template-columns:minmax(150px,1.4fr) repeat(4,minmax(90px,1fr)) minmax(70px,.8fr);column-gap:16px;padding:13px 20px;border-bottom:1px solid #EDF1F0;align-items:center;font-size:13.5px">
                 <span>Week {{ $week['number'] }} <span style="color:#94A19D">({{ $week['from']->format('d M') }} - {{ $week['to']->format('d M') }})</span></span>
-                <span class="sfp-mono" style="text-align:right">{{ number_format((float) $week['expected'], 2) }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ $week['actual'] !== null ? number_format((float) $week['actual'], 2) : '—' }}</span>
-                <span class="sfp-mono" style="text-align:right;color:{{ $week['variance'] !== null && bccomp($week['variance'], '0', 2) < 0 ? '#C0392B' : '#1E7B4F' }}">{{ $week['variance'] !== null ? number_format((float) $week['variance'], 2) : '—' }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ $week['achievementPercent'] !== null ? number_format((float) $week['achievementPercent'], 1).'%' : '—' }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $week['expected']) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ $week['actual'] !== null ? Format::number((float) $week['actual']) : '—' }}</span>
+                <span class="sfp-mono" style="text-align:right;color:{{ $week['variance'] !== null && bccomp($week['variance'], '0', 2) < 0 ? '#C0392B' : '#1E7B4F' }}">{{ $week['variance'] !== null ? Format::number((float) $week['variance']) : '—' }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ $week['achievementPercent'] !== null ? Format::percent($week['achievementPercent']) : '—' }}</span>
                 <span style="color:{{ $statusStyles[$week['status'] ?? 'no-target']['color'] }}">{{ $week['status'] ? $statusStyles[$week['status']]['label'] : '—' }}</span>
             </div>
         @endforeach
@@ -125,11 +125,11 @@
         @foreach ($detail['days'] as $day)
             <div style="display:grid;grid-template-columns:minmax(100px,1fr) repeat(5,minmax(90px,1fr)) minmax(40px,.5fr) minmax(70px,.8fr);column-gap:16px;padding:11px 20px;border-bottom:1px solid #EDF1F0;align-items:center;font-size:13.5px;{{ $day['isToday'] ? 'background:#F3F8F6' : '' }}">
                 <span>{{ $day['date']->format('D, d M') }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ number_format((float) $day['expected'], 2) }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ $day['actual'] !== null ? number_format((float) $day['actual'], 2) : '—' }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ number_format((float) $day['cumulativeExpected'], 2) }}</span>
-                <span class="sfp-mono" style="text-align:right">{{ $day['cumulativeActual'] !== null ? number_format((float) $day['cumulativeActual'], 2) : '—' }}</span>
-                <span class="sfp-mono" style="text-align:right;color:{{ $day['variance'] !== null && bccomp($day['variance'], '0', 2) < 0 ? '#C0392B' : '#1E7B4F' }}">{{ $day['variance'] !== null ? number_format((float) $day['variance'], 2) : '—' }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $day['expected']) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ $day['actual'] !== null ? Format::number((float) $day['actual']) : '—' }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ Format::number((float) $day['cumulativeExpected']) }}</span>
+                <span class="sfp-mono" style="text-align:right">{{ $day['cumulativeActual'] !== null ? Format::number((float) $day['cumulativeActual']) : '—' }}</span>
+                <span class="sfp-mono" style="text-align:right;color:{{ $day['variance'] !== null && bccomp($day['variance'], '0', 2) < 0 ? '#C0392B' : '#1E7B4F' }}">{{ $day['variance'] !== null ? Format::number((float) $day['variance']) : '—' }}</span>
                 @if($day['actual'] === null || bccomp($day['expected'], '0', 2) <= 0)
                     <span style="text-align:center;color:#94A19D">—</span>
                 @elseif(bccomp($day['actual'], $day['expected'], 2) >= 0)

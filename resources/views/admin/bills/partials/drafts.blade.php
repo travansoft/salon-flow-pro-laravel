@@ -15,7 +15,7 @@
                     <span style="font-size:14px">{{ $draft->client_name ?? __('Walk-in customer') }}</span>
                     <span style="font-size:13px;color:#66736F">{{ $draft->client_phone ?? '—' }}</span>
                     <span style="font-size:13px;color:#66736F">{{ $draft->item_count }}</span>
-                    <span class="sfp-mono" style="font-size:13.5px">&#8377;{{ number_format($draft->total, 2) }}</span>
+                    <span class="sfp-mono" style="font-size:13.5px">{{ Format::money($draft->total) }}</span>
                     <span style="font-size:13px;color:#66736F">{{ $draft->updated_at->diffForHumans() }}</span>
                     <span style="display:flex;gap:12px;align-items:center">
                         <a href="{{ $tenantUrl->route('bills.create') }}?draft={{ $draft->id }}" class="sfp-btn-primary" style="padding:4px 12px;font-size:12.5px">Continue</a>

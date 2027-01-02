@@ -26,10 +26,10 @@ class PricingBillingAndFeaturedTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Save up to 17%')
-            ->assertSee('&#8377;999<small> / month</small>', false)
-            ->assertSee('&#8377;9,990<small> / year</small>', false)
-            ->assertSee('&#8377;833 / month, billed yearly', false)
-            ->assertSee('You save &#8377;1,998', false)
+            ->assertSee('₹999<small> / month</small>', false)
+            ->assertSee('₹9,990<small> / year</small>', false)
+            ->assertSee('₹833 / month, billed yearly', false)
+            ->assertSee('You save ₹1,998', false)
             ->assertSee('billing=monthly', false);
     }
 
@@ -50,7 +50,7 @@ class PricingBillingAndFeaturedTest extends TestCase
 
         $response->assertOk()
             ->assertSee('/register?plan=starter&amp;mode=trial&amp;billing=monthly', false)
-            ->assertDontSee('&#8377;4,990', false);
+            ->assertDontSee('₹4,990', false);
     }
 
     public function test_most_popular_badge_renders_only_on_featured_plan(): void

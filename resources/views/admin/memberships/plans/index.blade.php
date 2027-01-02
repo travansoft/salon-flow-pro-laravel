@@ -34,7 +34,7 @@
                         <span class="sfp-pill sfp-pill-amber">Inactive</span>
                     @endunless
                 </span>
-                <span class="sfp-mono">₹{{ number_format((float) $plan->fee, 2) }}</span>
+                <span class="sfp-mono">{{ Format::money((float) $plan->fee) }}</span>
                 <span>{{ $plan->duration_years }}</span>
                 <span>{{ rtrim(rtrim((string) $plan->discount_percent, '0'), '.') }}%</span>
                 <span style="font-size:13px;color:#66736F">

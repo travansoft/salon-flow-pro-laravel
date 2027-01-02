@@ -31,6 +31,7 @@ use App\Repositories\Contracts\ServiceCategoryRepositoryInterface;
 use App\Repositories\Contracts\ServiceComboItemRepositoryInterface;
 use App\Repositories\Contracts\ServiceProductUsageRepositoryInterface;
 use App\Repositories\Contracts\ServiceRepositoryInterface;
+use App\Repositories\Contracts\ServiceTaxRateRepositoryInterface;
 use App\Repositories\Contracts\StaffIncentiveRepositoryInterface;
 use App\Repositories\Contracts\StaffLeaveRequestRepositoryInterface;
 use App\Repositories\Contracts\StaffProfileRepositoryInterface;
@@ -70,6 +71,7 @@ use App\Repositories\Eloquent\ServiceCategoryRepository;
 use App\Repositories\Eloquent\ServiceComboItemRepository;
 use App\Repositories\Eloquent\ServiceProductUsageRepository;
 use App\Repositories\Eloquent\ServiceRepository;
+use App\Repositories\Eloquent\ServiceTaxRateRepository;
 use App\Repositories\Eloquent\StaffIncentiveRepository;
 use App\Repositories\Eloquent\StaffLeaveRequestRepository;
 use App\Repositories\Eloquent\StaffProfileRepository;
@@ -83,6 +85,7 @@ use App\Repositories\Eloquent\TenantUserRepository;
 use App\Repositories\Eloquent\TimeSlotRepository;
 use App\Services\BranchContext;
 use App\Services\Contracts\ReminderChannelInterface;
+use App\Services\Formatter;
 use App\Services\LaunchOfferService;
 use App\Services\LogReminderChannel;
 use App\Services\MailSettingsService;
@@ -92,6 +95,7 @@ use App\Services\SalonSubscriptionService;
 use App\Services\SuperAdminUrl;
 use App\Services\TenantContext;
 use App\Services\TenantUrl;
+use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
@@ -105,6 +109,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        AliasLoader::getInstance()->alias('Format', Formatter::class);
+
         $this->useRequestedMainDomain();
 
         $this->app->singleton(TenantContext::class);
@@ -126,6 +132,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(StaffLeaveRequestRepositoryInterface::class, StaffLeaveRequestRepository::class);
         $this->app->bind(ServiceRepositoryInterface::class, ServiceRepository::class);
         $this->app->bind(ServiceComboItemRepositoryInterface::class, ServiceComboItemRepository::class);
+        $this->app->bind(ServiceTaxRateRepositoryInterface::class, ServiceTaxRateRepository::class);
         $this->app->bind(ServiceCategoryRepositoryInterface::class, ServiceCategoryRepository::class);
         $this->app->bind(AppointmentRepositoryInterface::class, AppointmentRepository::class);
         $this->app->bind(ClientRepositoryInterface::class, ClientRepository::class);

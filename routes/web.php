@@ -32,6 +32,7 @@ use App\Http\Controllers\SearchFilesController;
 use App\Http\Controllers\ServiceCategoriesController;
 use App\Http\Controllers\ServiceProductsController;
 use App\Http\Controllers\ServicesController;
+use App\Http\Controllers\ServiceTaxRatesController;
 use App\Http\Controllers\StaffBonusesController;
 use App\Http\Controllers\StaffLeaveRequestsController;
 use App\Http\Controllers\StaffLoginController;
@@ -166,6 +167,9 @@ $registerTenantRoutes = function (string $nameSuffix = ''): void {
         Route::middleware('permission:services.edit')->group(function () use ($nameSuffix): void {
             Route::get('/services/{service}/edit', [ServicesController::class, 'edit'])->name("services.edit{$nameSuffix}");
             Route::put('/services/{service}', [ServicesController::class, 'update'])->name("services.update{$nameSuffix}");
+            Route::get('/services/{service}/tax-rates/create', [ServiceTaxRatesController::class, 'create'])->name("services.taxRates.create{$nameSuffix}");
+            Route::post('/services/{service}/tax-rates', [ServiceTaxRatesController::class, 'store'])->name("services.taxRates.store{$nameSuffix}");
+            Route::delete('/services/{service}/tax-rates/{taxRate}', [ServiceTaxRatesController::class, 'destroy'])->name("services.taxRates.destroy{$nameSuffix}");
             Route::post('/services/{service}/products', [ServiceProductsController::class, 'store'])->name("services.products.store{$nameSuffix}");
             Route::put('/services/{service}/products/{usage}', [ServiceProductsController::class, 'update'])->name("services.products.update{$nameSuffix}");
             Route::delete('/services/{service}/products/{usage}', [ServiceProductsController::class, 'destroy'])->name("services.products.destroy{$nameSuffix}");
@@ -332,6 +336,10 @@ $registerTenantRoutes = function (string $nameSuffix = ''): void {
         Route::middleware('permission:billing.view')->group(function () use ($nameSuffix): void {
             Route::get('/bills', [BillsController::class, 'index'])->name("bills.index{$nameSuffix}");
             Route::get('/bills/export', [BillsController::class, 'export'])->name("bills.export{$nameSuffix}");
+        });
+
+        Route::middleware('permission:billing.create|billing.backfill')->group(function () use ($nameSuffix): void {
+            Route::post('/bills/preview', [BillsController::class, 'preview'])->name("bills.preview{$nameSuffix}");
         });
 
         Route::middleware('permission:billing.create')->group(function () use ($nameSuffix): void {

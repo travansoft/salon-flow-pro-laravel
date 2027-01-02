@@ -6,7 +6,7 @@
     <div class="sfp-page-header">
         <div>
             <h1 class="sfp-page-title">Online payments</h1>
-            <p class="sfp-page-subtitle">{{ $totals['success_count'] }} successful of {{ $totals['count'] }} attempts &middot; collected &#8377;{{ number_format($totals['success_amount'], 2) }} &middot; refunded &#8377;{{ number_format($totals['refunded_amount'], 2) }}</p>
+            <p class="sfp-page-subtitle">{{ $totals['success_count'] }} successful of {{ $totals['count'] }} attempts &middot; collected {{ Format::money($totals['success_amount']) }} &middot; refunded {{ Format::money($totals['refunded_amount']) }}</p>
         </div>
     </div>
 
@@ -58,15 +58,15 @@
 
         @forelse($transactions as $transaction)
             <div class="sfp-table-row" style="grid-template-columns: 1.5fr 1.8fr 1fr 1fr 1fr 1.2fr 1.2fr;">
-                <div>{{ $transaction->created_at->format('d M Y, H:i') }}</div>
+                <div>{{ $transaction->created_at->format(Format::DateTimeFormat) }}</div>
                 <div>
                     {{ $transaction->tenant->name }}<br>
                     <small class="sfp-mono">{{ $transaction->order_id }}</small>
                 </div>
                 <div>
-                    &#8377;{{ number_format($transaction->amount, 2) }}
+                    {{ Format::money($transaction->amount) }}
                     @if((float) $transaction->refunded_amount > 0)
-                        <br><small class="text-muted">Refunded &#8377;{{ number_format($transaction->refunded_amount, 2) }}</small>
+                        <br><small class="text-muted">Refunded {{ Format::money($transaction->refunded_amount) }}</small>
                     @endif
                 </div>
                 <div>{{ ucfirst($transaction->gateway) }}</div>

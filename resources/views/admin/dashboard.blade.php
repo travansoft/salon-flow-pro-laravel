@@ -8,14 +8,14 @@
             <h1 class="sfp-page-title">Good morning, {{ auth()->user()->name }}</h1>
             <p class="sfp-page-subtitle">Here's how {{ $tenant->name ?? 'your studio' }} is doing {{ $periodLabel }}.</p>
         </div>
-        <form id="rangeForm" method="GET" action="{{ $tenantUrl->route('tenant.dashboard') }}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <form id="rangeForm" method="GET" action="{{ $tenantUrl->route('tenant.dashboard') }}" class="sfp-filters">
             <input type="hidden" name="period" id="rangePeriod" value="{{ $period }}">
             <button type="button" class="{{ $period === 'today' ? 'sfp-btn-primary' : 'sfp-btn-outline' }}" data-preset="today">Today</button>
             <button type="button" class="{{ $period === 'week' ? 'sfp-btn-primary' : 'sfp-btn-outline' }}" data-preset="week">This week</button>
             <button type="button" class="{{ $period === 'month' ? 'sfp-btn-primary' : 'sfp-btn-outline' }}" data-preset="month">This month</button>
-            <input type="date" name="from" id="rangeFrom" class="sfp-input" style="width:auto" value="{{ $from->format('Y-m-d') }}">
+            <input type="date" name="from" id="rangeFrom" class="sfp-input" value="{{ $from->format('Y-m-d') }}">
             <span style="color:#94A19D">to</span>
-            <input type="date" name="to" id="rangeTo" class="sfp-input" style="width:auto" value="{{ $to->format('Y-m-d') }}">
+            <input type="date" name="to" id="rangeTo" class="sfp-input" value="{{ $to->format('Y-m-d') }}">
             <button type="submit" class="{{ $period === 'custom' ? 'sfp-btn-primary' : 'sfp-btn-outline' }}" data-custom>Apply</button>
         </form>
     </div>
@@ -24,13 +24,13 @@
         <div class="sfp-alert-error">{{ $errors->first() }}</div>
     @endif
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">{{ $periodTitle }} Revenue</div>
-            <div class="sfp-heading" style="font-size:34px;line-height:1">&#8377;{{ number_format((float) $revenue, 2) }}</div>
+            <div class="sfp-heading sfp-amount">{{ Format::money((float) $revenue) }}</div>
             <div style="display:flex;gap:18px;margin-top:10px;font-size:12.5px;color:#66736F">
-                <span>Services <strong class="sfp-mono" style="color:#1F2A27">&#8377;{{ number_format((float) $serviceRevenue, 2) }}</strong></span>
-                <span>Products <strong class="sfp-mono" style="color:#1F2A27">&#8377;{{ number_format((float) $productRevenue, 2) }}</strong></span>
+                <span>Services <strong class="sfp-mono" style="color:#1F2A27">{{ Format::money((float) $serviceRevenue) }}</strong></span>
+                <span>Products <strong class="sfp-mono" style="color:#1F2A27">{{ Format::money((float) $productRevenue) }}</strong></span>
             </div>
             @if($revenueChange)
                 <div style="margin-top:8px;font-size:12.5px;color:{{ $revenueChange['direction'] === 'up' ? '#2F6849' : '#A8506B' }}">
@@ -46,14 +46,14 @@
 
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Average Bill</div>
-            <div class="sfp-heading" style="font-size:34px;line-height:1">&#8377;{{ number_format((float) $averageBill, 2) }}</div>
+            <div class="sfp-heading sfp-amount">{{ Format::money((float) $averageBill) }}</div>
         </div>
 
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Top Employee</div>
             @if ($topEmployee)
                 <div class="sfp-heading" style="font-size:22px;line-height:1.2">{{ $topEmployee['name'] }}</div>
-                <div class="sfp-mono" style="font-size:13px;color:#66736F;margin-top:8px">&#8377;{{ number_format((float) $topEmployee['revenue'], 2) }}</div>
+                <div class="sfp-mono" style="font-size:13px;color:#66736F;margin-top:8px">{{ Format::money((float) $topEmployee['revenue']) }}</div>
             @else
                 <div class="sfp-heading" style="font-size:22px;line-height:1.2;color:#94A19D">&mdash;</div>
             @endif
@@ -66,7 +66,7 @@
 
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Pending Payments</div>
-            <div class="sfp-heading" style="font-size:34px;line-height:1">&#8377;{{ number_format((float) $pendingPayments, 2) }}</div>
+            <div class="sfp-heading sfp-amount">{{ Format::money((float) $pendingPayments) }}</div>
         </div>
 
         <div class="sfp-card">
@@ -88,7 +88,7 @@
                 <div class="sfp-heading" style="font-size:22px;line-height:1.2;color:#94A19D">No prior data</div>
             @else
                 <div class="sfp-heading" style="font-size:28px;line-height:1;color:{{ $monthRevenueChangePercent >= 0 ? '#2F6849' : '#A8506B' }}">
-                    Revenue {{ $monthRevenueChangePercent >= 0 ? '↑' : '↓' }} {{ number_format(abs($monthRevenueChangePercent), 0) }}%
+                    Revenue {{ $monthRevenueChangePercent >= 0 ? '↑' : '↓' }} {{ Format::number(abs($monthRevenueChangePercent), 0) }}%
                 </div>
             @endif
         </div>
@@ -125,8 +125,8 @@
                 @foreach($paymentMix as $mix)
                     <div>
                         <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
-                            <span style="text-transform:capitalize">{{ $mix['method'] }}</span>
-                            <span class="sfp-mono" style="color:#66736F">&#8377;{{ number_format((float) $mix['amount'], 2) }}</span>
+                            <span>{{ Format::paymentMethod($mix['method']) }}</span>
+                            <span class="sfp-mono" style="color:#66736F">{{ Format::money((float) $mix['amount']) }}</span>
                         </div>
                         <div style="height:7px;background:#F5EFF3;border-radius:999px;overflow:hidden">
                             <div style="height:100%;background:#9F005D;width:{{ ((float) $mix['amount'] / $mixPeak) * 100 }}%"></div>

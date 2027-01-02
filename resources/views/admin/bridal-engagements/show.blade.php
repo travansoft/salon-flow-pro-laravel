@@ -72,11 +72,11 @@
         @endif
 
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px;font-size:13.5px">
-            <div><div style="font-size:11.5px;color:#94A19D">Event total</div>{{ $summary['total'] }}</div>
-            <div><div style="font-size:11.5px;color:#94A19D">Advance</div>{{ $summary['advance'] }}</div>
-            <div><div style="font-size:11.5px;color:#94A19D">Billed</div>{{ $summary['billed'] }}</div>
-            <div><div style="font-size:11.5px;color:#94A19D">Collected</div>{{ $summary['collected'] }}</div>
-            <div><div style="font-size:11.5px;color:#94A19D">Outstanding</div>{{ $summary['outstanding'] }}</div>
+            <div><div style="font-size:11.5px;color:#94A19D">Event total</div>{{ Format::money($summary['total']) }}</div>
+            <div><div style="font-size:11.5px;color:#94A19D">Advance</div>{{ Format::money($summary['advance']) }}</div>
+            <div><div style="font-size:11.5px;color:#94A19D">Billed</div>{{ Format::money($summary['billed']) }}</div>
+            <div><div style="font-size:11.5px;color:#94A19D">Collected</div>{{ Format::money($summary['collected']) }}</div>
+            <div><div style="font-size:11.5px;color:#94A19D">Outstanding</div>{{ Format::money($summary['outstanding']) }}</div>
         </div>
 
         <div style="display:grid;gap:8px;margin-bottom:18px">
@@ -84,7 +84,7 @@
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-radius:13px;background:#FBF7F9;border:1px solid #F0E7E1;font-size:13.5px">
                     <div>
                         <a href="{{ $tenantUrl->route('bills.show', $bill) }}" style="color:#9F005D">{{ $bill->invoiceNumber() }}</a>
-                        <span style="color:#66736F">&middot; Total {{ number_format((float) $bill->total, 2) }} &middot; Paid {{ number_format((float) $bill->amount_paid, 2) }}</span>
+                        <span style="color:#66736F">&middot; Total {{ Format::money($bill->total) }} &middot; Paid {{ Format::money($bill->amount_paid) }}</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:10px">
                         <span class="sfp-pill sfp-pill-neutral">{{ ucfirst($bill->status) }}</span>

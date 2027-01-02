@@ -59,8 +59,8 @@
             @foreach ($payments as $payment)
                 <div class="sfp-table-row" style="grid-template-columns: 1fr 1fr 1fr 1.4fr 2fr 1fr;">
                     <div>{{ $payment->created_at->format('d M Y') }}</div>
-                    <div class="sfp-mono">&#8377;{{ $payment->amount }}</div>
-                    <div>{{ strtoupper($payment->method) }}</div>
+                    <div class="sfp-mono">{{ Format::money($payment->amount) }}</div>
+                    <div>{{ Format::paymentMethod($payment->method) }}</div>
                     <div>{{ $payment->reference ?? '—' }}</div>
                     <div>{{ $payment->period_start->format('d M Y') }} to {{ $payment->period_end->format('d M Y') }}</div>
                     <div>{{ $payment->period_months }} {{ $payment->period_months === 1 ? 'month' : 'months' }}{{ $payment->period_months === 12 ? ' / yearly' : '' }}</div>
@@ -80,7 +80,7 @@
                 @if ($event->new_ends_at) <span class="sfp-list-sub">&rarr; {{ $event->new_ends_at->format('d M Y') }}</span> @endif
                 @if ($event->reason)<div class="sfp-list-sub">{{ $event->reason }}</div>@endif
             </span>
-            <span class="sfp-list-sub" style="text-align: right;">{{ $event->created_at->format('d M Y, H:i') }}<br>{{ $event->actor_name ?? 'System' }}</span>
+            <span class="sfp-list-sub" style="text-align: right;">{{ $event->created_at->format(Format::DateTimeFormat) }}<br>{{ $event->actor_name ?? 'System' }}</span>
         </div>
     @empty
         <p class="sfp-empty-note">No events yet.</p>

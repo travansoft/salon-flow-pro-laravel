@@ -19,7 +19,7 @@
     </div>
 
     <div class="sfp-table-wrap">
-        <div class="sfp-table-head-row" style="grid-template-columns: 2fr 1.5fr 1.5fr 1fr 1fr 1.5fr;">
+        <div class="sfp-table-head-row" style="grid-template-columns: minmax(0,2fr) minmax(0,1.4fr) minmax(0,1.2fr) 170px 90px 240px;">
             <div>Name</div>
             <div>Designation</div>
             <div>Phone</div>
@@ -29,7 +29,7 @@
         </div>
 
         @foreach ($staff as $member)
-            <div class="sfp-table-row" style="grid-template-columns: 2fr 1.5fr 1.5fr 1fr 1fr 1.5fr;">
+            <div class="sfp-table-row" style="grid-template-columns: minmax(0,2fr) minmax(0,1.4fr) minmax(0,1.2fr) 170px 90px 240px;">
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <div class="sfp-avatar-chip">{{ strtoupper(substr($member->name, 0, 1)) }}</div>
                     <span>{{ $member->name }}</span>

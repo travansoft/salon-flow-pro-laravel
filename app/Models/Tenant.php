@@ -27,6 +27,7 @@ class Tenant extends Model
         'phone',
         'default_gst_rate',
         'gst_inclusive',
+        'short_invoice_number',
         'check_staff_availability',
         'print_logo',
         'ui_logo',
@@ -53,6 +54,7 @@ class Tenant extends Model
     /** @var array<string, mixed> */
     protected $attributes = [
         'gst_inclusive' => true,
+        'short_invoice_number' => false,
         'check_staff_availability' => false,
         'subscription_status' => 'active',
     ];
@@ -64,6 +66,7 @@ class Tenant extends Model
             'is_active' => 'boolean',
             'default_gst_rate' => 'decimal:2',
             'gst_inclusive' => 'boolean',
+            'short_invoice_number' => 'boolean',
             'check_staff_availability' => 'boolean',
             'custom_price' => 'decimal:2',
             'trial_ends_at' => 'datetime',

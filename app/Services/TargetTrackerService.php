@@ -109,20 +109,26 @@ class TargetTrackerService
         foreach ($progress['days'] as $day) {
             $rows[] = [
                 $level, $staffName, 'Day', $day['date']->format('d M Y'),
-                $day['expected'], $day['actual'], $day['cumulativeExpected'], $day['cumulativeActual'],
-                $day['variance'], $day['status'],
+                $this->number($day['expected']), $this->number($day['actual']), $this->number($day['cumulativeExpected']), $this->number($day['cumulativeActual']),
+                $this->number($day['variance']), $day['status'],
             ];
         }
 
         foreach ($progress['weeks'] as $week) {
             $rows[] = [
                 $level, $staffName, 'Week', "{$week['from']->format('d M')} - {$week['to']->format('d M Y')}",
-                $week['expected'], $week['actual'], null, null,
-                $week['variance'], $week['status'],
+                $this->number($week['expected']), $this->number($week['actual']), null, null,
+                $this->number($week['variance']), $week['status'],
             ];
         }
 
         return $rows;
+    }
+
+    /** Amounts are held as strings, which the spreadsheet would store as text. */
+    private function number(?string $amount): ?float
+    {
+        return $amount === null ? null : (float) $amount;
     }
 
     /**

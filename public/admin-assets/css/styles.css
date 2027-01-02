@@ -1337,3 +1337,140 @@ a.sfp-kpi:hover {
 .modal-dialog-wide {
     max-width: 640px;
 }
+
+/* ---- Filter bars ---- */
+
+.sfp-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.sfp-filters .sfp-input,
+.sfp-filters .sfp-select {
+    width: auto;
+    min-width: 0;
+    height: 46px;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+}
+
+.sfp-filters input[type="search"],
+.sfp-filters input[type="text"] {
+    width: 280px;
+    max-width: 100%;
+}
+
+.sfp-filters a.sfp-btn-primary,
+.sfp-filters button.sfp-btn-primary,
+.sfp-filters a.sfp-btn-outline,
+.sfp-filters button.sfp-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* ---- Status pills inside grid tables ---- */
+
+.sfp-table-row > .sfp-pill {
+    justify-self: start;
+}
+
+/* ---- Large amounts on cards ---- */
+
+.sfp-amount {
+    font-size: clamp(22px, 2.2vw, 30px);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+/* ---- Tablet and phone ---- */
+
+@media (max-width: 1100px) {
+    .sfp-table-wrap {
+        overflow-x: auto;
+    }
+
+    .sfp-table-head-row:has(> :nth-child(5)),
+    .sfp-table-row:has(> :nth-child(5)) {
+        min-width: 720px;
+    }
+
+    .sfp-table-head-row:has(> :nth-child(8)),
+    .sfp-table-row:has(> :nth-child(8)) {
+        min-width: 1000px;
+    }
+}
+
+@media (max-width: 900px) {
+    .sfp-shell {
+        padding: 0;
+    }
+
+    .sfp-frame {
+        border-radius: 0;
+        border: 0;
+    }
+
+    .sfp-topbar {
+        flex-wrap: wrap;
+        padding: 12px 14px;
+    }
+
+    .sfp-topbar-actions {
+        flex-wrap: wrap;
+    }
+
+    .sfp-body-row {
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .sfp-sidebar {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        border-right: 0;
+        border-bottom: 1px solid #E3EAE8;
+        padding: 8px 10px;
+    }
+
+    .sfp-sidebar a.sfp-nav-item,
+    .sfp-sidebar summary.sfp-nav-item {
+        width: auto;
+        padding: 8px 10px;
+    }
+
+    .sfp-sidebar-label,
+    .sfp-sidebar-footer,
+    .sfp-sidebar .sfp-nav-bar {
+        display: none;
+    }
+
+    .sfp-content {
+        padding: 18px 14px 32px;
+    }
+
+    .sfp-row,
+    .sfp-page-header > div {
+        flex-wrap: wrap;
+    }
+
+    .sfp-split-list-detail {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 575px) {
+    .sfp-split-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .sfp-page-title {
+        font-size: 24px;
+    }
+}

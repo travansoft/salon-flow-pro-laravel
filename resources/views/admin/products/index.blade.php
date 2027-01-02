@@ -47,8 +47,8 @@
                     <div class="sfp-mono" style="font-size:11.5px;color:#94A19D">{{ $product->sku ?? '—' }}</div>
                 </div>
                 <span style="font-size:13.5px;color:#66736F">{{ $product->category?->name ?: 'Uncategorised' }}</span>
-                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ number_format($product->quantity_on_hand, 2) }} {{ $product->unit }}</span>
-                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ number_format($product->reorder_level, 2) }} {{ $product->unit }}</span>
+                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ Format::quantity($product->quantity_on_hand, $product->unit) }}</span>
+                <span class="sfp-mono" style="font-size:13px;text-align:right">{{ Format::quantity($product->reorder_level, $product->unit) }}</span>
                 <span style="font-size:12.5px;color:#66736F">{{ $product->services->pluck('name')->join(', ') ?: '—' }}</span>
                 <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px">
                     <a href="{{ $tenantUrl->route('products.show', $product) }}" style="font-size:12.5px;color:#9F005D">View</a>

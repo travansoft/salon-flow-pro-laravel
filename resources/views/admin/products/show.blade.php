@@ -24,12 +24,12 @@
             <div>
                 <div class="sfp-label" style="margin-bottom:6px">On hand</div>
                 <div class="sfp-mono" style="font-size:20px">
-                    <span class="sfp-stock-dot {{ $isLowStock ? 'sfp-stock-dot-low' : '' }}"></span>{{ number_format($product->quantity_on_hand, 2) }} {{ $product->unit }}
+                    <span class="sfp-stock-dot {{ $isLowStock ? 'sfp-stock-dot-low' : '' }}"></span>{{ Format::quantity($product->quantity_on_hand, $product->unit) }}
                 </div>
             </div>
             <div>
                 <div class="sfp-label" style="margin-bottom:6px">Reorder at</div>
-                <div class="sfp-mono" style="font-size:20px">{{ number_format($product->reorder_level, 2) }} {{ $product->unit }}</div>
+                <div class="sfp-mono" style="font-size:20px">{{ Format::quantity($product->reorder_level, $product->unit) }}</div>
             </div>
             <div>
                 <div class="sfp-label" style="margin-bottom:6px">Status</div>
@@ -157,11 +157,11 @@
         </div>
         @forelse ($product->stockAdjustments()->latest('id')->get() as $adjustment)
             <div class="sfp-table-row" style="grid-template-columns:1fr 1.4fr 1.6fr 1fr 1fr">
-                <span class="sfp-mono" style="font-size:13px">{{ $adjustment->quantity_delta > 0 ? '+' : '' }}{{ number_format($adjustment->quantity_delta, 2) }}</span>
+                <span class="sfp-mono" style="font-size:13px">{{ $adjustment->quantity_delta > 0 ? '+' : '' }}{{ Format::quantity($adjustment->quantity_delta, $product->unit) }}</span>
                 <span style="font-size:13.5px">{{ $adjustment->type->label() }}</span>
                 <span style="font-size:13.5px;color:#66736F">{{ $adjustment->reason }}</span>
                 <span style="font-size:13.5px;color:#66736F">{{ $adjustment->adjustedBy?->name ?? '—' }}</span>
-                <span style="font-size:13.5px;color:#66736F">{{ $adjustment->created_at->format('d M Y, H:i') }}</span>
+                <span style="font-size:13.5px;color:#66736F">{{ $adjustment->created_at->format(Format::DateTimeFormat) }}</span>
             </div>
         @empty
             <div class="sfp-table-row" style="grid-template-columns:1fr">

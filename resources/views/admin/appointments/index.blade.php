@@ -6,7 +6,11 @@
     <div class="sfp-page-header">
         <div>
             <h1 class="sfp-page-title">{{ $date->format('D, j M') }}</h1>
-            <div class="sfp-page-subtitle">{{ $appointments->count() }} booked &middot; {{ $date->format('d M Y') }}</div>
+            <div class="sfp-page-subtitle">{{ $appointments->count() }} {{ Str::plural('appointment', $appointments->count()) }}
+                @foreach ($appointments->countBy('status') as $status => $count)
+                    &middot; {{ $count }} {{ $status === 'no_show' ? 'no-show' : str_replace('_', ' ', $status) }}
+                @endforeach
+                &middot; {{ $date->format('d M Y') }}</div>
         </div>
         <div class="sfp-row">
             <form method="GET">
@@ -56,7 +60,7 @@
 
         @foreach ($appointments as $appointment)
             <div class="sfp-table-row" style="grid-template-columns: 110px 1.4fr 1.2fr 1.6fr 130px 70px">
-                <div class="sfp-mono">{{ $appointment->start_at->format('H:i') }}&ndash;{{ $appointment->end_at->format('H:i') }}</div>
+                <div class="sfp-mono">{{ $appointment->start_at->format(Format::TimeFormat) }}&ndash;{{ $appointment->end_at->format(Format::TimeFormat) }}</div>
                 <div>{{ $appointment->client->name }}</div>
                 <div>{{ $appointment->staffProfiles->pluck('name')->join(', ') }}</div>
                 <div>{{ $appointment->services->pluck('name')->join(', ') }}</div>

@@ -16,10 +16,10 @@
         </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px;margin-bottom:14px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px">
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Revenue (all branches)</div>
-            <div class="sfp-heading" style="font-size:32px;line-height:1">&#8377;{{ number_format((float) $totalRevenue, 2) }}</div>
+            <div class="sfp-heading sfp-amount">{{ Format::money((float) $totalRevenue) }}</div>
         </div>
         <div class="sfp-card">
             <div class="sfp-label" style="margin-bottom:12px">Bills settled</div>
@@ -31,7 +31,7 @@
         </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:14px">
         <div class="sfp-card">
             <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px">
                 <span style="font-size:15px;font-weight:500">Revenue, last 10 days</span>
@@ -60,7 +60,7 @@
                         <div>
                             <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
                                 <span>{{ $service['name'] }}</span>
-                                <span class="sfp-mono" style="color:#66736F">&#8377;{{ number_format((float) $service['amount'], 2) }}</span>
+                                <span class="sfp-mono" style="color:#66736F">{{ Format::money((float) $service['amount']) }}</span>
                             </div>
                             <div style="height:7px;background:#F5EFF3;border-radius:999px;overflow:hidden">
                                 <div style="height:100%;background:#9F005D;width:{{ ((float) $service['amount'] / $topPeak) * 100 }}%"></div>
@@ -78,8 +78,8 @@
                     @foreach ($paymentMix as $mix)
                         <div>
                             <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
-                                <span style="text-transform:capitalize">{{ $mix['method'] }}</span>
-                                <span class="sfp-mono" style="color:#66736F">&#8377;{{ number_format((float) $mix['amount'], 2) }}</span>
+                                <span>{{ Format::paymentMethod($mix['method']) }}</span>
+                                <span class="sfp-mono" style="color:#66736F">{{ Format::money((float) $mix['amount']) }}</span>
                             </div>
                             <div style="height:7px;background:#F5EFF3;border-radius:999px;overflow:hidden">
                                 <div style="height:100%;background:#9F005D;width:{{ ((float) $mix['amount'] / $mixPeak) * 100 }}%"></div>
@@ -99,7 +99,7 @@
             <div style="display:grid;grid-template-columns:1.6fr .8fr 1fr;padding:15px 20px;border-bottom:1px solid #EDF1F0;align-items:center">
                 <span style="font-size:14px">{{ $row['name'] }}</span>
                 <span class="sfp-mono" style="text-align:right;font-size:13px">{{ $row['services'] }}</span>
-                <span class="sfp-mono" style="text-align:right;font-size:13.5px">&#8377;{{ number_format((float) $row['revenue'], 2) }}</span>
+                <span class="sfp-mono" style="text-align:right;font-size:13.5px">{{ Format::money((float) $row['revenue']) }}</span>
             </div>
         @empty
             <div style="padding:20px;color:#94A19D;font-size:13.5px">No staff activity in this period yet.</div>

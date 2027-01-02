@@ -6,6 +6,7 @@ use App\Enums\BridalDressType;
 use App\Enums\BridalVenueType;
 use App\Models\Scopes\BranchScope;
 use App\Models\Scopes\TenantScope;
+use App\Services\Formatter;
 use Database\Factories\BridalEngagementFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
@@ -62,7 +63,7 @@ class BridalEngagement extends Model
 
     public function readyTimeLabel(): ?string
     {
-        return $this->ready_time ? Carbon::parse($this->ready_time)->format('h:i A') : null;
+        return $this->ready_time ? Carbon::parse($this->ready_time)->format(Formatter::TimeFormat) : null;
     }
 
     public function billedAmount(): string

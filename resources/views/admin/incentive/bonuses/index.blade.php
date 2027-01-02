@@ -8,7 +8,7 @@
             <h1 class="sfp-page-title">Bonuses</h1>
             <p class="sfp-page-subtitle">
                 {{ $month->format('F Y') }} &middot; {{ $bonuses->count() }} {{ $bonuses->count() === 1 ? 'entry' : 'entries' }}
-                &middot; Total <span class="sfp-mono">&#8377;{{ number_format((float) $total, 2) }}</span>
+                &middot; Total <span class="sfp-mono">{{ Format::money((float) $total) }}</span>
             </p>
         </div>
         <form method="GET" class="sfp-row">
@@ -42,7 +42,7 @@
                 <span class="sfp-mono">{{ $bonus->awarded_date->format('d M Y') }}</span>
                 <span>{{ $bonus->staffProfile?->name ?? '—' }}</span>
                 <span>{{ $bonus->reason }}</span>
-                <span class="sfp-mono" style="font-weight:600">&#8377;{{ number_format((float) $bonus->amount, 2) }}</span>
+                <span class="sfp-mono" style="font-weight:600">{{ Format::money((float) $bonus->amount) }}</span>
                 <span style="color:#66736F">{{ $bonus->awardedBy?->name ?? '—' }}</span>
                 <div class="sfp-row" style="gap:10px">
                     @can('incentives.edit')

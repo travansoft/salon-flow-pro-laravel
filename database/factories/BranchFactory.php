@@ -24,7 +24,7 @@ class BranchFactory extends Factory
             'tenant_id' => Tenant::factory(),
             'name' => fake()->city().' Branch',
             'slug' => $slug,
-            'invoice_prefix' => mb_strtoupper(fake()->unique()->lexify('???')),
+            'invoice_prefix' => 'B'.mb_strtoupper(fake()->unique()->lexify('???')),
             'is_active' => true,
         ];
     }

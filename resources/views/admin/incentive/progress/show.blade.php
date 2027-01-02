@@ -9,7 +9,7 @@
             <p class="sfp-page-subtitle">
                 Credit lines for {{ $month->format('F Y') }}.
                 @if ($progress)
-                    Achieved <span class="sfp-mono">&#8377;{{ number_format((float) $progress['achieved'], 2) }}</span>
+                    Achieved <span class="sfp-mono">{{ Format::money((float) $progress['achieved']) }}</span>
                 @endif
             </p>
         </div>
@@ -38,13 +38,13 @@
                 <div>
                     <div>{{ $row['lineItem']->description }}</div>
                     @if ($row['bill']->amount_refunded > 0)
-                        <div style="font-size:11.5px;color:#A8506B">Refunded &#8377;{{ number_format($row['bill']->amount_refunded, 2) }} on this bill</div>
+                        <div style="font-size:11.5px;color:#A8506B">Refunded {{ Format::money($row['bill']->amount_refunded) }} on this bill</div>
                     @endif
                 </div>
-                <span>{{ $row['role'] === 'servicing' ? 'Servicing' : 'Referral' }} {{ number_format((float) $row['percent'], 0) }}%</span>
+                <span>{{ $row['role'] === 'servicing' ? 'Servicing' : 'Referral' }} {{ Format::number((float) $row['percent'], 0) }}%</span>
                 <span>{{ $row['otherStaff']?->name ?? '—' }}</span>
-                <span class="sfp-mono">&#8377;{{ number_format((float) $row['basis'], 2) }}</span>
-                <span class="sfp-mono" style="font-weight:600">&#8377;{{ number_format((float) $row['credit'], 2) }}</span>
+                <span class="sfp-mono">{{ Format::money((float) $row['basis']) }}</span>
+                <span class="sfp-mono" style="font-weight:600">{{ Format::money((float) $row['credit']) }}</span>
             </div>
         @empty
             <div class="sfp-table-row">

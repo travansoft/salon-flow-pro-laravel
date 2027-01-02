@@ -208,7 +208,7 @@
             row.className = 'sfp-autosuggest-item';
             row.style.opacity = alreadyAdded ? '0.5' : '1';
             row.innerHTML = `${service.name}
-                <span class="sfp-mono" style="color:#94A19D;font-size:12px">&mdash; ${service.duration_minutes} min &middot; &#8377;${Number(service.price).toFixed(2)}</span>
+                <span class="sfp-mono" style="color:#94A19D;font-size:12px">&mdash; ${service.duration_minutes} min &middot; ₹${Number(service.price).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 ${alreadyAdded ? ' <span style="font-size:12px">(added)</span>' : ''}`;
 
             if (!alreadyAdded) {

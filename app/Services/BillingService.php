@@ -77,6 +77,85 @@ class BillingService
             throw new InvalidArgumentException('A bill must have at least one line item.');
         }
 
+        $tenant = $this->tenantContext->get();
+        $branch = $this->branchContext->get();
+
+        if (! $branch) {
+            throw new InvalidArgumentException('A branch must be selected before a bill can be created.');
+        }
+
+        $client = Client::query()->findOrFail($clientId);
+        $totals = $this->calculate($lineItems, $client->id, $client->gst_number, $discountPercent, $discountAmount, $billDate);
+
+        return DB::transaction(function () use ($tenant, $branch, $clientId, $createdBy, $totals, $appointmentId, $billDate, $notes): Bill {
+            $effectiveDate = $billDate ?? now();
+            $financialYear = FinancialYear::forDate($effectiveDate);
+
+            $billNumber = $this->billRepository->nextBillNumber($tenant->id, $branch->id, $financialYear);
+
+            $bill = $this->billRepository->create([
+                'tenant_id' => $tenant->id,
+                'branch_id' => $branch->id,
+                'client_id' => $clientId,
+                'appointment_id' => $appointmentId,
+                'bill_number' => $billNumber,
+                'financial_year' => $financialYear,
+                'invoice_number' => InvoiceNumber::format($branch->invoice_prefix, $financialYear, $billNumber, (bool) $tenant->short_invoice_number),
+                'subtotal' => $totals['subtotal'],
+                'discount_percent' => $totals['discount_percent'],
+                'discount_amount' => $totals['discount_amount'],
+                'tax_amount' => $totals['tax_amount'],
+                'total' => $totals['total'],
+                'cgst_amount' => $totals['cgst_amount'],
+                'sgst_amount' => $totals['sgst_amount'],
+                'igst_amount' => $totals['igst_amount'],
+                'prices_include_gst' => $totals['prices_include_gst'],
+                'status' => Bill::StatusUnpaid,
+                'created_by' => $createdBy,
+                'notes' => $notes,
+            ]);
+
+            if ($billDate) {
+                $bill->forceFill(['created_at' => $billDate, 'updated_at' => $billDate])->save();
+            }
+
+            foreach ($totals['lines'] as $item) {
+                $bill->lineItems()->create(['tenant_id' => $tenant->id, 'branch_id' => $branch->id, ...$item]);
+            }
+
+            $bill->load('lineItems');
+
+            $this->stockUsageService->consumeForBill($bill);
+
+            return $bill;
+        });
+    }
+
+    /**
+     * Prices a bill without saving anything, so the figures shown before
+     * saving are the figures the saved bill will carry.
+     *
+     * A membership that cannot be combined with other discounts takes the
+     * place of any manual discount on the bill.
+     *
+     * @param  array<int, array<string, mixed>>  $lineItems
+     * @return array{
+     *     lines: array<int, array<string, mixed>>,
+     *     subtotal: string,
+     *     discount_percent: string,
+     *     discount_amount: string,
+     *     taxable_amount: string,
+     *     tax_amount: string,
+     *     cgst_amount: string,
+     *     sgst_amount: string,
+     *     igst_amount: string,
+     *     total: string,
+     *     prices_include_gst: bool,
+     *     membership: array{plan_name: string, percent: string, amount: string, blocks_manual_discount: bool}|null,
+     * }
+     */
+    public function calculate(array $lineItems, ?int $clientId, ?string $clientGstNumber, float $discountPercent = 0, ?float $discountAmount = null, ?CarbonInterface $billDate = null): array
+    {
         if ($discountPercent < 0 || $discountPercent > 100) {
             throw new InvalidArgumentException('Discount percentage must be between 0 and 100.');
         }
@@ -90,213 +169,182 @@ class BillingService
         }
 
         $tenant = $this->tenantContext->get();
-        $branch = $this->branchContext->get();
+        $lineItems = $this->expandCombos($lineItems);
+        $isIntraState = $this->isIntraState($tenant->gst_state_code, $clientGstNumber);
+        $pricesIncludeGst = (bool) $tenant->gst_inclusive;
 
-        if (! $branch) {
-            throw new InvalidArgumentException('A branch must be selected before a bill can be created.');
+        // A zero typed into either discount box is no discount at all.
+        $discountAmountInput = $discountAmount !== null && $discountAmount > 0 ? (string) $discountAmount : null;
+        $discountPercentInput = (string) $discountPercent;
+
+        $membershipDiscount = $clientId === null ? null : $this->membershipDiscountFor($clientId, $lineItems, $billDate);
+        $blocksManualDiscount = $membershipDiscount !== null && ! $membershipDiscount['stackable'];
+
+        if ($blocksManualDiscount) {
+            $discountAmountInput = null;
+            $discountPercentInput = '0';
         }
 
-        $lineItems = $this->expandCombos($lineItems);
+        $subtotalDiscountBase = array_reduce(
+            $lineItems,
+            fn (string $sum, array $item): string => bcadd($sum, bcmul((string) $item['unit_price'], (string) ($item['quantity'] ?? 1), 2), 2),
+            '0',
+        );
 
-        $client = Client::query()->findOrFail($clientId);
-        $isIntraState = $this->isIntraState($tenant->gst_state_code, $client->gst_number);
-        $discountAmountInput = $discountAmount !== null ? (string) $discountAmount : null;
-        $discountPercentInput = (string) $discountPercent;
-        $pricesIncludeGst = (bool) $tenant->gst_inclusive;
-        $membershipDiscount = $this->membershipDiscountFor($clientId, $lineItems, $billDate, $discountPercent > 0 || $discountAmount !== null);
+        if ($discountAmountInput !== null && bccomp($discountAmountInput, $subtotalDiscountBase, 2) > 0) {
+            throw new InvalidArgumentException('Discount amount cannot exceed the bill subtotal.');
+        }
 
-        return DB::transaction(function () use ($tenant, $branch, $clientId, $createdBy, $lineItems, $appointmentId, $isIntraState, $pricesIncludeGst, $discountPercentInput, $discountAmountInput, $billDate, $notes, $membershipDiscount): Bill {
-            $subtotal = '0';
-            $subtotalDiscountBase = '0';
-            $lineIntermediates = [];
+        // Amount mode allocates the exact typed amount across lines by each
+        // line's share of the subtotal, with the last line absorbing the
+        // rounding remainder so the sum always equals the typed amount
+        // exactly — unlike percent mode, this never round-trips through a
+        // stored percent, so it can't drift by a paisa from what was typed.
+        $lineCount = count($lineItems);
+        $allocatedDiscount = '0';
 
-            foreach ($lineItems as $item) {
-                $quantity = $item['quantity'] ?? 1;
-                $enteredUnitPrice = (string) $item['unit_price'];
-                $taxRate = (string) ($item['tax_rate'] ?? $tenant->default_gst_rate);
-                $taxRateMultiplier = bcadd('1', bcdiv($taxRate, '100', 4), 4);
+        $subtotal = '0';
+        $totalDiscount = '0';
+        $memberTotal = '0';
+        $taxAmount = '0';
+        $cgstAmount = '0';
+        $sgstAmount = '0';
+        $igstAmount = '0';
+        $lines = [];
 
-                // The discount applies to the amount the customer sees as the price:
-                // the GST-inclusive line total when prices include GST, the
-                // GST-exclusive line total when GST is added on top.
-                $lineDiscountBase = bcmul($enteredUnitPrice, (string) $quantity, 2);
+        $datedRates = $this->datedTaxRates($lineItems, (float) $tenant->default_gst_rate, $billDate);
 
-                // With inclusive pricing, back-calculate the exclusive rate from the
-                // inclusive line total (not the inclusive unit price) so rounding is
-                // applied once per line, not once per unit — this keeps quantity > 1
-                // exact and avoids the classic "-1 paisa" drift from rounding twice.
-                $lineTotal = $pricesIncludeGst
-                    ? bcadd(bcdiv($lineDiscountBase, $taxRateMultiplier, 10), '0', 2)
-                    : $lineDiscountBase;
-                $unitPrice = bcdiv($lineTotal, (string) $quantity, 2);
+        foreach (array_values($lineItems) as $index => $item) {
+            $quantity = $item['quantity'] ?? 1;
+            $taxRate = (string) ($datedRates[$item['service_id'] ?? 0] ?? $item['tax_rate'] ?? $tenant->default_gst_rate);
 
-                $subtotal = bcadd($subtotal, $lineTotal, 2);
-                $subtotalDiscountBase = bcadd($subtotalDiscountBase, $lineDiscountBase, 2);
+            // The discount applies to the amount the customer sees as the price:
+            // the GST-inclusive line total when prices include GST, the
+            // GST-exclusive line total when GST is added on top.
+            $lineDiscountBase = bcmul((string) $item['unit_price'], (string) $quantity, 2);
 
-                $lineIntermediates[] = [
-                    'item' => $item,
-                    'quantity' => $quantity,
-                    'taxRate' => $taxRate,
-                    'lineDiscountBase' => $lineDiscountBase,
-                    'lineTotal' => $lineTotal,
-                    'unitPrice' => $unitPrice,
-                ];
+            if ($discountAmountInput !== null) {
+                $lineDiscount = $index === $lineCount - 1
+                    ? bcsub($discountAmountInput, $allocatedDiscount, 2)
+                    : (bccomp($subtotalDiscountBase, '0', 2) === 0 ? '0' : bcmul($discountAmountInput, bcdiv($lineDiscountBase, $subtotalDiscountBase, 10), 2));
+                $allocatedDiscount = bcadd($allocatedDiscount, $lineDiscount, 2);
+            } else {
+                $lineDiscount = bcmul($lineDiscountBase, bcdiv($discountPercentInput, '100', 4), 2);
             }
 
-            if ($discountAmountInput !== null && bccomp($discountAmountInput, $subtotalDiscountBase, 2) > 0) {
-                throw new InvalidArgumentException('Discount amount cannot exceed the bill subtotal.');
-            }
+            if ($membershipDiscount !== null && in_array($index, $membershipDiscount['lineIndexes'], true)) {
+                $memberDiscount = bcmul($lineDiscountBase, bcdiv($membershipDiscount['percent'], '100', 4), 2);
 
-            // Amount mode allocates the exact typed amount across lines by each
-            // line's share of the subtotal, with the last line absorbing the
-            // rounding remainder so the sum always equals the typed amount
-            // exactly — unlike percent mode, this never round-trips through a
-            // stored percent, so it can't drift by a paisa from what was typed.
-            $lineCount = count($lineIntermediates);
-            $allocatedDiscount = '0';
-
-            $discountAmount = '0';
-            $taxAmount = '0';
-            $cgstAmount = '0';
-            $sgstAmount = '0';
-            $igstAmount = '0';
-
-            $resolvedItems = [];
-            foreach ($lineIntermediates as $index => $line) {
-                $item = $line['item'];
-                $quantity = $line['quantity'];
-                $taxRate = $line['taxRate'];
-                $lineDiscountBase = $line['lineDiscountBase'];
-                $lineTotal = $line['lineTotal'];
-                $unitPrice = $line['unitPrice'];
-
-                if ($discountAmountInput !== null) {
-                    $isLastLine = $index === $lineCount - 1;
-                    $lineDiscount = $isLastLine
-                        ? bcsub($discountAmountInput, $allocatedDiscount, 2)
-                        : (bccomp($subtotalDiscountBase, '0', 2) === 0 ? '0' : bcmul($discountAmountInput, bcdiv($lineDiscountBase, $subtotalDiscountBase, 10), 2));
-                    $allocatedDiscount = bcadd($allocatedDiscount, $lineDiscount, 2);
-                } else {
-                    $lineDiscount = bcmul($lineDiscountBase, bcdiv($discountPercentInput, '100', 4), 2);
+                if (bccomp(bcadd($lineDiscount, $memberDiscount, 2), $lineDiscountBase, 2) > 0) {
+                    $memberDiscount = bcsub($lineDiscountBase, $lineDiscount, 2);
                 }
 
-                if ($membershipDiscount !== null && in_array($index, $membershipDiscount['lineIndexes'], true)) {
-                    $memberDiscount = bcmul($lineDiscountBase, bcdiv($membershipDiscount['percent'], '100', 4), 2);
-                    $lineDiscount = bcadd($lineDiscount, $memberDiscount, 2);
-
-                    if (bccomp($lineDiscount, $lineDiscountBase, 2) > 0) {
-                        $lineDiscount = $lineDiscountBase;
-                    }
-                }
-
-                $taxableAmount = bcsub($lineTotal, $lineDiscount, 2);
-
-                // Inclusive pricing applies the discount to the GST-inclusive amount
-                // the customer actually sees, so tax is the remainder needed to make
-                // the line's taxable value plus its tax equal (inclusive - discount)
-                // exactly — not the taxable value re-multiplied by the tax rate,
-                // which would also strip GST off the discount itself and shrink the
-                // bill by more than what was typed. With GST added on top, the
-                // discount comes off the price first and GST is charged on what's left.
-                $lineTax = $pricesIncludeGst
-                    ? bcsub(bcsub($lineDiscountBase, $lineDiscount, 2), $taxableAmount, 2)
-                    : $this->roundMoney(bcmul($taxableAmount, bcdiv($taxRate, '100', 6), 6));
-
-                [$lineCgst, $lineSgst, $lineIgst] = $this->splitTax($lineTax, $isIntraState);
-
-                $discountAmount = bcadd($discountAmount, $lineDiscount, 2);
-                $taxAmount = bcadd($taxAmount, $lineTax, 2);
-                $cgstAmount = bcadd($cgstAmount, $lineCgst, 2);
-                $sgstAmount = bcadd($sgstAmount, $lineSgst, 2);
-                $igstAmount = bcadd($igstAmount, $lineIgst, 2);
-
-                $resolvedItems[] = [
-                    'service_id' => $item['service_id'] ?? null,
-                    'combo_service_id' => $item['combo_service_id'] ?? null,
-                    'combo_group' => $item['combo_group'] ?? null,
-                    'target_amount' => $item['target_amount'] ?? null,
-                    'staff_profile_id' => $item['staff_profile_id'] ?? null,
-                    'referred_by_staff_profile_id' => $item['referred_by_staff_profile_id'] ?? null,
-                    'description' => $item['description'],
-                    'quantity' => $quantity,
-                    'unit_price' => $unitPrice,
-                    'tax_rate' => $taxRate,
-                    'line_total' => $lineTotal,
-                    'discount_amount' => $lineDiscount,
-                    'cgst_amount' => $lineCgst,
-                    'sgst_amount' => $lineSgst,
-                    'igst_amount' => $lineIgst,
-                ];
+                $lineDiscount = bcadd($lineDiscount, $memberDiscount, 2);
+                $memberTotal = bcadd($memberTotal, $memberDiscount, 2);
             }
 
-            // discount_percent is informational display only in amount mode
-            // (e.g. "Discount (10.00%)" on the printed bill) — it is derived
-            // from the final discount_amount, never fed back into the per-line
-            // math above, so it can't introduce the rounding drift a stored
-            // percent would if it were round-tripped through tax calculations.
-            $discountRate = $discountAmountInput !== null || $membershipDiscount !== null
-                ? (bccomp($subtotalDiscountBase, '0', 2) === 0 ? '0' : bcmul(bcdiv($discountAmount, $subtotalDiscountBase, 6), '100', 4))
-                : $discountPercentInput;
-
-            $total = bcadd(bcsub($subtotal, $discountAmount, 2), $taxAmount, 2);
-            $effectiveDate = $billDate ?? now();
-            $financialYear = FinancialYear::forDate($effectiveDate);
-
-            $bill = $this->billRepository->create([
-                'tenant_id' => $tenant->id,
-                'branch_id' => $branch->id,
-                'client_id' => $clientId,
-                'appointment_id' => $appointmentId,
-                'bill_number' => $this->billRepository->nextBillNumber($tenant->id, $branch->id, $financialYear),
-                'financial_year' => $financialYear,
-                'subtotal' => $subtotal,
-                'discount_percent' => $discountRate,
-                'discount_amount' => $discountAmount,
-                'tax_amount' => $taxAmount,
-                'total' => $total,
-                'cgst_amount' => $cgstAmount,
-                'sgst_amount' => $sgstAmount,
-                'igst_amount' => $igstAmount,
-                'prices_include_gst' => $pricesIncludeGst,
-                'status' => Bill::StatusUnpaid,
-                'created_by' => $createdBy,
-                'notes' => $notes,
-            ]);
-
-            if ($billDate) {
-                $bill->forceFill(['created_at' => $billDate, 'updated_at' => $billDate])->save();
+            if ($pricesIncludeGst) {
+                // GST is worked back from what the customer actually pays, so a
+                // discount lowers the tax. The line total is the value before
+                // discount that makes "line total - discount = taxable value",
+                // which receipts and reports rely on. Dividing the line total,
+                // not the unit price, rounds once per line.
+                $payable = bcsub($lineDiscountBase, $lineDiscount, 2);
+                $taxableAmount = bcadd(bcdiv($payable, bcadd('1', bcdiv($taxRate, '100', 4), 4), 10), '0', 2);
+                $lineTax = bcsub($payable, $taxableAmount, 2);
+                $lineTotal = bcadd($taxableAmount, $lineDiscount, 2);
+            } else {
+                $lineTotal = $lineDiscountBase;
+                $lineTax = $this->roundMoney(bcmul(bcsub($lineTotal, $lineDiscount, 2), bcdiv($taxRate, '100', 6), 6));
             }
 
-            foreach ($resolvedItems as $item) {
-                $bill->lineItems()->create(['tenant_id' => $tenant->id, 'branch_id' => $branch->id, ...$item]);
-            }
+            [$lineCgst, $lineSgst, $lineIgst] = $this->splitTax($lineTax, $isIntraState);
 
-            $bill->load('lineItems');
+            $subtotal = bcadd($subtotal, $lineTotal, 2);
+            $totalDiscount = bcadd($totalDiscount, $lineDiscount, 2);
+            $taxAmount = bcadd($taxAmount, $lineTax, 2);
+            $cgstAmount = bcadd($cgstAmount, $lineCgst, 2);
+            $sgstAmount = bcadd($sgstAmount, $lineSgst, 2);
+            $igstAmount = bcadd($igstAmount, $lineIgst, 2);
 
-            $this->stockUsageService->consumeForBill($bill);
+            $lines[] = [
+                'service_id' => $item['service_id'] ?? null,
+                'combo_service_id' => $item['combo_service_id'] ?? null,
+                'combo_group' => $item['combo_group'] ?? null,
+                'target_amount' => $item['target_amount'] ?? null,
+                'staff_profile_id' => $item['staff_profile_id'] ?? null,
+                'referred_by_staff_profile_id' => $item['referred_by_staff_profile_id'] ?? null,
+                'description' => $item['description'],
+                'quantity' => $quantity,
+                'unit_price' => bcdiv($lineTotal, (string) $quantity, 2),
+                'tax_rate' => $taxRate,
+                'line_total' => $lineTotal,
+                'discount_amount' => $lineDiscount,
+                'cgst_amount' => $lineCgst,
+                'sgst_amount' => $lineSgst,
+                'igst_amount' => $lineIgst,
+            ];
+        }
 
-            return $bill;
-        });
+        // discount_percent is informational display only in amount mode
+        // (e.g. "Discount (10.00%)" on the printed bill) — it is derived
+        // from the final discount_amount, never fed back into the per-line
+        // math above, so it can't introduce the rounding drift a stored
+        // percent would if it were round-tripped through tax calculations.
+        $discountRate = $discountAmountInput !== null || $membershipDiscount !== null
+            ? (bccomp($subtotalDiscountBase, '0', 2) === 0 ? '0' : bcmul(bcdiv($totalDiscount, $subtotalDiscountBase, 6), '100', 4))
+            : $discountPercentInput;
+
+        return [
+            'lines' => $lines,
+            'subtotal' => $subtotal,
+            'discount_percent' => $discountRate,
+            'discount_amount' => $totalDiscount,
+            'taxable_amount' => bcsub($subtotal, $totalDiscount, 2),
+            'tax_amount' => $taxAmount,
+            'cgst_amount' => $cgstAmount,
+            'sgst_amount' => $sgstAmount,
+            'igst_amount' => $igstAmount,
+            'total' => bcadd(bcsub($subtotal, $totalDiscount, 2), $taxAmount, 2),
+            'prices_include_gst' => $pricesIncludeGst,
+            'membership' => $membershipDiscount === null ? null : [
+                'plan_name' => $membershipDiscount['planName'],
+                'percent' => $membershipDiscount['percent'],
+                'amount' => $memberTotal,
+                'blocks_manual_discount' => $blocksManualDiscount,
+            ],
+        ];
+    }
+
+    /**
+     * Rates for billed items that have dated GST rates. These win over the
+     * rate sent with the line, which may be today's on a backdated bill.
+     *
+     * @param  array<int, array<string, mixed>>  $lineItems
+     * @return array<int, string>
+     */
+    private function datedTaxRates(array $lineItems, float $defaultGstRate, ?CarbonInterface $billDate): array
+    {
+        $serviceIds = array_filter(array_column($lineItems, 'service_id'));
+
+        return Service::query()->whereIn('id', $serviceIds)->whereHas('taxRates')->with('taxRates')->get()
+            ->mapWithKeys(fn (Service $service): array => [$service->id => $service->effectiveTaxRate($defaultGstRate, $billDate)])
+            ->all();
     }
 
     /**
      * The active membership's discount for the lines it covers: product lines
-     * only when the plan says so, and never alongside a manual discount unless
-     * the plan is stackable.
+     * only when the plan says so.
      *
      * @param  array<int, array<string, mixed>>  $lineItems
-     * @return array{percent: string, lineIndexes: array<int, int>}|null
+     * @return array{planName: string, percent: string, stackable: bool, lineIndexes: array<int, int>}|null
      */
-    private function membershipDiscountFor(int $clientId, array $lineItems, ?CarbonInterface $billDate, bool $hasManualDiscount): ?array
+    private function membershipDiscountFor(int $clientId, array $lineItems, ?CarbonInterface $billDate): ?array
     {
         $date = ($billDate ?? now())->toDateString();
         $plan = $this->clientMembershipRepository->findActiveForClient($clientId, $date)?->plan;
 
         if (! $plan || bccomp((string) $plan->discount_percent, '0', 2) <= 0) {
-            return null;
-        }
-
-        if ($hasManualDiscount && ! $plan->stackable) {
             return null;
         }
 
@@ -322,7 +370,12 @@ class BillingService
             return null;
         }
 
-        return ['percent' => (string) $plan->discount_percent, 'lineIndexes' => $lineIndexes];
+        return [
+            'planName' => $plan->name,
+            'percent' => (string) $plan->discount_percent,
+            'stackable' => (bool) $plan->stackable,
+            'lineIndexes' => $lineIndexes,
+        ];
     }
 
     /**

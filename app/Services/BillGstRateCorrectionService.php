@@ -102,9 +102,11 @@ class BillGstRateCorrectionService
 
             if (bccomp((string) $line->tax_rate, $fromRate, 2) === 0) {
                 $tax = bcadd(bcadd($values['cgst_amount'], $values['sgst_amount'], 2), $values['igst_amount'], 2);
-                $inclusiveBase = bcadd($values['line_total'], $tax, 2);
-                $newLineTotal = bcadd(bcdiv($inclusiveBase, $multiplier, 10), '0', 2);
-                $newTax = bcsub($inclusiveBase, $newLineTotal, 2);
+                $discount = (string) $line->discount_amount;
+                $payable = bcsub(bcadd($values['line_total'], $tax, 2), $discount, 2);
+                $taxableAmount = bcadd(bcdiv($payable, $multiplier, 10), '0', 2);
+                $newLineTotal = bcadd($taxableAmount, $discount, 2);
+                $newTax = bcsub($payable, $taxableAmount, 2);
                 [$newCgst, $newSgst, $newIgst] = $this->billingService->splitTax($newTax, bccomp($values['igst_amount'], '0', 2) === 0);
 
                 $values = ['line_total' => $newLineTotal, 'cgst_amount' => $newCgst, 'sgst_amount' => $newSgst, 'igst_amount' => $newIgst];

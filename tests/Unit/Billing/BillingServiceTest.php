@@ -307,10 +307,10 @@ class BillingServiceTest extends TestCase
             ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18],
         ], 10);
 
-        $this->assertSame('847.45', (string) $bill->subtotal);
+        $this->assertSame('862.71', (string) $bill->subtotal);
         $this->assertSame('10.00', (string) $bill->discount_percent);
         $this->assertSame('100.00', (string) $bill->discount_amount);
-        $this->assertSame('152.55', (string) $bill->tax_amount);
+        $this->assertSame('137.29', (string) $bill->tax_amount);
         $this->assertSame('900.00', (string) $bill->total);
     }
 
@@ -360,10 +360,10 @@ class BillingServiceTest extends TestCase
             ['description' => 'Hair Color', 'unit_price' => 1000, 'tax_rate' => 18],
         ], 0, discountAmount: 100.00);
 
-        $this->assertSame('847.45', (string) $bill->subtotal);
+        $this->assertSame('862.71', (string) $bill->subtotal);
         $this->assertSame('10.00', (string) $bill->discount_percent);
         $this->assertSame('100.00', (string) $bill->discount_amount);
-        $this->assertSame('152.55', (string) $bill->tax_amount);
+        $this->assertSame('137.29', (string) $bill->tax_amount);
         $this->assertSame('900.00', (string) $bill->total);
     }
 

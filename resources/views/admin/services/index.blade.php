@@ -18,15 +18,15 @@
         </div>
     </div>
 
-    <form method="GET" action="{{ $tenantUrl->route('services.index') }}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
-        <input type="search" name="search" class="sfp-input" style="max-width:280px" placeholder="Search name or code" value="{{ $search }}">
-        <select name="type" class="sfp-input" style="max-width:160px">
+    <form method="GET" action="{{ $tenantUrl->route('services.index') }}" class="sfp-filters" style="margin-bottom:14px">
+        <input type="search" name="search" class="sfp-input" placeholder="Search name or code" value="{{ $search }}">
+        <select name="type" class="sfp-input">
             <option value="">Services &amp; products</option>
             @foreach (\App\Enums\CatalogItemType::cases() as $itemType)
                 <option value="{{ $itemType->value }}" @selected($type === $itemType)>{{ $itemType->label() }}s</option>
             @endforeach
         </select>
-        <select name="category" class="sfp-input" style="max-width:220px">
+        <select name="category" class="sfp-input">
             <option value="">All categories</option>
             @foreach($categories as $category)
                 <option value="{{ $category->id }}" @selected($categoryId === $category->id)>{{ $category->name }}</option>
@@ -67,7 +67,7 @@
                             </div>
                         </div>
                         <span class="sfp-mono" style="font-size:13px;color:#66736F;text-align:right">{{ $service->isProduct() ? '—' : "{$service->duration_minutes} min" }}</span>
-                        <span class="sfp-mono" style="font-size:14px;text-align:right">&#8377;{{ number_format($service->priceInclusiveOfTax((float) $tenant->default_gst_rate), 2) }}</span>
+                        <span class="sfp-mono" style="font-size:14px;text-align:right">{{ Format::money($service->priceInclusiveOfTax((float) $tenant->default_gst_rate)) }}</span>
                         <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px">
                             <a href="{{ $tenantUrl->route('services.show', $service) }}" style="font-size:12.5px;color:#66736F">View</a>
                             @can('services.edit')

@@ -23,6 +23,8 @@ class TenantProvisioningService
 
     private const MinSlugLength = 3;
 
+    private const NewSalonGstRate = 5;
+
     public function __construct(
         private TenantRepositoryInterface $tenants,
         private BranchRepositoryInterface $branches,
@@ -55,6 +57,8 @@ class TenantProvisioningService
                 'subdomain' => $identifier,
                 'phone' => $data['phone'] ?? null,
                 'owner_email' => $data['email'],
+                'default_gst_rate' => self::NewSalonGstRate,
+                'short_invoice_number' => true,
                 'is_active' => false,
                 'subscription_status' => SubscriptionStatus::PendingVerification,
                 'plan_id' => $plan?->id,

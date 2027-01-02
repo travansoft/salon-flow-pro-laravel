@@ -214,8 +214,18 @@ class BillRepository implements BillRepositoryInterface
     {
         $number = trim($number);
 
+        if (str_contains($number, '/')) {
+            $issued = $this->model->where('invoice_number', strtoupper($number))->first();
+
+            if ($issued) {
+                return $issued;
+            }
+        }
+
         if (preg_match('#^[^/]+/([^/]+)/(\d+)$#', $number, $matches) === 1) {
-            return $this->model->where('financial_year', $matches[1])
+            $financialYear = strlen($matches[1]) === 5 ? "20{$matches[1]}" : $matches[1];
+
+            return $this->model->where('financial_year', $financialYear)
                 ->where('bill_number', (int) $matches[2])
                 ->first();
         }

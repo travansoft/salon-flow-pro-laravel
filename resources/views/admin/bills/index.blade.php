@@ -6,7 +6,7 @@
     <div class="sfp-page-header">
         <div>
             <h1 class="sfp-page-title">Billing</h1>
-            <p class="sfp-page-subtitle">Bills from {{ $fromDate }} to {{ $toDate }}.</p>
+            <p class="sfp-page-subtitle">Bills from {{ Format::date($fromDate) }} to {{ Format::date($toDate) }}.</p>
         </div>
         <div class="sfp-row">
             @can('billing.backfill')
@@ -23,7 +23,7 @@
 
     @include('admin.bills.partials.drafts', ['drafts' => $drafts])
 
-    <form method="GET" class="sfp-card" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px">
+    <form method="GET" class="sfp-card sfp-filters" style="align-items:flex-end;gap:12px;margin-bottom:16px">
         <div class="sfp-field" style="margin-bottom:0">
             <label class="sfp-label" for="bills-from-date">From date</label>
             <input type="date" id="bills-from-date" name="from_date" value="{{ $fromDate }}" class="sfp-input" style="margin-bottom:0">
@@ -73,9 +73,9 @@
                 <span class="sfp-mono" style="font-size:13.5px">{{ $bill->bill_number }} <x-missing-staff-warning :bill="$bill" /></span>
                 <span style="font-size:14px">{{ $bill->client->name }}</span>
                 <span style="font-size:13px;color:#66736F">{{ $bill->createdBy->name ?? '—' }}</span>
-                <span style="font-size:13px;color:#66736F">{{ $bill->created_at->format('d M Y, h:i A') }}</span>
-                <span class="sfp-mono" style="font-size:13.5px">&#8377;{{ number_format($bill->total, 2) }}</span>
-                <span class="sfp-mono" style="font-size:13.5px;color:#66736F">&#8377;{{ number_format($bill->amount_paid, 2) }}</span>
+                <span style="font-size:13px;color:#66736F">{{ $bill->created_at->format(Format::DateTimeFormat) }}</span>
+                <span class="sfp-mono" style="font-size:13.5px">{{ Format::money($bill->total) }}</span>
+                <span class="sfp-mono" style="font-size:13.5px;color:#66736F">{{ Format::money($bill->amount_paid) }}</span>
                 <span class="sfp-pill {{ $statusPillClass }}">{{ ucfirst($bill->status) }}</span>
                 <span style="display:flex;gap:10px">
                     <a href="{{ $tenantUrl->route('bills.show', $bill) }}" style="font-size:12.5px;color:#9F005D">View</a>

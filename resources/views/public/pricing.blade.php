@@ -270,14 +270,14 @@
                     @endif
                     <h3>{{ $plan['name'] }}</h3>
                     <div data-period="monthly" @if($plan['price_yearly']) data-switchable @endif @if($billing === 'yearly' && $plan['price_yearly']) hidden @endif>
-                        <div class="price">&#8377;{{ number_format($plan['price_monthly']) }}<small> / month</small></div>
+                        <div class="price">{{ Format::money($plan['price_monthly'], 0) }}<small> / month</small></div>
                     </div>
                     @if ($plan['price_yearly'])
                         <div data-period="yearly" data-switchable @if($billing !== 'yearly') hidden @endif>
-                            <div class="price">&#8377;{{ number_format($plan['price_yearly']) }}<small> / year</small></div>
-                            <div class="caption">&#8377;{{ number_format($plan['yearly_monthly_equivalent']) }} / month, billed yearly</div>
+                            <div class="price">{{ Format::money($plan['price_yearly'], 0) }}<small> / year</small></div>
+                            <div class="caption">{{ Format::money($plan['yearly_monthly_equivalent'], 0) }} / month, billed yearly</div>
                             @if($plan['yearly_savings'] > 0)
-                                <div class="saving">You save &#8377;{{ number_format($plan['yearly_savings']) }}</div>
+                                <div class="saving">You save {{ Format::money($plan['yearly_savings'], 0) }}</div>
                             @endif
                         </div>
                     @endif
@@ -289,7 +289,7 @@
                             <li>{{ $plan['max_branches'] }} {{ $plan['max_branches'] === 1 ? 'branch' : 'branches' }}</li>
                         @endif
                         @if ($plan['extra_branch_price'])
-                            <li>Extra branch &#8377;{{ number_format($plan['extra_branch_price']) }} / month</li>
+                            <li>Extra branch {{ Format::money($plan['extra_branch_price'], 0) }} / month</li>
                         @endif
                         @foreach ($plan['feature_labels'] as $label)
                             <li>{{ $label }}</li>
@@ -326,9 +326,9 @@
                         <th scope="row">Price</th>
                         @foreach ($plans as $plan)
                             <td>
-                                <span data-period="monthly" @if($plan['price_yearly']) data-switchable @endif @if($billing === 'yearly' && $plan['price_yearly']) hidden @endif>&#8377;{{ number_format($plan['price_monthly']) }} / month</span>
+                                <span data-period="monthly" @if($plan['price_yearly']) data-switchable @endif @if($billing === 'yearly' && $plan['price_yearly']) hidden @endif>{{ Format::money($plan['price_monthly'], 0) }} / month</span>
                                 @if($plan['price_yearly'])
-                                    <span data-period="yearly" data-switchable @if($billing !== 'yearly') hidden @endif>&#8377;{{ number_format($plan['price_yearly']) }} / year</span>
+                                    <span data-period="yearly" data-switchable @if($billing !== 'yearly') hidden @endif>{{ Format::money($plan['price_yearly'], 0) }} / year</span>
                                 @endif
                             </td>
                         @endforeach

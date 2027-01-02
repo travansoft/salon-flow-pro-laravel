@@ -16,7 +16,7 @@
     <div class="sfp-page-header">
         <div>
             <h1 class="sfp-page-title">{{ $appointment->client->name }} with {{ $appointment->staffProfiles->pluck('name')->join(', ') }}</h1>
-            <div class="sfp-page-subtitle sfp-mono">{{ $appointment->start_at->format('d M Y, H:i') }} &ndash; {{ $appointment->end_at->format('H:i') }}</div>
+            <div class="sfp-page-subtitle sfp-mono">{{ $appointment->start_at->format(Format::DateTimeFormat) }} &ndash; {{ $appointment->end_at->format(Format::TimeFormat) }}</div>
         </div>
         <span class="sfp-pill {{ $statusPillClasses[$appointment->status] ?? 'sfp-pill-neutral' }}">
             {{ ucfirst(str_replace('_', ' ', $appointment->status)) }}
@@ -33,7 +33,7 @@
                 <div style="font-size:13.5px">
                     {{ $service->name }}
                     <span class="sfp-mono" style="color:#94A19D;font-size:12.5px">
-                        &mdash; {{ \Illuminate\Support\Carbon::parse($service->pivot->start_at)->format('H:i') }}&ndash;{{ \Illuminate\Support\Carbon::parse($service->pivot->end_at)->format('H:i') }}
+                        &mdash; {{ \Illuminate\Support\Carbon::parse($service->pivot->start_at)->format(Format::TimeFormat) }}&ndash;{{ \Illuminate\Support\Carbon::parse($service->pivot->end_at)->format(Format::TimeFormat) }}
                         &middot; {{ $staffMember->name ?? 'Unassigned' }}
                     </span>
                 </div>

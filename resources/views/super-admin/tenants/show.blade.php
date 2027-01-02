@@ -27,7 +27,7 @@
         <div class="sfp-card">
             <div class="sfp-label">Plan</div>
             <div class="sfp-heading sfp-kpi-value" style="font-size: 24px;">{{ $tenant->plan?->name ?? '—' }}</div>
-            <div class="sfp-kpi-note">{{ $tenant->custom_price !== null ? "Custom ₹{$tenant->custom_price}/month" : 'Standard pricing' }} &middot; billed {{ $tenant->billing_period ?? 'monthly' }}</div>
+            <div class="sfp-kpi-note">{{ $tenant->custom_price !== null ? 'Custom '.Format::money($tenant->custom_price).'/month' : 'Standard pricing' }} &middot; billed {{ $tenant->billing_period ?? 'monthly' }}</div>
         </div>
 
         <div class="sfp-card">
@@ -69,7 +69,7 @@
                     'Default GST rate' => $tenant->default_gst_rate !== null ? "{$tenant->default_gst_rate}%" : null,
                     'Prices' => $tenant->gst_inclusive ? 'GST inclusive' : 'GST exclusive',
                     'Staff availability check' => $tenant->check_staff_availability ? 'On' : 'Off',
-                    'Signed up' => $tenant->created_at?->format('d M Y, H:i'),
+                    'Signed up' => $tenant->created_at?->format(Format::DateTimeFormat),
                     'Signup choice' => $tenant->signup_mode === null ? null : ($tenant->signup_mode === 'pay_now' ? 'Pay now' : 'Free trial'),
                 ] as $label => $value)
                     <div>

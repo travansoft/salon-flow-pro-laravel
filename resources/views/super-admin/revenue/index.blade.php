@@ -6,7 +6,7 @@
     <div class="sfp-page-header">
         <div>
             <h1 class="sfp-page-title">Revenue &mdash; {{ $month->format('F Y') }}</h1>
-            <p class="sfp-page-subtitle">&#8377;{{ number_format($total, 2) }} collected from subscription payments.</p>
+            <p class="sfp-page-subtitle">{{ Format::money($total) }} collected from subscription payments.</p>
         </div>
         <div class="sfp-period-tabs">
             <a href="{{ $superAdminUrl->route('superAdmin.revenue.index', ['month' => $previousMonth]) }}" class="sfp-period-tab">&larr; Previous</a>
@@ -23,7 +23,7 @@
             @forelse ($byPlan as $row)
                 <a class="sfp-list-row" href="{{ $superAdminUrl->route('superAdmin.revenue.index', ['month' => $month->format('Y-m'), 'plan' => $row['plan_id']]) }}">
                     <span>{{ $row['name'] }} <span class="sfp-list-sub">{{ $row['payments'] }} {{ Str::plural('payment', $row['payments']) }}</span></span>
-                    <span class="sfp-mono">&#8377;{{ number_format($row['amount'], 2) }}</span>
+                    <span class="sfp-mono">{{ Format::money($row['amount']) }}</span>
                 </a>
             @empty
                 <p class="sfp-empty-note">No payments this month.</p>
@@ -34,8 +34,8 @@
             <div class="sfp-card-title">By method</div>
             @forelse ($byMethod as $methodName => $row)
                 <a class="sfp-list-row" href="{{ $superAdminUrl->route('superAdmin.revenue.index', ['month' => $month->format('Y-m'), 'method' => $methodName]) }}">
-                    <span style="text-transform: capitalize;">{{ $methodName }} <span class="sfp-list-sub">{{ $row['payments'] }}</span></span>
-                    <span class="sfp-mono">&#8377;{{ number_format($row['amount'], 2) }}</span>
+                    <span>{{ Format::paymentMethod($methodName) }} <span class="sfp-list-sub">{{ $row['payments'] }}</span></span>
+                    <span class="sfp-mono">{{ Format::money($row['amount']) }}</span>
                 </a>
             @empty
                 <p class="sfp-empty-note">No payments this month.</p>
@@ -71,8 +71,8 @@
                     @endif
                 </div>
                 <div>{{ $payment->plan?->name ?? '—' }}</div>
-                <div style="text-transform: capitalize;">{{ $payment->method }}</div>
-                <div class="sfp-mono">&#8377;{{ number_format((float) $payment->amount, 2) }}</div>
+                <div>{{ Format::paymentMethod($payment->method) }}</div>
+                <div class="sfp-mono">{{ Format::money((float) $payment->amount) }}</div>
                 <div class="sfp-list-sub">{{ $payment->period_start->format('d M') }} &ndash; {{ $payment->period_end->format('d M Y') }}</div>
             </div>
         @empty

@@ -22,8 +22,8 @@
         @forelse($payments as $payment)
             <div class="sfp-table-row" style="grid-template-columns:1fr 1fr 1fr 1.5fr 1.5fr">
                 <span style="font-size:13.5px">{{ $payment->created_at->format('d M Y') }}</span>
-                <span style="font-size:13.5px">&#8377;{{ number_format($payment->amount, 2) }}</span>
-                <span style="font-size:13.5px">{{ strtoupper($payment->method) }}</span>
+                <span style="font-size:13.5px">{{ Format::money($payment->amount) }}</span>
+                <span style="font-size:13.5px">{{ Format::paymentMethod($payment->method) }}</span>
                 <span class="sfp-mono" style="font-size:13px">{{ $payment->reference ?? '—' }}</span>
                 <span style="font-size:13px">{{ $payment->period_start?->format('d M Y') }} to {{ $payment->period_end?->format('d M Y') }}</span>
             </div>

@@ -33,7 +33,7 @@ class BillReceiptTextBuilder
         $lines[] = $this->center('INVOICE');
         $lines[] = $this->rule();
         $lines[] = $this->pair('Inv. No.', $bill->invoiceNumber());
-        $lines[] = $this->pair('Date', $bill->created_at->format('d-M-Y h:i A'));
+        $lines[] = $this->pair('Date', $bill->created_at->format(Formatter::DateTimeFormat));
 
         if ($bill->createdBy) {
             $lines[] = $this->pair('Billed by', $bill->createdBy->name);
@@ -50,43 +50,43 @@ class BillReceiptTextBuilder
         foreach ($bill->lineItems as $index => $item) {
             $number = $index + 1;
             $lines[] = "{$number}. {$item->description}";
-            $lines[] = $this->pair("   {$item->quantity} x ".number_format((float) $item->unit_price, 2), number_format((float) $item->line_total, 2));
+            $lines[] = $this->pair("   {$item->quantity} x ".Formatter::number((float) $item->unit_price), Formatter::number((float) $item->line_total));
         }
 
         $lines[] = $this->rule();
         $lines[] = $this->pair('Item Qty', (string) $bill->lineItems->sum('quantity'));
 
         if ((float) $bill->discount_amount > 0) {
-            $lines[] = $this->pair('Discount ('.number_format((float) $bill->discount_percent, 2).'%)', '-'.number_format((float) $bill->discount_amount, 2));
+            $lines[] = $this->pair('Discount ('.Formatter::number((float) $bill->discount_percent).'%)', '-'.Formatter::number((float) $bill->discount_amount));
         }
 
-        $lines[] = $this->pair('Taxable Amt', number_format((float) bcsub((string) $bill->subtotal, (string) $bill->discount_amount, 2), 2));
+        $lines[] = $this->pair('Taxable Amt', Formatter::number((float) bcsub((string) $bill->subtotal, (string) $bill->discount_amount, 2)));
 
         foreach ($bill->gstBreakdownByRate() as $rate => $amounts) {
             if (bccomp($amounts['taxable'], '0', 2) <= 0) {
                 continue;
             }
 
-            $lines[] = $this->pair("GST {$rate}% on ".number_format((float) $amounts['taxable'], 2), '');
+            $lines[] = $this->pair("GST {$rate}% on ".Formatter::number((float) $amounts['taxable']), '');
 
             foreach (['cgst' => 'CGST', 'sgst' => 'SGST', 'igst' => 'IGST'] as $key => $label) {
                 if (bccomp($amounts[$key], '0', 2) > 0) {
-                    $lines[] = $this->pair("  {$label}", number_format((float) $amounts[$key], 2));
+                    $lines[] = $this->pair("  {$label}", Formatter::number((float) $amounts[$key]));
                 }
             }
         }
 
         $lines[] = $this->rule();
-        $lines[] = $this->pair('BILL AMOUNT', 'Rs. '.number_format((float) $bill->total, 2));
+        $lines[] = $this->pair('BILL AMOUNT', 'Rs. '.Formatter::number((float) $bill->total));
         $lines[] = NumberToWords::rupees((float) $bill->total);
         $lines[] = $this->rule();
 
         foreach ($bill->payments as $payment) {
             $method = strtoupper($payment->method);
-            $lines[] = $this->pair("Paid ({$method})", number_format((float) $payment->amount, 2));
+            $lines[] = $this->pair("Paid ({$method})", Formatter::number((float) $payment->amount));
         }
 
-        $lines[] = $this->pair('Balance due', number_format((float) $bill->balanceDue(), 2));
+        $lines[] = $this->pair('Balance due', Formatter::number((float) $bill->balanceDue()));
         $lines[] = $this->rule();
         $lines[] = $this->center('Thank you, Visit again..');
 

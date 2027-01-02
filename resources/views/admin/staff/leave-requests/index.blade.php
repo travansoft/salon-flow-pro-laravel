@@ -20,7 +20,7 @@
                     <span class="sfp-pill sfp-pill-amber">Pending</span>
                 </div>
                 <div class="sfp-mono" style="font-size: 12.5px; color: #66736F; margin-top: 6px;">
-                    {{ $leaveRequest->start_date->toDateString() }} &ndash; {{ $leaveRequest->end_date->toDateString() }}
+                    {{ Format::date($leaveRequest->start_date) }} &ndash; {{ Format::date($leaveRequest->end_date) }}
                 </div>
                 <p style="font-size: 13.5px; color: #66736F; margin: 8px 0 0;">{{ $leaveRequest->reason }}</p>
 

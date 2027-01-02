@@ -21,7 +21,7 @@
         <div class="plan-summary">
             <div>
                 <div style="font-size:.85rem;color:var(--brand-muted)">Your plan</div>
-                <div style="font-weight:600">{{ $chosen['name'] }} &middot; @if($yearly)&#8377;{{ number_format($chosen['price_yearly']) }} / year (billed yearly)@else&#8377;{{ number_format($chosen['price_monthly']) }} / month @endif <span style="font-weight:400;color:var(--brand-muted)">+ 18% GST</span></div>
+                <div style="font-weight:600">{{ $chosen['name'] }} &middot; @if($yearly){{ Format::money($chosen['price_yearly'], 0) }} / year (billed yearly)@else{{ Format::money($chosen['price_monthly'], 0) }} / month @endif <span style="font-weight:400;color:var(--brand-muted)">+ 18% GST</span></div>
                 <div style="font-size:.92rem;color:var(--brand-muted);margin-top:2px">
                     @if($payNow)
                         Your plan starts as soon as your payment is confirmed.
